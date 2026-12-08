@@ -1,0 +1,9 @@
+# Textdateien immer mit LF ausliefern - das Projekt ist ein Webprojekt.
+* text=auto eol=lf
+
+# Binaerdateien nie normalisieren
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.woff2 binary
+*.pdf binary

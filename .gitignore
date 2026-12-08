@@ -1,0 +1,28 @@
+# Generierte Pruefberichte (tools/check-align.mjs)
+align.json
+
+# Betriebssystem
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editoren / IDEs
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Temporaere Render-Ausgaben
+*.tmp
+
+# Lokales Profil des Test-Browsers
+.chrome-profile/
+
+# Lokaler Zustand der Banner-Erzeugung
+tools/.batch.json
+tools/banner-progress.json

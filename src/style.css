@@ -1,0 +1,326 @@
+/* ==========================================================================
+   Grundkenntnistest Zürich — Kartenspiel
+   Swiss International Typographic Style / Neue Grafik
+   Card trim: 63.5 × 88.9 mm  ·  bleed 3 mm  ·  corner radius 3 mm
+   ========================================================================== */
+
+:root{
+  /* --- Swiss palette --- */
+  --red:      #DA291C;   /* Schweizerrot */
+  --ink:      #111111;
+  --paper:    #FFFFFF;
+  --grey-05:  #F2F2F0;
+  --grey-30:  #CCCCCA;
+  --grey-60:  #7A7A78;
+
+  /* --- geometry (mm) --- */
+  --trim-w:   63.5mm;
+  --trim-h:   88.9mm;
+  --bleed:      3mm;
+  --radius:     3mm;
+  --safe:       5mm;
+
+  /* --- type --- */
+  --sans: "Helvetica Neue", Helvetica, "Neue Haas Grotesk", Inter, Arial, sans-serif;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html,body{
+  background:#5A5A58;
+  font-family:var(--sans);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ============================ SCREEN UI ============================ */
+
+.ui{
+  position:sticky; top:0; z-index:50;
+  background:var(--paper);
+  border-bottom:3px solid var(--ink);
+  padding:14px 20px 12px;
+}
+.ui-brand{ display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+.ui-cross{
+  font-size:34px; line-height:1; color:var(--red); font-weight:700;
+  transform:translateY(-2px);
+}
+.ui-brand h1{ font-size:20px; letter-spacing:-.02em; font-weight:700; }
+.ui-brand p{ font-size:11px; color:var(--grey-60); letter-spacing:.06em; text-transform:uppercase; margin-top:2px; }
+
+.ui-controls{ display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; }
+.ui-controls label{
+  display:flex; flex-direction:column; gap:4px;
+  font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--grey-60);
+}
+.ui-controls label.chk{ flex-direction:row; align-items:center; gap:6px; padding-bottom:6px; }
+.ui-controls select{
+  font-family:var(--sans); font-size:13px; padding:5px 8px;
+  border:1px solid var(--ink); background:var(--paper); min-width:130px;
+}
+.ui-controls input[type=checkbox]{ accent-color:var(--red); width:14px; height:14px; }
+
+.btn{
+  font-family:var(--sans); font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+  padding:9px 16px; border:1px solid var(--ink); background:var(--paper); cursor:pointer;
+}
+.btn:hover{ background:var(--grey-05); }
+.btn-primary{ background:var(--red); border-color:var(--red); color:#fff; }
+.btn-primary:hover{ background:#B82217; }
+
+.ui-hint{ margin-top:10px; font-size:11px; color:var(--grey-60); }
+.ui-hint strong{ color:var(--ink); }
+
+.ui-foot{
+  background:var(--ink); color:var(--grey-30);
+  padding:12px 20px; font-size:11px; letter-spacing:.05em; text-align:center;
+}
+
+/* ============================ SHEET ============================ */
+
+.sheet{
+  display:flex; flex-wrap:wrap; gap:6mm; justify-content:center;
+  padding:8mm 6mm;
+}
+.sheet.batched .card{ margin:0; }
+
+/* ============================ CARD ============================ */
+
+.card{
+  position:relative;
+  width:  calc(var(--trim-w) + 2 * var(--bleed));
+  height: calc(var(--trim-h) + 2 * var(--bleed));
+  padding: var(--bleed);
+  background:var(--paper);
+  overflow:hidden;
+  flex:0 0 auto;
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+}
+
+/* trim guide (screen only) */
+.card::after{
+  content:""; position:absolute;
+  inset: var(--bleed);
+  border:1px dashed rgba(18,18,18,.22);
+  pointer-events:none;
+}
+body.no-bleed .card::after{ display:none; }
+
+/* crop marks — note: scoped to .card so the body toggle class can be anything */
+.card .marks{ display:none; }
+body.crop .marks{ display:block; }
+
+/* Kopf und Fuss werden NICHT mit skaliert. Sonst wachsen sie auf der
+   Vorderseite anders als auf der Rueckseite und die Zeilen verrutschen. */
+.hd, .ft{ --fit:1; }
+
+/* ---------- AI-Grafikband am unteren Kartenrand ---------- */
+.art{
+  position:absolute; left:0; right:0; bottom:0;
+  height:calc(14mm * var(--fit));
+  background-repeat:no-repeat;
+  background-size:cover;
+  background-position:center;
+  border-top:1.2pt solid var(--red);
+  pointer-events:none;
+  z-index:0;
+}
+.face > *:not(.art){ position:relative; z-index:1; }
+
+/* ---------- inner face ---------- */
+.face{
+  --fit: 1;
+  position:relative;
+  width: var(--trim-w);
+  height: var(--trim-h);
+  border-radius: var(--radius);
+  overflow:hidden;
+  background:var(--paper);
+  display:flex; flex-direction:column;
+  padding: var(--safe) var(--safe) calc(var(--safe) + 14mm);
+}
+
+/* ---------- header ---------- */
+.hd{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  border-bottom:1.4pt solid var(--ink);
+  padding-bottom:2.2mm; margin-bottom:3mm;
+}
+.hd-l{ display:flex; align-items:baseline; gap:2.6mm; }
+
+.num{
+  font-size:calc(30pt * var(--fit)); font-weight:700; line-height:.82;
+  letter-spacing:-.05em; color:var(--ink);
+}
+.num .tot{
+  font-size:calc(10pt * var(--fit)); font-weight:400; letter-spacing:0; color:var(--grey-60);
+  display:block; margin-top:.6mm;
+}
+
+.tag{
+  font-size:calc(6.4pt * var(--fit)); font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--red);
+}
+.tag .lv{ display:block; color:var(--grey-60); letter-spacing:.14em; margin-top:.8mm; font-weight:400; }
+
+/* ---------- question ---------- */
+.q{
+  font-size:calc(9.6pt * var(--fit)); font-weight:700; line-height:1.28;
+  letter-spacing:-.005em;
+  margin-bottom:calc(3.2mm * var(--fit));
+}
+.q .qmark{ color:var(--red); }
+
+/* ---------- options ---------- */
+.opts{ list-style:none; display:flex; flex-direction:column; gap:calc(1.7mm * var(--fit)); }
+.opt{
+  display:flex; gap:calc(2.2mm * var(--fit)); align-items:flex-start;
+  font-size:calc(7.6pt * var(--fit)); line-height:1.26;
+  padding:calc(1.5mm * var(--fit)) calc(2mm * var(--fit));
+  border:.6pt solid var(--grey-30);
+}
+.opt .k{
+  flex:0 0 auto;
+  width:calc(4.2mm * var(--fit)); height:calc(4.2mm * var(--fit));
+  display:flex; align-items:center; justify-content:center;
+  background:var(--ink); color:var(--paper);
+  font-size:calc(6pt * var(--fit)); font-weight:700; letter-spacing:0;
+}
+
+/* ---------- footer ---------- */
+.ft{
+  margin-top:auto; padding-top:2.4mm;
+  border-top:.6pt solid var(--grey-30);
+  display:flex; justify-content:space-between; align-items:center;
+  gap:2mm; white-space:nowrap;
+  font-size:5.6pt; letter-spacing:.14em; text-transform:uppercase; color:var(--grey-60);
+}
+.ft .ch{ color:var(--red); font-weight:700; }
+
+/* ---------- image-question notice ---------- */
+.imgflag{
+  margin-bottom:2.4mm; padding:1.4mm 2mm;
+  background:var(--grey-05); border-left:1.2pt solid var(--red);
+  font-size:6pt; line-height:1.25; color:var(--ink);
+}
+
+/* ============================ BACK SIDE ============================ */
+
+.back .face{ background:var(--ink); color:var(--paper); padding-bottom:calc(var(--safe) + 22mm); }
+/* auf der Rückseite nur als blasses Wasserzeichen */
+.back .art{ border-top-color:#3A3A38; opacity:.16; height:22mm; }
+.back .hd{ border-bottom-color:var(--grey-60); }
+.back .num{ color:var(--paper); }
+.back .num .tot{ color:var(--grey-60); }
+.back .tag{ color:var(--paper); }
+.back .tag .lv{ color:var(--grey-60); }
+
+.back .q{
+  color:var(--grey-30); font-weight:400; font-size:calc(7.6pt * var(--fit)); line-height:1.3;
+  border-left:1.2pt solid var(--red); padding-left:2.4mm; margin-bottom:calc(3.4mm * var(--fit));
+}
+
+/* big red answer plate */
+.plate{ background:var(--red); color:var(--paper); padding:calc(3.2mm * var(--fit)) 3mm calc(3.4mm * var(--fit)); }
+.plate .lbl{
+  font-size:calc(5.8pt * var(--fit)); font-weight:700; letter-spacing:.2em; text-transform:uppercase;
+  opacity:.85; margin-bottom:1.4mm;
+}
+.plate .ans{
+  font-size:calc(11pt * var(--fit)); font-weight:700; line-height:1.2; letter-spacing:-.01em;
+}
+.plate .ans .kk{
+  display:inline-block; font-size:calc(11pt * var(--fit)); font-weight:700;
+  border:1pt solid rgba(255,255,255,.7); padding:0 1.4mm; margin-right:1.6mm;
+}
+
+.back .opts .opt{ border-color:#3A3A38; color:var(--grey-30); }
+.back .opts .opt.correct{
+  background:var(--paper); color:var(--ink); border-color:var(--paper);
+  font-weight:700;
+}
+.back .opts .opt.correct .k{ background:var(--red); color:#fff; }
+.back .opts .opt .k{ background:var(--grey-60); }
+
+.back .ft{ border-top-color:#3A3A38; color:var(--grey-60); }
+.back .ft .ch{ color:var(--paper); }
+
+/* ---------- Hintergrundtext auf der Antwortseite ---------- */
+.ex{
+  margin-top:calc(3.4mm * var(--fit));
+  padding:calc(2.2mm * var(--fit)) calc(2.4mm * var(--fit));
+  border-left:1.4pt solid var(--red);
+  background:rgba(255,255,255,.05);
+  font-size:calc(7.2pt * var(--fit));
+  line-height:1.42;
+  color:#E8E8E6;
+}
+.exl{
+  display:block; font-size:calc(5.4pt * var(--fit)); font-weight:700;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--red);
+  margin-bottom:calc(1.2mm * var(--fit));
+}
+
+/* ============================ INSTRUCTION CARD ============================ */
+
+.rules .face{ background:var(--paper); }
+.rules .hd{ border-bottom:3pt solid var(--red); }
+.rules .title{
+  font-size:calc(15pt * var(--fit)); font-weight:700; line-height:1.02; letter-spacing:-.03em;
+  margin-bottom:1.2mm;
+}
+.rules .sub{
+  font-size:calc(6pt * var(--fit)); letter-spacing:.18em; text-transform:uppercase; color:var(--red);
+  font-weight:700; margin-bottom:calc(3mm * var(--fit));
+}
+.rules h3{
+  font-size:calc(6pt * var(--fit)); font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--grey-60); margin:calc(2.4mm * var(--fit)) 0 calc(1.2mm * var(--fit));
+  padding-bottom:.6mm; border-bottom:.6pt solid var(--grey-30);
+}
+.rules p, .rules li{ font-size:calc(6.8pt * var(--fit)); line-height:1.3; }
+.rules ol{ padding-left:3.6mm; }
+.rules li{ margin-bottom:calc(.8mm * var(--fit)); }
+.rules b{ color:var(--red); }
+.rules .sc{ display:flex; gap:1.8mm; align-items:center; font-size:calc(6.8pt * var(--fit)); margin-bottom:calc(.9mm * var(--fit)); }
+.rules .sc span:first-child{
+  flex:0 0 auto; width:calc(4mm * var(--fit)); height:calc(4mm * var(--fit)); background:var(--red); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:calc(5.6pt * var(--fit)); font-weight:700;
+}
+
+/* ============================ PRINT ============================ */
+
+@page{ size: 69.5mm 94.9mm; margin:0; }
+
+@media print{
+  html,body{ background:#fff; }
+  .ui, .ui-foot{ display:none !important; }
+  .sheet{ display:block; padding:0; gap:0; }
+  .card{
+    break-after:page; page-break-after:always;
+    margin:0;
+  }
+  .card:last-child{ break-after:auto; page-break-after:auto; }
+  body.crop .marks{ display:block; }
+  .card::after{ display:none !important; }
+}
+
+/* crop mark geometry */
+.mv{ position:absolute; background:#000; }
+.mv.h{ height:.25mm; width:2mm; }
+.mv.v{ width:.25mm; height:2mm; }
+.mv.tl-h{ top:var(--bleed);            left:calc(var(--bleed) - 2mm); }
+.mv.tl-v{ top:calc(var(--bleed) - 2mm); left:var(--bleed); }
+.mv.tr-h{ top:var(--bleed);            right:calc(var(--bleed) - 2mm); }
+.mv.tr-v{ top:calc(var(--bleed) - 2mm); right:var(--bleed); }
+.mv.bl-h{ bottom:var(--bleed);         left:calc(var(--bleed) - 2mm); }
+.mv.bl-v{ bottom:calc(var(--bleed) - 2mm); left:var(--bleed); }
+.mv.br-h{ bottom:var(--bleed);         right:calc(var(--bleed) - 2mm); }
+.mv.br-v{ bottom:calc(var(--bleed) - 2mm); right:var(--bleed); }
+
+@media screen{
+  .card{ box-shadow:0 1px 3px rgba(0,0,0,.35), 0 8px 22px rgba(0,0,0,.22); }
+  body.no-bleed .card{ padding:var(--bleed); }
+}

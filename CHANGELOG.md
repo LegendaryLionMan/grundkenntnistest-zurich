@@ -1,0 +1,99 @@
+# Changelog
+
+All notable changes to **Grundkenntnistest Zuerich - Kartenspiel** are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+- **Neuer Hauptordner `grundkenntnistest-zurich`** mit eigenem Git-Repository.
+- **Struktur an die Konventionen des Casio-Projekts angepasst:** `src/` (Anwendung),
+  `docs/` (Herkunft, Anwendungsdoku), `tools/` (Werkzeuge), `qa_screenshots/`
+  (Proofs), `.github/skills/` (Projekt-Skills), `print/archive/` (alter Build).
+- **Standarddesign ist jetzt 58 (Mosaik)** statt 28 (Velo), mit **weisser Rueckseite**;
+  Platte und Grafikband bleiben farbig.
+
+### Added
+- **Ein Banner pro Karte:** 350 H3-Banner in `src/assets/banners/` (3:1, 1K), deren
+  Motiv dem Thema der Frage folgt. Zuordnung in `src/banners.js`, Prompts in
+  `tools/banner-prompts.json`.
+- Werkzeuge `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`,
+  `tools/build-banner-map.mjs` und `tools/check-cards.mjs`.
+- Skill `.github/skills/generate-card-banners`.
+
+### Added
+- **Fuenf weitere bildbasierte Designrichtungen** `?v=54` (Papierschnitt), `?v=55`
+  (Bauhaus), `?v=56` (Kupferstich), `?v=57` (Scherenschnitt) und `?v=58` (Mosaik).
+  Sie folgen der Sprache von 51/52 auf der Vorderseite und der von 51 auf der
+  Rueckseite und nutzen je sechs neue H3-Grafikbaender in `cardgame/assets/explore/`.
+  Proofs in `cardgame/proof/variants7-h3/`.
+- **Englische README** [README.en.md](README.en.md) fuer internationale Leser, mit
+  Sprachumschalter in beiden Fassungen.
+
+
+### Added
+- **Drei bildbasierte Designrichtungen** `?v=51` (Linolschnitt), `?v=52` (Aquarell) und
+  `?v=53` (Risographie). Jede nutzt einen eigenen Satz von sechs Grafikbaendern in
+  `cardgame/assets/explore/`, erzeugt mit dem MiniMax-Bildmodell H3 (Format 3:1, 2K).
+  Proofs in `cardgame/proof/variants6-h3/`.
+- `deck.js` ordnet Grafiksaetze ueber `VARIANT_ART` der jeweiligen Richtung zu.
+
+
+### Fixed
+- **Rueckseiten der Richtungen 52-54 hatten einen hellen Grund mit weisser Schrift.**
+  Die Vordergrund-Regel `body[data-v="N"] .face` schlug die Grundregel `.back .face`;
+  jetzt gilt fuer diese Richtungen `background:var(--ink)` auf der Rueckseite.
+- **Die Spielanleitung war in den Bildrichtungen 51-58 unten abgeschnitten.** Das
+  Grafikband belegt 18-20 mm am Kartenrand; jetzt sind Band, Titel und Abstaende
+  der Anleitungskarte verkleinert, sodass der Text vollstaendig sichtbar bleibt.
+
+### Bekannt, aber noch nicht behoben
+- **Hintergrundtexte auf den Rueckseiten sind haeufig falsch.** `explain.js` ordnet
+  die Texte ueber eine reine Teilstring-Suche zu. 178 von 350 Karten (51 %) erhalten
+  einen sachlich nicht passenden Text, 29 Karten gar keinen. Details in
+  [README.md](README.md#bekannte-einschraenkungen).
+- Kein Ausschiessen der Karten-PDF auf A4-Boegen.
+
+## [v1.0.0] - 2026-12-08
+
+Erste oeffentliche Fassung. Der Kartenbestand selbst ist unveraendert gegenueber dem
+Stand vom 11.10.2026.
+
+### Added
+- **Kartenspiel mit 350 Fragen** aus dem kantonalen Grundkenntnistest, woertlich
+  uebernommen: 1.1 (99), 1.2 (17), 1.3 (11), 2.1 (68), 2.2 (4), 2.3 (9), 3.1 (38),
+  3.2 (10), 4.1 (32), 4.2 (16), 5.1 (37), 5.2 (9). Ebenen: Bund 274, Kanton 56,
+  Gemeinde 20.
+- **Druckfertige PDF** mit 702 Seiten im Format 69,5 x 94,9 mm
+  (63,5 x 88,9 mm netto + 3 mm Beschnitt).
+- **Renderer** (`deck.js`) mit Filtern nach Bereich und Ebene, Beschnitt- und
+  Schnittmarken-Anzeige, waehlbaren Rueckseiten und Autofit, der Kopf- und Fusszeile
+  auf Vorder- und Rueckseite auf gleicher Hoehe haelt.
+- **50 Designrichtungen** (`variants.css`, `?v=1..50`) samt Vergleichsboegen in
+  `cardgame/proof/`.
+- **Datenpruefung** `verify-quiz-cards`: Wort-fuer-Wort-Abgleich der Kartendaten
+  gegen das Original-PDF. Stand: 350 Datensaetze, 350 Karten, 0 Abweichungen,
+  15 Hinweise (drei Bildfragen).
+- **Werkzeuge** fuer Render, PDF-Export, Layoutmessung und PDF-Pruefung
+  (`cardgame/tools/`).
+- **Dokumentation**: README, SOURCES, AGENTS, CHANGELOG, LICENSE.
+
+### Changed
+- **Designrichtung 28 (Velo) ist jetzt der Standard.** `index.html` setzt
+  `data-v="28"`; damit entspricht die Seite der ausgelieferten PDF. `?v=1..50`
+  waehlt weiterhin eine andere Richtung, `?v=0` zeigt das Grunddesign.
+- **Druckhinweis in der Oberflaeche korrigiert.** Der alte Text nannte A4, Duplex und
+  Seitenflip an der kurzen Kante - das stimmt nicht zur Druckgeometrie
+  (`@page{size:69.5mm 94.9mm}`, eine Karte pro Seite). Der Hinweis beschreibt jetzt
+  das tatsaechliche Verhalten.
+
+### Fixed
+- **`cardgame/README.md` war unlesbar** (716 KB Muelltext) und wurde neu geschrieben.
+- **Leere Datei `$null`** im Projektstamm entfernt.
+
+### Notes
+- `cardgame/print/Grundkenntnistest-Zuerich-Karten-v28.pdf` ist ein aelterer Build
+  mit 696 Seiten (06.10.2026), dem drei Karten fehlen. Er bleibt als Entwurfsgeschichte
+  erhalten; die aktuelle Datei liegt in `print/`.
+- `align.json` ist ein generierter Pruefbericht und in `.gitignore` ausgenommen.

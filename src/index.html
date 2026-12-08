@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grundkenntnistest Zürich — Kartenspiel</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="variants.css">
+</head>
+<!-- data-v="28" = Designrichtung «Velo» (Standard, entspricht print/).
+     ?v=0 zeigt das Grunddesign, ?v=1..50 die übrigen Richtungen. -->
+<body data-v="58">
+
+<!-- ======================= SCREEN UI ======================= -->
+<header class="ui" id="ui">
+  <div class="ui-brand">
+    <span class="ui-cross">✚</span>
+    <div>
+      <h1>Grundkenntnistest Zürich</h1>
+      <p>Kartenspiel · <span id="totalCards">…</span> Fragen · Format 63,5 × 88,9 mm</p>
+    </div>
+  </div>
+
+  <div class="ui-controls">
+    <label>Bereich
+      <select id="filterSection">
+        <option value="all">Alle</option>
+      </select>
+    </label>
+
+    <label>Ebene
+      <select id="filterLevel">
+        <option value="all">Alle</option>
+        <option value="BUND">Bund</option>
+        <option value="KANTON">Kanton</option>
+        <option value="GEMEINDE">Gemeinde</option>
+      </select>
+    </label>
+
+    <label class="chk"><input type="checkbox" id="optBleed" checked> Beschnitt zeigen</label>
+    <label class="chk"><input type="checkbox" id="optMarks" checked> Schnittmarken</label>
+    <label class="chk"><input type="checkbox" id="optBacks" checked> Rückseiten</label>
+
+    <button id="btnPrint" class="btn btn-primary">Drucken / PDF</button>
+  </div>
+
+  <p class="ui-hint">
+    <strong>Drucken / PDF</strong> erzeugt <strong>eine Karte pro Seite</strong> im Format
+    <strong>69,5 × 94,9 mm</strong> (63,5 × 88,9 mm netto + 3 mm Beschnitt).
+    Ränder <strong>keine</strong>, Skalierung <strong>100 %</strong>.
+    Designrichtung: <code>?v=1…50</code> · Standard ist <code>28</code> (Velo) · <code>?v=0</code> = Grunddesign.
+  </p>
+</header>
+
+<!-- ======================= DECK ======================= -->
+<main id="sheet" class="sheet"></main>
+
+<footer class="ui-foot">
+  <span id="count">–</span> · Kanton Zürich, Einbürgerungsabteilung · Quelle: Kantonales Grundkenntnistest-Formular
+</footer>
+
+<!-- ======================= SCRIPTS ======================= -->
+<script>window.DECK = [];</script>
+<script src="data/00-core.js"></script>
+<script src="data/01-demokratie-bund.js"></script>
+<script src="data/02-demokratie-kanton.js"></script>
+<script src="data/04-sozialstaat-bund-a.js"></script>
+<script src="data/05-sozialstaat-bund-b.js"></script>
+<script src="data/08-geschichte-bund-b-kanton.js"></script>
+<script src="data/09-geografie-bund.js"></script>
+<script src="data/11-kultur-bund.js"></script>
+<script src="banners.js"></script>
+<script src="explain.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

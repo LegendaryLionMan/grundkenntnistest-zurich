@@ -1,0 +1,53 @@
+/* 11 — 5.1 Kultur Bund  (PDF S. 69–76, 37 Fragen) */
+window.DECK.push(
+"5.1|BUND|Wie heisst das traditionelle Kartenspiel der Schweiz?|Uno|Jass|Poker|Bridge|1",
+"5.1|BUND|Wie heisst der grösste Schweizer Zirkus?|Zirkus Knie|Zirkus Busch|Zirkus Krone|Zirkus Roncalli|0",
+"5.1|BUND|Die Basler Fasnacht wird mit dem «Morgestraich» an einem Montag um 4 Uhr morgens angepfiffen. Was passiert dann?|Alle Baslerinnen und Basler beginnen zu singen.|Die Vorsitzenden der Fasnachtsgruppen halten Reden.|Die Strassenlichter werden gelöscht und die Pfeifer und Trommler beginnen zu spielen.|Brennende Besen werden durch die Stadt getragen.|2",
+"5.1|BUND|Wie heisst eine traditionelle Schweizer Sportart?|Basketball|Eishockey|Schwingen|Volleyball|2",
+"5.1|BUND|Wann ist der Schweizer Nationalfeiertag?|14. Juli|1. August|4. Juli|3. Oktober|1",
+"5.1|BUND|Was bedeutet die Abkürzung SBB?|Schweizerische Bundesbahnen|Gesellschaft der schweizerischen Börse|Zusammenschluss des Bühnenpersonals in der Schweiz|Schweizerische Gesellschaft für Bildungsforschung|0",
+"5.1|BUND|SBB, BLS, SOB, SZU sind Abkürzungen für Schweizer ...|Gewerkschaften.|Kulturvereine.|Eisenbahngesellschaften.|Seilbahngesellschaften.|2",
+"5.1|BUND|Was soll man tun, wenn die Alarm-Sirenen im Ernstfall heulen?|nach Hause gehen|Radio hören|den Fernseher abstellen|zum zentralen Platz der Gemeinde gehen|1",
+"5.1|BUND|Was wird im Landesmuseum Zürich gezeigt?|Werke des europäischen Impressionismus|die Geschichte der Schweiz|eine Insektensammlung|eine Sammlung von historischen Autos|1",
+"5.1|BUND|Für welche Industrie ist die Juraregion bekannt?|Uhrenindustrie|Wurstproduktion|Schuhherstellung|Seidenmalerei|0",
+"5.1|BUND|Was ist eine bäuerliche kulturelle Tradition der Schweiz?|Didgeridoo spielen.|Kastagnetten schlagen.|Jodeln.|Bembé Trommel spielen.|2",
+"5.1|BUND|Was braucht man zum Jodeln?|Holzschuhe.|eine kleine Pfeife.|die Hände.|die Stimme.|3",
+"5.1|BUND|Wer entscheidet, welche Artikel in der Zeitung veröffentlicht werden?|die Zeitungsredaktion|der kantonale Verband der Journalistinnen und Journalisten|die zentrale Medienstelle des Kantons|die Medienpolizei|0",
+"5.1|BUND|Was ist eine Schweizer Wochenzeitung (erscheint 1x pro Woche)?|Tages-Anzeiger|Blick|Neue Zürcher Zeitung|Sonntagszeitung|3",
+"5.1|BUND|Wie wird die Schweiz auch bezeichnet?|Freistaat Schweiz|Eidgenossenschaft|Bündnis Schweiz|Freie Alpenrepublik|1",
+"5.1|BUND|Roger Federer ist ein bekannter Schweizer ...|Tennisspieler.|Fussballspieler.|Skirennfahrer.|Filmschauspieler.|0",
+"5.1|BUND|An was erinnert das Rütli?|an eine prähistorische Kultstätte|an das Bündnis der Urkantone|an ein Schlachtfeld|an einen Friedensvertrag|1",
+"5.1|BUND|Wer ist auf der 2-Franken-Münze zu sehen?|die lächelnde Mona Lisa|die allegorische Frauenfigur Helvetia|eine römische Siegerin|eine antike Priesterin|1",
+"5.1|BUND|Die Stadt Bern ist politisch wichtig. Warum?|Sie ist Sitz der FIFA.|Sie ist die Hauptstadt der Schweiz.|Sie ist der Sitz der UNO (Vereinte Nationen).|Sie ist der Sitz des Europarats.|1",
+"5.1|BUND|Als was ist die Region Basel besonders bekannt?|als Weinland|als Standort grosser Pharmafirmen|als Land der Burgen und Klöster|als Standort verschiedener internationaler Organisationen (z.B. UNO)|1",
+"5.1|BUND|Welcher Kanton hat am meisten Einwohnerinnen und Einwohner?|Waadt|Bern|Zürich|St. Gallen|2",
+"5.1|BUND|Wann feiert die Schweiz ihren Nationalfeiertag?|am 4. Juli|am 8. November|am 1. August|am 1. Mai|2",
+"5.1|BUND|Was bedeutet die Abkürzung CH?|Confoederatio Helvetica|Schweizerisches Längenmass|Christlicher Verein|Cultura Habsburgiensia|0",
+"5.1|BUND|Welchen Sport machen viele Menschen in der Schweiz im Winter?|Skifahren|Schwingen|Berg-Radfahren|Bergsee-Segeln|0",
+"5.1|BUND|Welche Tradition ist in der Schweiz mit der Fasnacht verbunden?|Fahnenschwingen|Maskenumzüge|Jodeln|Bergfeuer|1",
+"5.1|BUND|Welche berühmte Figur hat die Schriftstellerin Johanna Spyri erfunden?|Ueli der Knecht|Schellenursli|Heidi|Peter und der Wolf|2",
+"5.1|BUND|Max Frisch (1911-1991) und Friedrich Dürrenmatt (1921-1990) waren bekannte Schweizer ...|Komponisten.|Schriftsteller.|Unternehmer.|Journalisten.|1",
+"5.1|BUND|Nicky Saint-Phalle, Sophie Täuber-Arp und Pipilotti Rist sind international berühmte Schweizer ...|Politikerinnen.|Sportlerinnen.|Ingenieurinnen.|Künstlerinnen.|3",
+"5.1|BUND|Welche internationale Organisation hat ihren Hauptsitz in der Schweiz?|der internationale Strafgerichtshof|die Organisation für Sicherheit und Zusammenarbeit in Europa (OSZE)|der Europarat|das Internationale Komitee vom Roten Kreuz (IKRK)|3",
+"5.1|BUND|Bei welcher internationalen Organisation ist die Schweiz seit 2002 Mitglied?|der Europäischen Union (EU)|dem Europäischen Wirtschaftsraum (EWR)|der Organisation der Vereinten Nationen (UNO)|dem Weltwährungsfonds (IWF)|2",
+"5.1|BUND|Die Schweiz ist Mitglied der Organisation für Sicherheit und Zusammenarbeit in Europa (OSZE). Für was setzt sie sich dort besonders ein?|für die Friedenssicherung in Osteuropa und Zentralasien|für die wirtschaftliche Entwicklung Indiens|für die Förderung des Baus von Flusskraftwerken|für die Förderung des Tourismus in Europa|0",
+"5.1|BUND|Wie ist das Verhältnis der Schweiz zur Europäischen Union (EU) geregelt?|Sie ist Mitglied der EU.|Sie hat mit der EU die Bilateralen Verträge abgeschlossen.|Sie hat mit allen EU-Mitgliedstaaten Einzelverträge abgeschlossen.|Sie ist gegenüber der EU vollständig unabhängig.|1",
+"5.1|BUND|Welche wichtige internationale Veranstaltung findet regelmässig in der Schweiz statt?|der jährliche Umweltgipfel der UNO|die olympischen Winterspiele|das Skirennen der Mitglieder des EU-Parlaments|das Weltwirtschaftsforum (WEF) in Davos|3",
+"5.1|BUND|In welcher Stadt hat die UNO-Menschenrechtskommission ihren Sitz?|Neuenburg|St. Gallen|Genf|Bern|2",
+"5.1|BUND|Welcher internationale Sportverband hat seinen Sitz in Zürich?|Internationaler Golfverband (IGF)|Internationaler Skiverband (FIS)|Weltfussballverband (FIFA)|Internationaler Schwimmverband (FINA)|2",
+"5.1|BUND|Was kann man auf einer «Chilbi» erleben?|eine Fahrt mit der Achterbahn|eine Opernaufführung|einen Fussballmatch|einen Schwimmwettkampf|0",
+"5.1|BUND|Welchen Sport macht man in der Schweiz am häufigsten in einem Verein?|Schwimmen|Skifahren|Unihockey|Fussball|3"
+);
+
+/* 12 — 5.2 Kultur Kanton  (PDF S. 77–78, 9 Fragen) */
+window.DECK.push(
+"5.2|KANTON|Man sagt: Je schneller am Sechseläuten der «Böögg» (Schneemann- Puppe) auf dem Scheiterhaufen den Kopf verliert, desto ...|kälter wird der Zürichsee im Sommer.|schöner wird der nächste Sommer.|mehr Kinder wird es im kommenden Jahr geben.|besser wird die Wirtschaft im kommenden Jahr laufen.|1",
+"5.2|KANTON|Wofür steht die Street Parade in Zürich?|für Liebe, Friede, Freiheit, Grosszügigkeit und Toleranz|für Demokratie und Menschenrechte|für Theater und Kunst der jungen Generation|für Volksmusik und Spektakel|0",
+"5.2|KANTON|Was bietet das Zürcher Theater Spektakel immer im August?|Theater, Tanz und Musik aus der ganzen Welt|Jassturniere für ältere Menschen|ein Weinfest|die Vorführung neuer Schweizer Filme|0",
+"5.2|KANTON|Was ist ein Zürcher Sportevent?|Weltklasse Zürich|Engadiner Skimarathon|Swiss Indoors|Schweizer Frauenlauf|0",
+"5.2|KANTON|In diesem Museum kann man experimentieren. In welcher Stadt ist das Technorama?|Zürich|Winterthur|Aarau|Zug|1",
+"5.2|KANTON|In welchem Museum kann man alles berühren und experimentieren?|Sammlung Reinhart «Am Römerholz»|Fotomuseum Winterthur|Technorama|Villa Lindengut|2",
+"5.2|KANTON|Wo ist die Masoala-Halle mit einem Urwald aus Madagaskar?|im Zoo Zürich|im China Garten von Zürich|im alten botanischen Garten Zürich|im Rieterpark in Zürich|0",
+"5.2|KANTON|Wer spielt eine wichtige Rolle am Zürcher Sechseläuten?|die Frauen|die Kirchen|die Gewerkschaften|die Zünfte|3",
+"5.2|KANTON|Gottfried Keller (1819-1890) war ein bekannter Zürcher ...|Erfinder.|Schriftsteller.|reformierter Pfarrer.|Fabrikant.|1"
+);
