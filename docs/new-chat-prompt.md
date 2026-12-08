@@ -17,8 +17,9 @@ Please publish it as a **public** GitHub repository:
 2. Do not rewrite history and do not force-push. Do not change the licence, the
    source documents or the card data.
 3. Before pushing, run a secrets check (`git log -p | grep -iE "token|secret|password"`)
-   and confirm that `src/assets/banners/` holds 350 files and `print/` holds the
-   current print PDF.
+   and confirm that `src/assets/banners/` holds the banner files that exist
+   (24 of 350 at the moment; the remaining cards fall back to the chapter banner)
+   and that `print/` holds the current print PDF.
 4. After pushing, verify with `gh repo view LegendaryLionMan/grundkenntnistest-zuerich`
    and a fresh clone into a scratch directory: the clone must contain the same
    number of files as the local repository and `README.md` must render.
