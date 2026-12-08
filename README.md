@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="qa_screenshots/final/v28-velo-front.png" alt="Vorderseite einer Fragenkarte im Design Velo" width="300">
-  <img src="qa_screenshots/final/v28-velo-back.png" alt="Rueckseite einer Fragenkarte im Design Velo" width="300">
+  <img src="qa_screenshots/final/v58-mosaik-front.png" alt="Vorderseite einer Fragenkarte im Design Mosaik" width="300">
+  <img src="qa_screenshots/final/v58-mosaik-back.png" alt="Rueckseite einer Fragenkarte im Design Mosaik" width="300">
 </p>
 
 <h1 align="center">Grundkenntnistest Zuerich - Kartenspiel</h1>
@@ -233,6 +233,9 @@ Die Richtung **58 (Mosaik)** ist der Standard und nutzt **ein eigenes Banner pro
 (Format 3:1, 1K). Das Motiv richtet sich nach dem Thema der Frage; die Zuordnung steht in
 `src/banners.js` (erzeugt von `tools/build-banner-map.mjs`). Karten ohne eigene Datei fallen
 auf das Kapitel-Banner zurueck. Die Prompts stehen in `tools/banner-prompts.json`.
+
+**Stand:** 24 von 350 Bannern sind erzeugt. Die uebrigen 326 Karten zeigen das Kapitel-Banner,
+bis das Bildkontingent wieder freigegeben ist.
 
 Vergleichsboegen aller Richtungen liegen in `qa_screenshots/`.
 

@@ -104,13 +104,13 @@ gebraucht. Die uebrigen Schriften gehoeren zu den Designrichtungen
 | `assets/explore/kupferstich/` | 6 Grafikbaender (JPEG) | Designrichtung 56 |
 | `assets/explore/scherenschnitt/` | 6 Grafikbaender (JPEG) | Designrichtung 57 |
 | `assets/explore/mosaik/` | 6 Grafikbaender (JPEG) | Designrichtung 58 |
-| `assets/banners/` | 350 Grafikbaender (JPEG), eines pro Karte | Standardrichtung 58 |
+| `assets/banners/` | Grafikbaender (JPEG), eines pro Karte, derzeit 24 von 350 | Standardrichtung 58 |
 | `assets/fonts/` | Schriften, siehe oben | Designrichtungen |
 
 Die Grafiken sind **KI-generiert** und nicht aus den amtlichen Dokumenten
 uebernommen.
 
-Die 48 Dateien in `assets/explore/` und die 350 Dateien in `assets/banners/` stammen aus dem **MiniMax-Bildmodell H3**
+Die 48 Dateien in `assets/explore/` und die bisher 24 Dateien in `assets/banners/` stammen aus dem **MiniMax-Bildmodell H3**
 (je sechs Kapitelmotive pro Richtung, Format 3:1, 2K). Die Entwurfsgeschichte der
 aelteren Grafiken geht auf frueher im Projekt verwendete Bildmodelle zurueck.
 

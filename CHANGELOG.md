@@ -15,9 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Platte und Grafikband bleiben farbig.
 
 ### Added
-- **Ein Banner pro Karte:** 350 H3-Banner in `src/assets/banners/` (3:1, 1K), deren
-  Motiv dem Thema der Frage folgt. Zuordnung in `src/banners.js`, Prompts in
-  `tools/banner-prompts.json`.
+- **Ein Banner pro Karte:** H3-Banner in `src/assets/banners/` (3:1, 1K), deren Motiv dem
+  Thema der Frage folgt. Zuordnung in `src/banners.js`, Prompts in
+  `tools/banner-prompts.json`. **Derzeit 24 von 350 erzeugt** - die Generierung wurde vom
+  Bildkontingent gestoppt; die uebrigen Karten fallen auf das Kapitel-Banner zurueck.
 - Werkzeuge `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`,
   `tools/build-banner-map.mjs` und `tools/check-cards.mjs`.
 - Skill `.github/skills/generate-card-banners`.
