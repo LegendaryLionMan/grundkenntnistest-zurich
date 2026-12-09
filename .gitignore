@@ -3,6 +3,7 @@ align.json
 source.json
 
 # Betriebssystem
+.~lock.*#
 Thumbs.db
 desktop.ini
 .DS_Store
