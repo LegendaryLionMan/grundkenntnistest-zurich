@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: PyMuPDF installieren
+        run: python -m pip install --upgrade pip pymupdf
+
+      - name: Kartendaten gegen das Original pruefen
+        run: |
+          python .github/skills/verify-quiz-cards/scripts/extract_source.py \
+            source/grundkenntnistest-fragen.pdf --out source.json
+          python .github/skills/verify-quiz-cards/scripts/verify_cards.py \
+            --source source.json --deck src/data
+
+      - name: Syntax der Skripte pruefen
+        run: |
+          for f in src/deck.js src/explain.js src/banners.js src/data/*.js tools/*.mjs; do
+            node --check "$f"
+          done

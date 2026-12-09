@@ -9,8 +9,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - **Neuer Hauptordner `grundkenntnistest-zurich`** mit eigenem Git-Repository.
 - **Struktur an die Konventionen des Casio-Projekts angepasst:** `src/` (Anwendung),
-  `docs/` (Herkunft, Anwendungsdoku), `tools/` (Werkzeuge), `qa_screenshots/`
-  (Proofs), `.github/skills/` (Projekt-Skills), `print/archive/` (alter Build).
+  `04. Documentation/` (Herkunft, Anwendungsdoku), `tools/` (Werkzeuge),
+  `qa_screenshots/` (Proofs), `.github/skills/` (Projekt-Skills),
+  `print/archive/` (alter Build).
+- **Anleitungskarte (Nr. 00) ueberarbeitet:** AUFBAU-Abschnitt, Formatangabe und
+  Einleitungssatz entfernt; Spielablauf und Bereiche als zweispaltige Listen mit
+  Nummern; zwei Minikarten (Frage/Loesung) liegen auf dem Grafikband. Der Text wird
+  nicht mehr vom Autofit verkleinert (vorher 4,4 pt, jetzt 6,4 pt).
+- **Fusszeile der Anleitungskarte:** das Band ist jetzt 18 mm hoch wie auf den
+  Fragenkarten. Dadurch sitzt die Fusszeile auf gleicher Hoehe wie auf allen anderen
+  Karten und auf beiden Seiten der Karte 00.
+- **Rueckseite der Anleitungskarte:** sie traegt dasselbe Grafikband wie die
+  Vorderseite; die Fusszeile lautet `Grundkenntnistest / Anleitung`.
+- **Projektstruktur:** nummerierte Ordner `00. Requirements` bis `05. Go-Live`,
+  `project-status.json`, `CLAUDE.md` und `GEMINI.md` als Verweise auf `AGENTS.md`;
+  `docs/` ist nach `04. Documentation/` verschoben.
 - **Standarddesign ist jetzt 58 (Mosaik)** statt 28 (Velo), mit **weisser Rueckseite**;
   Platte und Grafikband bleiben farbig.
 
@@ -22,11 +35,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Werkzeuge `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`, `tools/generate-banner-sheets.mjs`, `tools/slice-sheet.py`, `tools/print-pdf.mjs`,
   `tools/build-banner-map.mjs` und `tools/check-cards.mjs`.
 - Skill `.github/skills/generate-card-banners`.
+- **Verkleinerte Druck-PDF fuer das Repository:**
+  `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (19,9 MB, 702 Seiten),
+  erzeugt von `tools/pdf-small.py`. Die Druck-PDF in voller Aufloesung (233 MB)
+  bleibt lokal, weil GitHub keine Dateien ueber 100 MB annimmt.
+- **GitHub-Vorlagen und CI:** Issue- und Pull-Request-Vorlagen,
+  `.github/CONTRIBUTING.md` und `.github/workflows/ci.yml` (Datenpruefung gegen
+  das Original und Syntaxcheck der Skripte).
 
 ### Fixed
 - **Druck-PDF in Design 58:** `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` (702 Seiten, 69,5 x 94,9 mm, ein Banner pro Karte), erzeugt mit `tools/print-pdf.mjs`.
 - **Fusszeile in Richtung 58:** die Rueckseite reservierte 22 mm fuer ein 18 mm hohes Banner, dadurch sass die Fusszeile 4 mm zu hoch. `tools/check-align.mjs` meldet jetzt 0 Abweichungen bei 350 Karten.
 - **`tools/pdfchk.py` erkennt die Kartennummern von Design 58** (`01 /350`).
+- **Design 58, BUND auf der Vorderseite:** gleiches Gold wie auf der Rueckseite.
+- **Design 58, Grafikband auf der Rueckseite:** deckend statt transparent.
+- **Design 58, Kartennummer auf der Rueckseite:** gleiches Blau wie vorne.
+- **Fusszeile der Anleitungskarte war unsichtbar:** der Text war weiss auf weissem
+  Grund gesetzt.
+- **Druck-PDF neu erzeugt:** 702 Seiten, 69,5 x 94,9 mm, mit der ueberarbeiteten
+  Anleitungskarte.
 - **Doppelte Dateinamen in der Banner-Erzeugung:** der Bilddienst benennt Duplikate um (`banner-025 (2).jpg`), und `tools/generate-banners.mjs` speicherte diesen Namen als Schluessel. Die Karten galten dadurch nie als erledigt und wurden in jeder Runde neu erzeugt. Die Schluessel werden jetzt auf den Kartennamen normalisiert.
 
 ### Added

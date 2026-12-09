@@ -2208,6 +2208,7 @@ body[data-v="58"] .num .tot{
   font-family:'Zen Kaku Gothic New',sans-serif; font-weight:700; color:#A37C14;
 }
 body[data-v="58"] .tag{ color:#1F3A6E; font-weight:700; letter-spacing:.2em; }
+body[data-v="58"] .tag .lv{ color:#A37C14; }
 body[data-v="58"] .q{ font-weight:700; font-size:calc(9.2pt*var(--fit)); line-height:1.24; }
 body[data-v="58"] .opts{ flex:1 0 auto; gap:calc(1.2mm*var(--fit)); }
 body[data-v="58"] .opt{
@@ -2225,9 +2226,9 @@ body[data-v="58"] .ex{ border-left-color:#C9A227; }
    Die Antwortseite ist hell, damit sie sich nicht wie ein schwarzer
    Block anfuehlt. Platte und Grafikband bleiben farbig.                */
 body[data-v="58"] .back .face{ background:#FFFFFF; color:#14213D; }
-body[data-v="58"] .back .art{ border-top-color:#C9A227; opacity:.2; }
+body[data-v="58"] .back .art{ border-top-color:#14213D; opacity:1; }
 body[data-v="58"] .back .hd{ border-bottom-color:#14213D; }
-body[data-v="58"] .back .num{ color:#14213D; }
+body[data-v="58"] .back .num{ color:#1F3A6E; }
 body[data-v="58"] .back .num .tot{ color:#A37C14; }
 body[data-v="58"] .back .tag{ color:#1F3A6E; }
 body[data-v="58"] .back .tag .lv{ color:#A37C14; }
@@ -2245,10 +2246,45 @@ body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[d
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules .art{ height:calc(12mm * var(--fit)); }
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules .title{ font-size:calc(11pt * var(--fit)); margin-bottom:.8mm; }
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules .sub{ margin-bottom:calc(2mm * var(--fit)); }
-body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules h3{ margin:calc(1.6mm * var(--fit)) 0 calc(.8mm * var(--fit)); }
+body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules h3{ margin:calc(1.2mm * var(--fit)) 0 calc(.6mm * var(--fit)); }
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules p, body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules li, body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules .sc{
   font-size:calc(6pt * var(--fit)); line-height:1.24;
 }
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules li{ margin-bottom:calc(.5mm * var(--fit)); }
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules .sc{ margin-bottom:calc(.6mm * var(--fit)); }
+
+/* ---------- 58: Anleitungskarte ------------------------------------------
+   Die Minikarten liegen auf dem Grafikband. So bleibt der Text der
+   Anleitung in voller Groesse lesbar und die Fusszeile sitzt auf
+   derselben Hoehe wie auf den Fragenkarten (Band 18 mm, beide Seiten). */
+body[data-v="58"] .card.rules .face{ padding-bottom:calc(var(--safe) + 18mm); }
+body[data-v="58"] .card.rules .art{ height:18mm; }
+body[data-v="58"] .card.rules .demo{
+  position:absolute; left:0; right:0; bottom:var(--safe);
+  margin:0; gap:2.6mm; z-index:2;
+}
+body[data-v="58"] .card.rules .demo-card{ width:11mm; height:15.4mm; border-width:.4mm; }
+body[data-v="58"] .card.rules .dc-hd{ font-size:calc(4.4pt * var(--fit)); padding:calc(.9mm * var(--fit)) calc(1mm * var(--fit)) 0; }
+body[data-v="58"] .card.rules .dc-body{ font-size:calc(9pt * var(--fit)); }
+body[data-v="58"] .card.rules .dc-art{ height:3.2mm; }
+body[data-v="58"] .card.rules .demo-arrow{ font-size:calc(7pt * var(--fit)); color:#A37C14; }
+body[data-v="58"] .card.rules h3{
+  font-size:calc(5.2pt * var(--fit)); line-height:1.1; letter-spacing:.18em; color:#A37C14;
+  margin:calc(1.5mm * var(--fit)) 0 calc(.7mm * var(--fit));
+  padding-bottom:calc(.4mm * var(--fit)); border-bottom:.3mm solid #14213D;
+}
+body[data-v="58"] .card.rules .steps,
+body[data-v="58"] .card.rules .areas{ gap:calc(.8mm * var(--fit)) 2mm; }
+body[data-v="58"] .card.rules .steps li,
+body[data-v="58"] .card.rules .modes,
+body[data-v="58"] .card.rules .areas div{
+  font-size:calc(6.4pt * var(--fit)); line-height:1.22; margin:0;
+}
+body[data-v="58"] .card.rules .steps li span,
+body[data-v="58"] .card.rules .areas div span{
+  width:calc(3mm * var(--fit)); height:calc(3mm * var(--fit));
+  font-size:calc(4.8pt * var(--fit));
+}
+body[data-v="58"] .card.rules .rbf{ position:static; margin-top:auto; }
+
 

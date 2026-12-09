@@ -18,7 +18,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Karten-350-0066CC?style=for-the-badge" alt="350 Karten">
   <img src="https://img.shields.io/badge/Format-63,5_x_88,9_mm-DA291C?style=for-the-badge" alt="Kartenformat">
-  <img src="https://img.shields.io/badge/Design-58_Mosaik-0D1B2A?style=for-the-badge" alt="Designrichtung 28">
+  <img src="https://img.shields.io/badge/Design-58_Mosaik-0D1B2A?style=for-the-badge" alt="Designrichtung 58">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a78f4?style=for-the-badge" alt="MIT License"></a>
 </p>
 
@@ -57,11 +57,11 @@ Kartenspiel zum Lernen - ohne App, ohne Konto, einfach ausdrucken.
 Das Projekt braucht **keinen Build-Schritt und keine Abhaengigkeiten** - nur einen Browser.
 
 ```powershell
-git clone https://github.com/LegendaryLionMan/grundkenntnistest-zuerich.git
-cd grundkenntnistest-zuerich/cardgame
+git clone https://github.com/LegendaryLionMan/grundkenntnistest-zurich.git
+cd grundkenntnistest-zurich
 ```
 
-Dann `index.html` im Browser oeffnen (Chrome oder Edge empfohlen). Die Seite laedt
+Dann `src/index.html` im Browser oeffnen (Chrome oder Edge empfohlen). Die Seite laedt
 alle 350 Karten und zeigt sie als Bogen an.
 
 | Bedienung | Wirkung |
@@ -97,7 +97,10 @@ Die Seite ist auf **eine Karte pro Druckseite** ausgelegt:
 Der Browser-Druckdialog erzeugt damit eine PDF mit **702 Seiten** (1 Anleitungskarte +
 350 Vorderseiten + 350 Rueckseiten + 1 Anleitungsrueckseite).
 
-**Fertige Datei:** [`print/Grundkenntnistest-Zuerich-Karten-V58.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58.pdf)
+**Fertige Dateien:** [`print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf)
+liegt im Repository (20 MB, zum Blaettern). Die Druck-PDF in voller Aufloesung
+(233 MB) ist nicht im Repository, weil GitHub keine Dateien ueber 100 MB annimmt;
+sie wird mit `tools/print-pdf.mjs` erzeugt.
 
 > **Fuer A4-Boegen fehlt ein Ausschiess-Werkzeug.** Die PDF enthaelt eine Karte pro Seite.
 > Fuer den Druck auf A4 (9 Karten pro Bogen, beidseitig) braucht es ein Ausschiess-Programm
@@ -119,14 +122,21 @@ Der Browser-Druckdialog erzeugt damit eine PDF mit **702 Seiten** (1 Anleitungsk
 │   ├── fonts.css           # @font-face, erzeugt von tools/fetch_fonts.py
 │   ├── data/               # 350 Fragen, 8 Dateien nach Bereich
 │   └── assets/             # Schriften, KI-Grafiken, explore/ und banners/
-├── docs/                   # sources.md (Herkunft), cardgame.md (Anwendung)
+├── 00. Requirements/       # Anforderungen
+├── 01. Planning/           # offene Ideen
+├── 02. Implementation/     # Modulkarte
+├── 03. Testing/            # Pruefverfahren, bekannte Fehler
+├── 04. Documentation/      # Technik, Handbuch, Quellen, Struktur, Skills
+├── 05. Go-Live/            # Ablauf fuer eine Veroeffentlichung
 ├── tools/                  # Render-, Mess- und Pruefwerkzeuge
 ├── qa_screenshots/         # Entwurfsgeschichte: Proofs, Vergleichsboegen
 ├── print/                  # Druck-PDFs (Design 58, 702 Seiten)
 │   └── archive/            # aelterer Build, 696 Seiten
 ├── source/                 # amtliche Originaldokumente
-├── .github/skills/         # verify-quiz-cards, generate-card-banners
+├── .github/                # Vorlagen, CI und Projekt-Skills
 ├── AGENTS.md               # Leitlinien fuer KI-Agenten
+├── CLAUDE.md / GEMINI.md   # Verweise auf AGENTS.md
+├── project-status.json     # Stand und offene Punkte
 ├── CHANGELOG.md
 ├── README.md / README.en.md
 └── LICENSE
@@ -136,9 +146,10 @@ Der Browser-Druckdialog erzeugt damit eine PDF mit **702 Seiten** (1 Anleitungsk
 
 | Datei | Seiten | Stand | Status |
 | :--- | :--- | :--- | :--- |
-| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 09.12.2026 | **aktuell**, Design 58 mit Banner pro Karte |
+| `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | 702 | 09.12.2026 | **aktuell**, Design 58, verkleinert fuer das Repository |
+| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 09.12.2026 | aktuell, volle Aufloesung, nur lokal |
 | `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 11.10.2026 | veraltet, Design 28 ohne Kartenbanner |
-| `print/archive/Grundkenntnistest-Zuerich-Karten-v28.pdf` | 696 | 06.10.2026 | veraltet, 3 Karten fehlen |
+| `print/archive/Grundkenntnistest-Zuerich-Karten-v28-696-seiten-veraltet.pdf` | 696 | 06.10.2026 | veraltet, 3 Karten fehlen |
 
 Die aktuelle Druck-PDF zeigt das Standarddesign **58 (Mosaik)** mit einem Banner pro Karte.
 Erzeugt wird sie mit `tools/print-pdf.mjs` (siehe Werkzeuge).
@@ -261,13 +272,15 @@ chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 | `probe.mjs` | Diagnose: misst, ob der Autofit eine Karte korrekt schrumpft |
 | `sheet.py` | baut Vergleichsboegen aus Varianten-PNGs (Pillow) |
 | `pdfchk.py` | prueft Seitenzahl, Format und Kartennummern einer fertigen PDF |
+| `pdf-small.py` | schreibt die verkleinerte Kopie der Druck-PDF fuer das Repository |
+| `check-cards.mjs` | prueft, ob eine Kartenflaeche ueber den Satzspiegel hinauslaeuft |
 | `dumptext.py` | gibt den Text einzelner PDF-Seiten aus |
 | `fetch_fonts.py` | laedt die Schriften von Google Fonts nach `assets/fonts/` |
 
 Beispiel - PDF neu erzeugen:
 
 ```powershell
-node tools/print-pdf.mjs "file:///C:/dev/grundkenntnistest-zuerich/src/index.html" print/Grundkenntnistest-Zuerich-Karten-V58.pdf
+node tools/print-pdf.mjs "file:///C:/dev/grundkenntnistest-zurich/src/index.html" print/Grundkenntnistest-Zuerich-Karten-V58.pdf
 ```
 
 `check-align.mjs` schreibt sein Ergebnis nach `align.json`; der Bericht ist
@@ -302,7 +315,8 @@ Diese Punkte sind bekannt und noch nicht behoben:
 - **Schriften:** Google Fonts, SIL OFL 1.1 bzw. Apache 2.0 (Special Elite)
 - **Grafiken:** KI-generiert
 
-Vollstaendige Herkunft, Download-Links und Lizenzen: **[docs/sources.md](docs/sources.md)**
+Vollstaendige Herkunft, Download-Links und Lizenzen:
+**[04. Documentation/SOURCES.md](04.%20Documentation/SOURCES.md)**
 
 Der eigene Code steht unter der [MIT-Lizenz](LICENSE). Die amtlichen Dokumente in
 `source/` und die daraus uebernommenen Texte fallen **nicht** darunter.

@@ -290,6 +290,65 @@ body.crop .marks{ display:block; }
   display:flex; align-items:center; justify-content:center; font-size:calc(5.6pt * var(--fit)); font-weight:700;
 }
 
+/* Mini-Karten: zeigen, was vorne und hinten auf einer Karte steht */
+.rules .demo{
+  display:flex; align-items:center; justify-content:center; gap:calc(2.2mm * var(--fit));
+  margin:calc(.6mm * var(--fit)) 0 calc(1mm * var(--fit));
+}
+.rules .demo-card{
+  width:calc(12mm * var(--fit)); height:calc(16.5mm * var(--fit));
+  border:.35mm solid var(--ink); border-radius:calc(1mm * var(--fit));
+  background:var(--paper); overflow:hidden; display:flex; flex-direction:column;
+}
+.rules .dc-hd{
+  display:flex; justify-content:space-between; align-items:baseline;
+  padding:calc(1mm * var(--fit)) calc(1.2mm * var(--fit)) 0;
+  font-size:calc(4.6pt * var(--fit)); font-weight:700; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ink);
+}
+.rules .dc-num{ font-weight:800; letter-spacing:-.02em; }
+.rules .dc-body{
+  flex:1; display:flex; align-items:center; justify-content:center;
+  font-size:calc(10pt * var(--fit)); font-weight:700; color:var(--red);
+}
+.rules .dc-plate{
+  background:var(--ink); color:var(--paper);
+  margin:0 calc(1mm * var(--fit)) calc(1mm * var(--fit));
+  border-radius:calc(.6mm * var(--fit));
+}
+.rules .dc-art{
+  height:calc(4.6mm * var(--fit)); background-size:cover; background-position:center;
+  border-top:.5mm solid var(--ink);
+}
+.rules .demo-arrow{ font-size:calc(8pt * var(--fit)); color:var(--red); }
+
+/* Spielablauf, Modi und Bereiche in Spalten */
+.rules .steps, .rules .areas{
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:calc(1mm * var(--fit)) calc(2.6mm * var(--fit));
+}
+.rules .steps{ list-style:none; padding:0; margin:0; }
+.rules .steps li, .rules .areas div{ display:flex; gap:calc(1.3mm * var(--fit)); align-items:flex-start; }
+.rules .steps li span, .rules .areas div span{
+  flex:0 0 auto; width:calc(3.6mm * var(--fit)); height:calc(3.6mm * var(--fit));
+  display:flex; align-items:center; justify-content:center;
+  font-size:calc(5pt * var(--fit)); font-weight:700; color:var(--paper); background:var(--red);
+}
+.rules .areas div span{ background:var(--ink); }
+.rules .steps li, .rules .modes, .rules .areas div{
+  font-size:calc(6.8pt * var(--fit)); line-height:1.25; margin:0;
+}
+
+/* Rueckseite der Anleitungskarte: mittlerer Block und Fusszeile */
+.rules .rb{
+  flex:1 1 auto; display:flex; flex-direction:column;
+  justify-content:center; align-items:flex-start;
+}
+.rules .rbf{
+  position:absolute; left:var(--safe); right:var(--safe); bottom:var(--safe);
+  margin-top:0;
+}
+
 /* ============================ PRINT ============================ */
 
 @page{ size: 69.5mm 94.9mm; margin:0; }

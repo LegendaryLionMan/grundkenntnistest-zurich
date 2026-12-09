@@ -60,7 +60,7 @@ Kartenrueckseiten (`src/explain.js`).
 ## 3. Schriften (`src/assets/fonts/`)
 
 29 Dateien, 16 Familien. Alle ueber Google Fonts bezogen
-(`src/tools/fetch_fonts.py`), alle frei lizenziert.
+(`tools/fetch_fonts.py`), alle frei lizenziert.
 
 | Familie | Schnitte | Lizenz |
 | :--- | :--- | :--- |
@@ -84,9 +84,9 @@ Kartenrueckseiten (`src/explain.js`).
 Lizenztexte: https://github.com/google/fonts/tree/main/ofl bzw.
 https://github.com/google/fonts/tree/main/apache
 
-**Nur Poppins** wird vom ausgelieferten Design (Richtung 28) tatsaechlich
-gebraucht. Die uebrigen Schriften gehoeren zu den Designrichtungen
-`?v=1..50` und bleiben als Entwurfsgeschichte erhalten.
+Im ausgelieferten Design (Richtung 58) werden **Poppins** (Kartennummer) und
+**Zen Kaku Gothic New** (Fliesstext) gebraucht. Die uebrigen Schriften gehoeren
+zu den Designrichtungen `?v=1..58` und bleiben als Entwurfsgeschichte erhalten.
 
 ---
 
@@ -104,14 +104,16 @@ gebraucht. Die uebrigen Schriften gehoeren zu den Designrichtungen
 | `assets/explore/kupferstich/` | 6 Grafikbaender (JPEG) | Designrichtung 56 |
 | `assets/explore/scherenschnitt/` | 6 Grafikbaender (JPEG) | Designrichtung 57 |
 | `assets/explore/mosaik/` | 6 Grafikbaender (JPEG) | Designrichtung 58 |
-| `assets/banners/` | Grafikbaender (JPEG), eines pro Karte, alle 350 vorhanden | Standardrichtung 58 |
+| `assets/banners/` | 350 Grafikbaender (JPEG), eines pro Karte | Standardrichtung 58 |
 | `assets/fonts/` | Schriften, siehe oben | Designrichtungen |
 
 Die Grafiken sind **KI-generiert** und nicht aus den amtlichen Dokumenten
 uebernommen.
 
-Die 48 Dateien in `assets/explore/` und die 350 Dateien in `assets/banners/` stammen aus dem **MiniMax-Bildmodell H3**
-(je sechs Kapitelmotive pro Richtung, Format 3:1, 2K). Die Entwurfsgeschichte der
+Die 48 Dateien in `assets/explore/` stammen aus dem **MiniMax-Bildmodell H3**
+(je sechs Kapitelmotive pro Richtung, Format 3:1, 2K). Die 350 Banner in
+`assets/banners/` wurden als Blaetter mit je neun Bannern in 4K erzeugt und
+von `tools/slice-sheet.py` zugeschnitten. Die Entwurfsgeschichte der
 aelteren Grafiken geht auf frueher im Projekt verwendete Bildmodelle zurueck.
 
 ---
@@ -121,7 +123,7 @@ aelteren Grafiken geht auf frueher im Projekt verwendete Bildmodelle zurueck.
 | Werkzeug | Verwendung | Lizenz |
 | :--- | :--- | :--- |
 | Chrome / Chromium (headless, CDP) | Rendern, PDF-Export, Messungen | BSD |
-| PyMuPDF | PDF-Textextraktion und -pruefung | AGPL-3.0 |
+| PyMuPDF | PDF-Textextraktion, -pruefung und -verkleinerung | AGPL-3.0 |
 | Pillow | Vergleichsbogen (`tools/sheet.py`) | MIT-CMU |
 | Node.js | CDP-Treiber (`tools/*.mjs`) | MIT |
 

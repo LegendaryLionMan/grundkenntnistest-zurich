@@ -1,5 +1,6 @@
-# Generierte Pruefberichte (tools/check-align.mjs)
+# Generierte Pruefberichte (tools/check-align.mjs, verify-quiz-cards)
 align.json
+source.json
 
 # Betriebssystem
 Thumbs.db
@@ -31,3 +32,7 @@ tools/.sheet.json
 tools/.batch.json
 tools/banner-sheets.json
 tools/.demo/
+
+# Druck-PDF in voller Aufloesung (233 MB; GitHub nimmt keine Dateien ueber 100 MB).
+# Im Repository liegt print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf.
+print/Grundkenntnistest-Zuerich-Karten-V58.pdf

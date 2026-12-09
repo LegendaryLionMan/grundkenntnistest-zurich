@@ -176,6 +176,14 @@
     return ART_SETS[VARIANT_ART[v]] || ART_SETS.band;
   }
 
+  /* Grafik fuer die Minikarten der Anleitung: in Richtung 58 das Banner
+     einer echten Karte, damit sich die Minikarte vom Band dahinter abhebt. */
+  function miniArt() {
+    var v = document.body.getAttribute('data-v') || '';
+    if (PER_CARD[v] && window.BANNERS && window.BANNERS[1]) return window.BANNERS[1];
+    return artSet().x;
+  }
+
   function artFor(c, i) {
     var set = artSet();
     var v = document.body.getAttribute('data-v') || '';
@@ -232,37 +240,41 @@
           '<div class="tag">Spielanleitung<span class="lv">Kurz erklärt</span></div>' +
         '</div>' +
 
-        '<div class="title">Grundkenntnistest<br>Zürich</div>' +
-        '<div class="sub">Fragenkarten · Spielanleitung</div>' +
 
-        '<p>Alle Fragen aus dem kantonalen Grundkenntnistest-Formular. ' +
-        'Vorderseite = Frage, Rückseite = Lösung.</p>' +
-
-        '<h3>Aufbau</h3>' +
-        '<ul>' +
-          '<li>1 Anleitungskarte + ' + ALL.length + ' Fragenkarten, zweiseitig.</li>' +
-          '<li>Format 63,5 × 88,9 mm — Normalkarte.</li>' +
-        '</ul>' +
+        '<div class="demo">' +
+          '<div class="demo-card">' +
+            '<div class="dc-hd"><span>Frage</span></div>' +
+            '<div class="dc-body">?</div>' +
+            '<div class="dc-art" style="background-image:url(' + miniArt() + ')"></div>' +
+          '</div>' +
+          '<div class="demo-arrow">&#8594;</div>' +
+          '<div class="demo-card">' +
+            '<div class="dc-hd"><span>Lösung</span></div>' +
+            '<div class="dc-body dc-plate">&#10003;</div>' +
+            '<div class="dc-art" style="background-image:url(' + miniArt() + ')"></div>' +
+          '</div>' +
+        '</div>' +
 
         '<h3>Spielablauf</h3>' +
-        '<ol>' +
-          '<li>Karten mischen und auslegen.</li>' +
-          '<li>Frage vorlesen, alle überlegen.</li>' +
-          '<li>Karte umdrehen, Lösung prüfen.</li>' +
-          '<li>Richtig = 1 Punkt.</li>' +
+        '<ol class="steps">' +
+          '<li><span>1</span>Karten mischen</li>' +
+          '<li><span>2</span>Frage vorlesen</li>' +
+          '<li><span>3</span>Umdrehen, prüfen</li>' +
+          '<li><span>4</span>Richtig = 1 Punkt.</li>' +
         '</ol>' +
 
         '<h3>Modi</h3>' +
-        '<p><b>Einzel:</b> falsche Karte zurück in den Stapel. ' +
+        '<p class="modes"><b>Einzel:</b> falsche Karte zurück in den Stapel. ' +
         '<b>Team:</b> zwei Teams, Punkte addieren.</p>' +
 
         '<h3>Bereiche</h3>' +
-        '<p><b>1</b> Demokratie &amp; Föderalismus · <b>2</b> Sozialstaat &amp; ' +
-        'Zivilgesellschaft · <b>3</b> Geschichte · <b>4</b> Geografie · ' +
-        '<b>5</b> Kultur &amp; Alltagskultur</p>' +
-        '<p style="margin-top:1.4mm">Die Grafik am unteren Rand zeigt den Bereich. ' +
-        'Die Rückseite nennt die richtige Antwort und erklärt den ' +
-        'Sachstand kurz.</p>' +
+        '<div class="areas">' +
+          '<div><span>1</span>Demokratie &amp; Föderalismus</div>' +
+          '<div><span>2</span>Sozialstaat &amp; Zivilgesellschaft</div>' +
+          '<div><span>3</span>Geschichte</div>' +
+          '<div><span>4</span>Geografie</div>' +
+          '<div><span>5</span>Kultur &amp; Alltagskultur</div>' +
+        '</div>' +
 
         '<div class="ft"><span class="ch">Grundkenntnistest</span><span>Kanton Zürich</span></div>' +
       '</div></div>';
@@ -270,23 +282,26 @@
 
   /* Rückseite der Anleitungskarte — hält den Duplex-Ausgleich. */
   function rulesBack() {
+    var v = document.body.getAttribute('data-v') || '';
+    /* Richtung 58 traegt das Grafikband auch auf der Rueckseite der
+       Anleitungskarte, damit die Fusszeile auf beiden Seiten gleich sitzt. */
+    var band = (v === '58')
+      ? '<div class="art" style="background-image:url(' + artSet().x + ')"></div>'
+      : '';
     return '<div class="card back rules">' + marks() +
-      '<div class="face" style="justify-content:center; align-items:flex-start">' +
+      '<div class="face">' + band +
+        '<div class="rb">' +
         '<div style="width:14mm; height:14mm; background:var(--red); display:flex; ' +
           'align-items:center; justify-content:center; color:#fff; font-size:22pt; ' +
           'font-weight:700; margin-bottom:6mm">✚</div>' +
         '<div style="font-size:13pt; font-weight:700; line-height:1.1; letter-spacing:-.02em">' +
           'Grundkenntnistest<br>Zürich</div>' +
         '<div style="width:26mm; height:1.4mm; background:var(--red); margin:4mm 0 3mm"></div>' +
-        '<div style="font-size:6.4pt; letter-spacing:.2em; text-transform:uppercase; ' +
-          'color:var(--grey-60)">Kantonales Grundkenntnistest-Formular<br>' +
+        '<div style="font-size:5.8pt; letter-spacing:.14em; text-transform:uppercase; ' +
+          'color:var(--grey-60)">Kanton Zürich<br>' +
           'Einbürgerungsverfahren · ' + ALL.length + ' Fragen</div>' +
-        '<div style="position:absolute; bottom:var(--safe); left:var(--safe); right:var(--safe);' +
-          ' border-top:.6pt solid #3A3A38; padding-top:2.4mm; display:flex; ' +
-          'justify-content:space-between; font-size:5.6pt; letter-spacing:.14em; ' +
-          'text-transform:uppercase; color:var(--grey-60)">' +
-          '<span class="ch" style="color:var(--paper)">Spielanleitung</span><span>Rückseite</span>' +
         '</div>' +
+        '<div class="ft rbf"><span class="ch">Grundkenntnistest</span><span>Anleitung</span></div>' +
       '</div></div>';
   }
 

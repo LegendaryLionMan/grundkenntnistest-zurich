@@ -47,16 +47,19 @@ ohne Abhaengigkeiten, ohne Framework.
 | `src/style.css` | Grunddesign und Druckgeometrie |
 | `src/variants.css` | 58 Designrichtungen, gekapselt ueber `body[data-v="N"]` |
 | `src/fonts.css` | `@font-face`, **generiert** von `tools/fetch_fonts.py` |
+| `src/banners.js` | Zuordnung Karte -> Banner, **generiert** von `tools/build-banner-map.mjs` |
+| `00. Requirements/` bis `05. Go-Live/` | Projektdokumente, siehe `04. Documentation/STRUCTURE-POLICY.md` |
 
 ## Designrichtungen
 
-- Standard ist **28 (Velo)**, gesetzt als `data-v` in `index.html`.
-- `?v=1..50` waehlt eine andere Richtung, `?v=0` entfernt das Attribut und zeigt
+- Standard ist **58 (Mosaik)**, gesetzt als `data-v` in `index.html`.
+- `?v=1..58` waehlt eine andere Richtung, `?v=0` entfernt das Attribut und zeigt
   das Grunddesign.
 - Neue Richtungen immer als `body[data-v="N"]`-Block in `variants.css` anlegen und
   in `tools/variants.mjs` unter `NAMES` eintragen. Nichts an `style.css`
   aendern, das nur eine Richtung betrifft.
-- Richtung 28 blendet den Bildband aus (`.art{display:none}`) und nutzt Poppins.
+- Die Richtungen 27-30 blenden den Bildband aus (`.art{display:none}`);
+  Richtung 28 nutzt Poppins.
 - Richtung 58 ist der Standard: ein Banner pro Karte aus `src/assets/banners/`, Zuordnung
   in `src/banners.js` (erzeugt von `tools/build-banner-map.mjs`), Prompts in
   `tools/banner-prompts.json`. Neue Banner immer ueber `tools/generate-banners.mjs` erzeugen.
@@ -81,9 +84,14 @@ Alle `tools/*.mjs` brauchen einen **Chrome mit Remote-Debugging auf Port 9222**
 Nach dem Erzeugen einer neuen Druck-PDF immer `tools/pdfchk.py` laufen lassen
 (Seitenzahl 702, Format 69,5 x 94,9 mm, Kartennummern 1-350 ohne Luecken).
 
+Die Druck-PDF in voller Aufloesung ist 233 MB gross und liegt nur lokal. Im
+Repository steht `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`,
+erzeugt von `tools/pdf-small.py`. GitHub nimmt keine Dateien ueber 100 MB an.
+
 ## Nicht einchecken
 
-- `align.json` (generierter Pruefbericht)
+- `align.json` und `source.json` (generierte Pruefberichte)
+- `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` (Druck-PDF in voller Aufloesung, 233 MB)
 - Laufzeitdateien unter `.minimax/` (lokale Agenten-Laufzeit); die Projekt-Skills liegen in `.github/skills/`
 - `__pycache__/`, `node_modules/`, Editor- und Betriebssystemdateien
 
@@ -91,4 +99,5 @@ Nach dem Erzeugen einer neuen Druck-PDF immer `tools/pdfchk.py` laufen lassen
 
 Die amtlichen PDFs in `source/` und die daraus uebernommenen Texte stehen **nicht**
 unter der MIT-Lizenz dieses Repos. Sie nicht veraendern, nicht umbenennen und nicht
-als eigenes Material ausgeben. Details in [docs/sources.md](docs/sources.md).
+als eigenes Material ausgeben. Details in
+[04. Documentation/SOURCES.md](04.%20Documentation/SOURCES.md).
