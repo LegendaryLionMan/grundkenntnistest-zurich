@@ -27,7 +27,7 @@
         correct: idx,
         isImg: isImg,
         letter: LETTERS[idx],
-        expl: window.explainFor ? window.explainFor(p[2]) : ''
+        expl: window.explainForCard ? window.explainForCard(i + 1) : ''
       };
     });
   }
@@ -76,11 +76,26 @@
     return out + '</ul>';
   }
 
-  function imgNote(c) {
-    return c.isImg
-      ? '<div class="imgflag"><b>Bildfrage.</b> Die Antwortmöglichkeiten sind im PDF ' +
-        'Abbildungen — Original-PDF beachten.</div>'
-      : '';
+  /* Bildfragen: die vier Antwortoptionen sind im Original Abbildungen. Die Dateien
+     in assets/source/ stammen aus source/grundkenntnistest-fragen.pdf. */
+  var CARD_IMG = {
+    55: ['q055_a', 'q055_b', 'q055_c', 'q055_d'],
+    110: ['q110_a', 'q110_b', 'q110_c', 'q110_d'],
+    289: ['q289_a', 'q289_b', 'q289_c', 'q289_d']
+  };
+
+  function imgSrc(c, i) {
+    var set = CARD_IMG[c.id];
+    return set ? 'assets/source/' + set[i] + '.png' : '';
+  }
+
+  function imgOpts(c) {
+    var out = '<div class="optimg">';
+    for (var i = 0; i < 4; i++) {
+      out += '<div class="oi"><span class="k">' + LETTERS[i] + '</span>' +
+        '<img src="' + imgSrc(c, i) + '" alt=""></div>';
+    }
+    return out + '</div>';
   }
 
   /* KI-generierte Grafikbaender, ein Satz pro Kapitel. Kapitel 1-5, Rest = Querschnitt.
@@ -176,14 +191,6 @@
     return ART_SETS[VARIANT_ART[v]] || ART_SETS.band;
   }
 
-  /* Grafik fuer die Minikarten der Anleitung: in Richtung 58 das Banner
-     einer echten Karte, damit sich die Minikarte vom Band dahinter abhebt. */
-  function miniArt() {
-    var v = document.body.getAttribute('data-v') || '';
-    if (PER_CARD[v] && window.BANNERS && window.BANNERS[1]) return window.BANNERS[1];
-    return artSet().x;
-  }
-
   function artFor(c, i) {
     var set = artSet();
     var v = document.body.getAttribute('data-v') || '';
@@ -205,8 +212,7 @@
         artFor(c, i) +
         head(c) +
         '<div class="q">' + esc(c.q) + '</div>' +
-        imgNote(c) +
-        optList(c, false) +
+        (c.isImg ? imgOpts(c) : optList(c, false)) +
         foot(c, false) +
       '</div></div>';
   }
@@ -221,7 +227,11 @@
         head(c) +
         '<div class="plate">' +
           '<div class="lbl">Richtige Antwort</div>' +
-          '<div class="ans"><span class="kk">' + c.letter + '</span>' + esc(c.opts[c.correct]) + '</div>' +
+          '<div class="ans"><span class="kk">' + c.letter + '</span>' +
+            (c.isImg
+              ? '<img class="ansimg" src="' + imgSrc(c, c.correct) + '" alt="">'
+              : esc(c.opts[c.correct])) +
+          '</div>' +
         '</div>' +
         (ex
           ? '<div class="ex"><span class="exl">Hintergrund</span>' + esc(ex) + '</div>'
@@ -241,20 +251,6 @@
         '</div>' +
 
 
-        '<div class="demo">' +
-          '<div class="demo-card">' +
-            '<div class="dc-hd"><span>Frage</span></div>' +
-            '<div class="dc-body">?</div>' +
-            '<div class="dc-art" style="background-image:url(' + miniArt() + ')"></div>' +
-          '</div>' +
-          '<div class="demo-arrow">&#8594;</div>' +
-          '<div class="demo-card">' +
-            '<div class="dc-hd"><span>Lösung</span></div>' +
-            '<div class="dc-body dc-plate">&#10003;</div>' +
-            '<div class="dc-art" style="background-image:url(' + miniArt() + ')"></div>' +
-          '</div>' +
-        '</div>' +
-
         '<h3>Spielablauf</h3>' +
         '<ol class="steps">' +
           '<li><span>1</span>Karten mischen</li>' +
@@ -264,8 +260,8 @@
         '</ol>' +
 
         '<h3>Modi</h3>' +
-        '<p class="modes"><b>Einzel:</b> falsche Karte zurück in den Stapel. ' +
-        '<b>Team:</b> zwei Teams, Punkte addieren.</p>' +
+        '<p class="modes"><b>Einzel:</b> falsche Karte zurück in den Stapel.</p>' +
+        '<p class="modes"><b>Team:</b> zwei Teams, Punkte addieren.</p>' +
 
         '<h3>Bereiche</h3>' +
         '<div class="areas">' +
@@ -276,7 +272,6 @@
           '<div><span>5</span>Kultur &amp; Alltagskultur</div>' +
         '</div>' +
 
-        '<div class="ft"><span class="ch">Grundkenntnistest</span><span>Kanton Zürich</span></div>' +
       '</div></div>';
   }
 
@@ -301,7 +296,6 @@
           'color:var(--grey-60)">Kanton Zürich<br>' +
           'Einbürgerungsverfahren · ' + ALL.length + ' Fragen</div>' +
         '</div>' +
-        '<div class="ft rbf"><span class="ch">Grundkenntnistest</span><span>Anleitung</span></div>' +
       '</div></div>';
   }
 
@@ -334,7 +328,7 @@
      dass die Karte groesser wird — ohne diese Pruefung bliebe Text abgeschnitten. */
   function overflows(f) {
     if (f.scrollHeight > f.clientHeight + 0.5) return true;
-    var boxes = f.querySelectorAll('.opt, .ex, .q, .plate');
+    var boxes = f.querySelectorAll('.opt, .ex, .q, .plate, .optimg');
     for (var i = 0; i < boxes.length; i++) {
       var b = boxes[i];
       if (b.scrollHeight > b.clientHeight + 0.5) return true;

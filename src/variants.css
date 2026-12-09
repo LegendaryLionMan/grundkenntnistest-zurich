@@ -2253,21 +2253,16 @@ body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[d
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules li{ margin-bottom:calc(.5mm * var(--fit)); }
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules .sc{ margin-bottom:calc(.6mm * var(--fit)); }
 
-/* ---------- 58: Anleitungskarte ------------------------------------------
-   Die Minikarten liegen auf dem Grafikband. So bleibt der Text der
-   Anleitung in voller Groesse lesbar und die Fusszeile sitzt auf
-   derselben Hoehe wie auf den Fragenkarten (Band 18 mm, beide Seiten). */
+
 body[data-v="58"] .card.rules .face{ padding-bottom:calc(var(--safe) + 18mm); }
 body[data-v="58"] .card.rules .art{ height:18mm; }
-body[data-v="58"] .card.rules .demo{
-  position:absolute; left:0; right:0; bottom:var(--safe);
-  margin:0; gap:2.6mm; z-index:2;
-}
-body[data-v="58"] .card.rules .demo-card{ width:11mm; height:15.4mm; border-width:.4mm; }
-body[data-v="58"] .card.rules .dc-hd{ font-size:calc(4.4pt * var(--fit)); padding:calc(.9mm * var(--fit)) calc(1mm * var(--fit)) 0; }
-body[data-v="58"] .card.rules .dc-body{ font-size:calc(9pt * var(--fit)); }
-body[data-v="58"] .card.rules .dc-art{ height:3.2mm; }
-body[data-v="58"] .card.rules .demo-arrow{ font-size:calc(7pt * var(--fit)); color:#A37C14; }
+/* ---------- 58: Anleitungskarte ------------------------------------------
+   Das Grafikband belegt unten 18 mm, auf der Vorder- und der Rueckseite.
+   Auf dem Band liegt nichts: die Anleitung endet darueber. */
+body[data-v="58"] .card.rules .face{ padding-bottom:calc(var(--safe) + 18mm); }
+body[data-v="58"] .card.rules .art{ height:18mm; }
+body[data-v="58"] .optimg .oi{ border:.5mm solid #14213D; border-radius:0; }
+body[data-v="58"] .optimg .oi .k{ background:#1F3A6E; border-radius:0; }
 body[data-v="58"] .card.rules h3{
   font-size:calc(5.2pt * var(--fit)); line-height:1.1; letter-spacing:.18em; color:#A37C14;
   margin:calc(1.5mm * var(--fit)) 0 calc(.7mm * var(--fit));
@@ -2285,6 +2280,5 @@ body[data-v="58"] .card.rules .areas div span{
   width:calc(3mm * var(--fit)); height:calc(3mm * var(--fit));
   font-size:calc(4.8pt * var(--fit));
 }
-body[data-v="58"] .card.rules .rbf{ position:static; margin-top:auto; }
 
 

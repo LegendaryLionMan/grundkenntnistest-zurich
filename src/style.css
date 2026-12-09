@@ -188,6 +188,31 @@ body.crop .marks{ display:block; }
   background:var(--ink); color:var(--paper);
   font-size:calc(6pt * var(--fit)); font-weight:700; letter-spacing:0;
 }
+/* ---------- Bildfragen: Antwortoptionen als Abbildungen ---------- */
+.optimg{
+  flex:1 1 auto; min-height:0;
+  display:grid; grid-template-columns:1fr 1fr; gap:calc(1.6mm * var(--fit));
+  margin-bottom:2.4mm;
+}
+.optimg .oi{
+  position:relative; min-height:0; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  border:.6pt solid var(--grey-30); background:var(--paper);
+}
+.optimg .oi .k{
+  position:absolute; left:calc(1mm * var(--fit)); top:calc(1mm * var(--fit));
+  width:calc(4.2mm * var(--fit)); height:calc(4.2mm * var(--fit));
+  display:flex; align-items:center; justify-content:center;
+  background:var(--ink); color:var(--paper);
+  font-size:calc(6pt * var(--fit)); font-weight:700; letter-spacing:0;
+}
+.optimg .oi img{ max-width:100%; max-height:100%; object-fit:contain; }
+.plate .ans .ansimg{
+  display:block; margin-top:1.8mm; padding:1mm;
+  max-height:calc(24mm * var(--fit)); max-width:100%;
+  object-fit:contain; background:#fff;
+}
+
 
 /* ---------- footer ---------- */
 .ft{
@@ -198,13 +223,6 @@ body.crop .marks{ display:block; }
   font-size:5.6pt; letter-spacing:.14em; text-transform:uppercase; color:var(--grey-60);
 }
 .ft .ch{ color:var(--red); font-weight:700; }
-
-/* ---------- image-question notice ---------- */
-.imgflag{
-  margin-bottom:2.4mm; padding:1.4mm 2mm;
-  background:var(--grey-05); border-left:1.2pt solid var(--red);
-  font-size:6pt; line-height:1.25; color:var(--ink);
-}
 
 /* ============================ BACK SIDE ============================ */
 
@@ -290,38 +308,6 @@ body.crop .marks{ display:block; }
   display:flex; align-items:center; justify-content:center; font-size:calc(5.6pt * var(--fit)); font-weight:700;
 }
 
-/* Mini-Karten: zeigen, was vorne und hinten auf einer Karte steht */
-.rules .demo{
-  display:flex; align-items:center; justify-content:center; gap:calc(2.2mm * var(--fit));
-  margin:calc(.6mm * var(--fit)) 0 calc(1mm * var(--fit));
-}
-.rules .demo-card{
-  width:calc(12mm * var(--fit)); height:calc(16.5mm * var(--fit));
-  border:.35mm solid var(--ink); border-radius:calc(1mm * var(--fit));
-  background:var(--paper); overflow:hidden; display:flex; flex-direction:column;
-}
-.rules .dc-hd{
-  display:flex; justify-content:space-between; align-items:baseline;
-  padding:calc(1mm * var(--fit)) calc(1.2mm * var(--fit)) 0;
-  font-size:calc(4.6pt * var(--fit)); font-weight:700; letter-spacing:.12em;
-  text-transform:uppercase; color:var(--ink);
-}
-.rules .dc-num{ font-weight:800; letter-spacing:-.02em; }
-.rules .dc-body{
-  flex:1; display:flex; align-items:center; justify-content:center;
-  font-size:calc(10pt * var(--fit)); font-weight:700; color:var(--red);
-}
-.rules .dc-plate{
-  background:var(--ink); color:var(--paper);
-  margin:0 calc(1mm * var(--fit)) calc(1mm * var(--fit));
-  border-radius:calc(.6mm * var(--fit));
-}
-.rules .dc-art{
-  height:calc(4.6mm * var(--fit)); background-size:cover; background-position:center;
-  border-top:.5mm solid var(--ink);
-}
-.rules .demo-arrow{ font-size:calc(8pt * var(--fit)); color:var(--red); }
-
 /* Spielablauf, Modi und Bereiche in Spalten */
 .rules .steps, .rules .areas{
   display:grid; grid-template-columns:1fr 1fr;
@@ -343,10 +329,6 @@ body.crop .marks{ display:block; }
 .rules .rb{
   flex:1 1 auto; display:flex; flex-direction:column;
   justify-content:center; align-items:flex-start;
-}
-.rules .rbf{
-  position:absolute; left:var(--safe); right:var(--safe); bottom:var(--safe);
-  margin-top:0;
 }
 
 /* ============================ PRINT ============================ */

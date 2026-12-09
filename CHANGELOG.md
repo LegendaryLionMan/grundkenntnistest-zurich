@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.1.1] - 2026-12-09
+
+### Changed
+- **Hintergrundtexte der Rueckseiten neu zugeordnet:** `src/explain.js` ordnet die
+  Texte jetzt pro Kartennummer zu (`window.EXPLAIN_CARD`), von Hand geprueft - ein
+  Text erscheint nur, wenn er sachlich zur Frage passt. Die automatische
+  Stichwort-Suche ist entfernt. Alle 350 Karten tragen jetzt einen passenden Text
+  (vorher 178 Karten mit unpassendem Text, 29 ohne Text).
+- **Bildfragen zeigen die Original-Abbildungen:** Die Karten 55, 110 und 289
+  verwenden die Bilder aus `source/grundkenntnistest-fragen.pdf`
+  (`src/assets/source/`) als Antwortoptionen; auf der Rueckseite zeigt die
+  Antwortplatte das richtige Bild.
+- **Anleitungskarte (Nr. 00):** keine Minikarten mehr auf dem Grafikband und keine
+  Fusszeile; unter «Modi» steht «Team» in der zweiten Zeile.
+- **README:** Kapitel «Known limitations» / «Bekannte Einschraenkungen» entfernt,
+  neue Kartenbeispiele (Bildfrage), Hinweise an den neuen Stand angepasst.
+
+### Fixed
+- **Druck-PDF neu erzeugt** mit den korrigierten Rueckseitentexten und den
+  Bildfragen-Abbildungen (702 Seiten, 69,5 x 94,9 mm).
+
 ## [v1.1.0] - 2026-12-09
 
 ### Changed

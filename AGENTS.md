@@ -43,7 +43,7 @@ ohne Abhaengigkeiten, ohne Framework.
 | :--- | :--- |
 | `src/data/*.js` | die 350 Fragen, eine Zeile pro Karte, `|` getrennt |
 | `src/deck.js` | Parser, Renderer, Filter, Autofit, Drucklogik |
-| `src/explain.js` | Hintergrundtexte, Zuordnung ueber Stichworte |
+| `src/explain.js` | Hintergrundtexte, Zuordnung pro Kartennummer (von Hand geprueft) |
 | `src/style.css` | Grunddesign und Druckgeometrie |
 | `src/variants.css` | 58 Designrichtungen, gekapselt ueber `body[data-v="N"]` |
 | `src/fonts.css` | `@font-face`, **generiert** von `tools/fetch_fonts.py` |
@@ -67,13 +67,18 @@ ohne Abhaengigkeiten, ohne Framework.
   Zuordnung steht in `VARIANT_ART` in `deck.js`; ein neuer Satz braucht sechs Bilder
   (Kapitel 1-5 plus `x` fuer Querschnitt und Anleitungskarte).
 
-## Bekannte Fehlerquelle
+## Hintergrundtexte und Bildfragen
 
-`explain.js` ordnet Hintergrundtexte ueber eine **Teilstring-Suche** zu und trifft
-oft daneben: 178 von 350 Karten erhalten einen unpassenden Text, 29 keinen. Wer die
-Rueckseiten verbessern will, muss die Zuordnung grundsätzlich neu aufbauen (z. B.
-Zuordnung pro Kartennummer statt ueber Stichworte) und danach die PDF neu erzeugen.
-Das ist eine inhaltliche Aufgabe, keine Layoutkorrektur.
+`explain.js` ordnet die Hintergrundtexte ueber `window.EXPLAIN_CARD` **pro Kartennummer**
+(1-350) zu. Die Zuordnung ist von Hand geprueft: ein Text darf nur erscheinen, wenn er
+sachlich zur Frage passt; sonst bleibt die Karte ohne Text. Neue Texte muessen aus der
+Lernbroschuere (`source/lernbroschuere.pdf`) stammen oder als kurze, korrekte Saetze in
+`04. Documentation/SOURCES.md` dokumentiert sein. Nach Aenderungen an `explain.js` muss
+die Druck-PDF neu erzeugt werden.
+
+Die Antwortoptionen der Bildfragen (Karten 55, 110, 289) sind Abbildungen aus
+`source/grundkenntnistest-fragen.pdf`, abgelegt in `src/assets/source/`. Die Textfelder
+dieser Karten in `src/data/*.js` sind Ersatztexte und werden nicht angezeigt.
 
 ## Werkzeuge
 
@@ -84,7 +89,7 @@ Alle `tools/*.mjs` brauchen einen **Chrome mit Remote-Debugging auf Port 9222**
 Nach dem Erzeugen einer neuen Druck-PDF immer `tools/pdfchk.py` laufen lassen
 (Seitenzahl 702, Format 69,5 x 94,9 mm, Kartennummern 1-350 ohne Luecken).
 
-Die Druck-PDF in voller Aufloesung ist 233 MB gross und liegt nur lokal. Im
+Die Druck-PDF in voller Aufloesung ist rund 234 MB gross und liegt nur lokal. Im
 Repository steht `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`,
 erzeugt von `tools/pdf-small.py`. GitHub nimmt keine Dateien ueber 100 MB an.
 
@@ -98,7 +103,7 @@ steht in `05. Go-Live/RELEASE.md`.
 ## Nicht einchecken
 
 - `align.json` und `source.json` (generierte Pruefberichte)
-- `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` (Druck-PDF in voller Aufloesung, 233 MB)
+- `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` (Druck-PDF in voller Aufloesung, rund 234 MB)
 - Laufzeitdateien unter `.minimax/` (lokale Agenten-Laufzeit); die Projekt-Skills liegen in `.github/skills/`
 - `__pycache__/`, `node_modules/`, Editor- und Betriebssystemdateien
 

@@ -25,7 +25,8 @@ ab.
 
 **Verwendung im Projekt:** Quelle aller 350 Fragekarten. Frage, Antwortoptionen
 a-d, richtige Antwort, Abschnitt und Ebene werden **woertlich** uebernommen
-(`src/data/*.js`).
+(`src/data/*.js`). Ausserdem stammen die **Antwortbilder der drei Bildfragen**
+(Karten 55, 110, 289) aus diesem PDF; sie liegen in `src/assets/source/`.
 
 ### 1.2 `source/lernbroschuere.pdf`
 
@@ -52,8 +53,9 @@ Kartenrueckseiten (`src/explain.js`).
 | Inhalt | Herkunft | Rechte |
 | :--- | :--- | :--- |
 | 350 Fragen + Antwortoptionen | woertlich aus `grundkenntnistest-fragen.pdf` | Kanton Zuerich |
-| Hintergrundtexte (`explain.js`) | sinngemaess aus `lernbroschuere.pdf` | Stadt Zuerich |
-| Bildfragen-Ersatztexte (Karten 55, 110, 289) | **eigene** Beschreibung, im Original stehen nur Bilder | dieses Projekt |
+| Hintergrundtexte (`explain.js`) | sinngemaess und leicht umformuliert aus `lernbroschuere.pdf`, dazu kurze eigene Saetze | Stadt Zuerich / dieses Projekt |
+| Antwortbilder der Bildfragen (Karten 55, 110, 289) | aus `grundkenntnistest-fragen.pdf` (`src/assets/source/`) | Kanton Zuerich |
+| Ersatztexte der Bildfragen in `src/data/*.js` | **eigene** Beschreibung, im Original stehen nur Bilder; werden nicht angezeigt | dieses Projekt |
 
 ---
 
@@ -105,10 +107,12 @@ zu den Designrichtungen `?v=1..58` und bleiben als Entwurfsgeschichte erhalten.
 | `assets/explore/scherenschnitt/` | 6 Grafikbaender (JPEG) | Designrichtung 57 |
 | `assets/explore/mosaik/` | 6 Grafikbaender (JPEG) | Designrichtung 58 |
 | `assets/banners/` | 350 Grafikbaender (JPEG), eines pro Karte | Standardrichtung 58 |
+| `assets/source/` | 12 Antwortbilder der Bildfragen (PNG) | Karten 55, 110, 289 |
 | `assets/fonts/` | Schriften, siehe oben | Designrichtungen |
 
 Die Grafiken sind **KI-generiert** und nicht aus den amtlichen Dokumenten
-uebernommen.
+uebernommen. Ausnahme: die Antwortbilder in `assets/source/` stammen aus dem
+amtlichen Fragen-PDF.
 
 Die 48 Dateien in `assets/explore/` stammen aus dem **MiniMax-Bildmodell H3**
 (je sechs Kapitelmotive pro Richtung, Format 3:1, 2K). Die 350 Banner in

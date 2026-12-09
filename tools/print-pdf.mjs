@@ -66,7 +66,12 @@ const ready = await send('Runtime.evaluate', {
     for (const u of urls) {
       try { const img = new Image(); img.src = u; await img.decode(); ok++; } catch { bad++; }
     }
-    return JSON.stringify({ fonts: document.fonts.status, images: urls.length, ok, bad });
+    /* Bildfragen: die Antwortoptionen sind <img>-Elemente, keine Hintergruende. */
+    let okImg = 0, badImg = 0;
+    for (const el of document.querySelectorAll('img')) {
+      try { await el.decode(); okImg++; } catch { badImg++; }
+    }
+    return JSON.stringify({ fonts: document.fonts.status, images: urls.length, ok, bad, inlineImages: okImg, inlineBad: badImg });
   })()`,
   awaitPromise: true,
   returnByValue: true

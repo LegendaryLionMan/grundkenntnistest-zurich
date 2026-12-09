@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="qa_screenshots/final/v58-mosaik-front.png" alt="Vorderseite einer Fragenkarte im Design Mosaik" width="300">
-  <img src="qa_screenshots/final/v58-mosaik-back.png" alt="Rueckseite einer Fragenkarte im Design Mosaik" width="300">
+  <img src="qa_screenshots/final/v58-mosaik-bildfrage-front.png" alt="Vorderseite einer Bildfrage-Karte im Design Mosaik" width="300">
+  <img src="qa_screenshots/final/v58-mosaik-bildfrage-back.png" alt="Rueckseite der Bildfrage-Karte im Design Mosaik" width="300">
 </p>
 
 <h1 align="center">Grundkenntnistest Zuerich - Kartenspiel</h1>
@@ -30,7 +30,6 @@
   <a href="#datenformat">Datenformat</a> ·
   <a href="#daten-pruefen">Daten pruefen</a> ·
   <a href="#designrichtungen">Designrichtungen</a> ·
-  <a href="#bekannte-einschraenkungen">Einschraenkungen</a> ·
   <a href="#quellen-und-lizenzen">Quellen</a> ·
   <a href="#releases">Releases</a>
 </p>
@@ -48,6 +47,8 @@ Kartenspiel zum Lernen - ohne App, ohne Konto, einfach ausdrucken.
 - Fuenf Bereiche: Demokratie, Sozialstaat, Geschichte, Geografie, Kultur
 - Drei Ebenen: Bund (274), Kanton (56), Gemeinde (20)
 - Filterbar nach Bereich und Ebene, direkt im Browser
+- **Bildfragen** (Karten 55, 110, 289) zeigen die Original-Abbildungen aus dem
+  amtlichen PDF als Antwortoptionen
 
 > **Kein offizielles Angebot.** Privates Lernmaterial ohne Verbindung zum Kanton Zuerich
 > oder zur Stadt Zuerich. Massgeblich sind allein die offiziellen Vorgaben.
@@ -101,12 +102,9 @@ Der Browser-Druckdialog erzeugt damit eine PDF mit **702 Seiten** (1 Anleitungsk
 
 **Fertige Dateien:** [`print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf)
 liegt im Repository (20 MB, zum Blaettern). Die Druck-PDF in voller Aufloesung
-(233 MB) ist nicht im Repository, weil GitHub keine Dateien ueber 100 MB annimmt;
+(234 MB) ist nicht im Repository, weil GitHub keine Dateien ueber 100 MB annimmt;
 sie wird mit `tools/print-pdf.mjs` erzeugt.
 
-> **Fuer A4-Boegen fehlt ein Ausschiess-Werkzeug.** Die PDF enthaelt eine Karte pro Seite.
-> Fuer den Druck auf A4 (9 Karten pro Bogen, beidseitig) braucht es ein Ausschiess-Programm
-> oder einen Druckdienstleister. Das Projekt liefert das bewusst nicht mit.
 
 ---
 
@@ -123,7 +121,7 @@ sie wird mit `tools/print-pdf.mjs` erzeugt.
 │   ├── variants.css        # 58 Designrichtungen, ?v=1..58
 │   ├── fonts.css           # @font-face, erzeugt von tools/fetch_fonts.py
 │   ├── data/               # 350 Fragen, 8 Dateien nach Bereich
-│   └── assets/             # Schriften, KI-Grafiken, explore/ und banners/
+│   └── assets/             # Schriften, KI-Grafiken, banners/ und source/-Bilder
 ├── 00. Requirements/       # Anforderungen
 ├── 01. Planning/           # offene Ideen
 ├── 02. Implementation/     # Modulkarte
@@ -175,7 +173,7 @@ Abschnitt|Ebene|Frage|a|b|c|d|IndexDerRichtigenAntwort[|img]
 | 2 | `Die Schweiz ist neutral. Was heisst das?` | Frage |
 | 3-6 | `Sie unterzeichnet keine...` | Antwortoptionen a-d |
 | 7 | `2` | Index der richtigen Antwort, 0-3 |
-| 8 | `img` | optional: Bildfrage |
+| 8 | `img` | optional: Bildfrage, Optionen sind Abbildungen aus dem amtlichen PDF |
 
 Verteilung auf die Dateien:
 
@@ -210,8 +208,9 @@ Abweichungen: 0   Hinweise: 15
 ```
 
 Die 15 Hinweise betreffen die drei Bildfragen (Karten 55, 110, 289): im Original stehen
-dort nur Bilder, die Karten enthalten stattdessen eigene Beschreibungstexte. Diese drei
-Karten sind daher **nicht woertlich verifizierbar**.
+dort nur Bilder. Die Karten zeigen diese Abbildungen als Antwortoptionen
+(`src/assets/source/`) und tragen eigene Beschreibungstexte. Diese drei Karten sind daher
+**nicht woertlich verifizierbar**.
 
 ---
 
@@ -290,24 +289,6 @@ generiert und deshalb in `.gitignore` ausgenommen.
 
 ---
 
-## Bekannte Einschraenkungen
-
-Diese Punkte sind bekannt und noch nicht behoben:
-
-1. **Hintergrundtexte auf den Rueckseiten sind haeufig falsch.** `explain.js` ordnet
-   jedem Text ueber eine reine Teilstring-Suche ein Stichwort zu. Das trifft oft daneben:
-   117 Karten erhalten denselben Text ueber das Stichwort `stimmen` (das auch in
-   *abstimmen* und *bestimmen* steckt), 61 Karten einen zweiten ueber `ausland`.
-   Zusammen sind das **178 von 350 Karten (51 %)** mit einem sachlich nicht passenden
-   Text, weitere **29 Karten** haben gar keinen. Nur 75 der 142 Texte werden ueberhaupt
-   verwendet. Die ausgelieferte PDF enthaelt diesen Fehler.
-2. **Drei Bildfragen** (Karten 55, 110, 289) sind nicht woertlich pruefbar, weil im
-   Original nur Bilder stehen.
-3. **Kein Ausschiessen** auf A4-Boegen, siehe [Drucken](#drucken).
-4. **Die Werkzeuge sind nicht parametrisierbar:** `probe.mjs` nutzt fest Port 9222,
-   `pdfchk.py` erwartet einen festen Dateinamen als Vorgabe.
-
----
 
 ## Releases
 
@@ -318,7 +299,7 @@ aus dem passenden CHANGELOG-Abschnitt und haengt die verkleinerte Druck-PDF an.
 | | |
 | :--- | :--- |
 | **Releases** | [github.com/LegendaryLionMan/grundkenntnistest-zurich/releases](https://github.com/LegendaryLionMan/grundkenntnistest-zurich/releases) |
-| **Druck-PDF** | die Datei in voller Aufloesung (233 MB) wird von Hand angehaengt |
+| **Druck-PDF** | die Datei in voller Aufloesung (234 MB) wird von Hand angehaengt |
 | **Ablauf** | [05. Go-Live/RELEASE.md](05.%20Go-Live/RELEASE.md) |
 
 ---
