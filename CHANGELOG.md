@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.1.0] - 2026-12-09
+
 ### Changed
 - **Neuer Hauptordner `grundkenntnistest-zurich`** mit eigenem Git-Repository.
 - **Struktur an die Konventionen des Casio-Projekts angepasst:** `src/` (Anwendung),

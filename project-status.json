@@ -1,9 +1,9 @@
 {
   "project": "Grundkenntnistest Zuerich - Kartenspiel",
   "stage": "05. Go-Live",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated": "2026-12-09",
-  "state": "Druck-PDF in Design 58 mit allen 350 Kartenbannern, Anleitungskarte ueberarbeitet, Repository auf GitHub veroeffentlicht.",
+  "state": "Release v1.1.0: Druck-PDF in Design 58 mit allen 350 Kartenbannern, ueberarbeitete Anleitungskarte, Projektstruktur mit nummerierten Ordnern und Release-Prozess.",
   "open": [
     "Hintergrundtexte der Rueckseiten: Zuordnung in src/explain.js pro Kartennummer neu aufbauen",
     "Ausschiessen der Karten-PDF auf A4-Boegen"
