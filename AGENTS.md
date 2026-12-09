@@ -88,6 +88,13 @@ Die Druck-PDF in voller Aufloesung ist 233 MB gross und liegt nur lokal. Im
 Repository steht `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`,
 erzeugt von `tools/pdf-small.py`. GitHub nimmt keine Dateien ueber 100 MB an.
 
+## Versionierung und Releases
+
+Versionen folgen Semantic Versioning. Ein Release entsteht, indem ein Tag `vX.Y.Z`
+gepusht wird; der Workflow `.github/workflows/release.yml` liest die Hinweise aus dem
+passenden CHANGELOG-Abschnitt und haengt die verkleinerte Druck-PDF an. Der Ablauf
+steht in `05. Go-Live/RELEASE.md`.
+
 ## Nicht einchecken
 
 - `align.json` und `source.json` (generierte Pruefberichte)

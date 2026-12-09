@@ -1,183 +1,187 @@
 <p align="center">
-  <img src="qa_screenshots/final/v58-mosaik-front.png" alt="Vorderseite einer Fragenkarte im Design Mosaik" width="300">
-  <img src="qa_screenshots/final/v58-mosaik-back.png" alt="Rueckseite einer Fragenkarte im Design Mosaik" width="300">
+  <img src="qa_screenshots/final/v58-mosaik-front.png" alt="Front of a question card in the Mosaic design" width="300">
+  <img src="qa_screenshots/final/v58-mosaik-back.png" alt="Back of a question card in the Mosaic design" width="300">
 </p>
 
-<h1 align="center">Grundkenntnistest Zuerich - Kartenspiel</h1>
+<h1 align="center">Grundkenntnistest Zürich — Card Game</h1>
 
 <p align="center">
-  <b>English version: <a href="README.en.md">README.en.md</a></b>
-</p>
-
-<p align="center">
-  Alle 350 Fragen des kantonalen Grundkenntnistests im Einbuergerungsverfahren als druckfertiges,
-  zweiseitiges Kartenspiel im Format 63,5 x 88,9 mm. Vorderseite = Frage, Rueckseite = richtige Antwort
-  mit Hintergrundtext.
+  <b>Deutsche Fassung: <a href="README.de.md">README.de.md</a></b>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Karten-350-0066CC?style=for-the-badge" alt="350 Karten">
-  <img src="https://img.shields.io/badge/Format-63,5_x_88,9_mm-DA291C?style=for-the-badge" alt="Kartenformat">
-  <img src="https://img.shields.io/badge/Design-58_Mosaik-0D1B2A?style=for-the-badge" alt="Designrichtung 58">
+  All 350 questions of the cantonal basic knowledge test for naturalisation in the Canton of Zurich,
+  as a print-ready double-sided card game in the 63.5 × 88.9 mm format. Front = question,
+  back = correct answer with background text.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/cards-350-0066CC?style=for-the-badge" alt="350 cards">
+  <img src="https://img.shields.io/badge/format-63.5_x_88.9_mm-DA291C?style=for-the-badge" alt="Card format">
+  <img src="https://img.shields.io/badge/design-58_Mosaik-0D1B2A?style=for-the-badge" alt="Design direction 58">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a78f4?style=for-the-badge" alt="MIT License"></a>
+  <img src="https://img.shields.io/github/v/release/LegendaryLionMan/grundkenntnistest-zurich?style=for-the-badge" alt="Latest release">
 </p>
 
 <p align="center">
-  <a href="#schnellstart">Schnellstart</a> ·
-  <a href="#drucken">Drucken</a> ·
-  <a href="#aufbau">Aufbau</a> ·
-  <a href="#datenformat">Datenformat</a> ·
-  <a href="#daten-pruefen">Daten pruefen</a> ·
-  <a href="#designrichtungen">Designrichtungen</a> ·
-  <a href="#bekannte-einschraenkungen">Einschraenkungen</a> ·
-  <a href="#quellen-und-lizenzen">Quellen</a>
+  <a href="#what-this-is">What this is</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#printing">Printing</a> ·
+  <a href="#repository-layout">Layout</a> ·
+  <a href="#data-format">Data format</a> ·
+  <a href="#verifying-the-data">Verify data</a> ·
+  <a href="#design-directions">Design directions</a> ·
+  <a href="#known-limitations">Limitations</a> ·
+  <a href="#sources-and-licences">Sources</a> ·
+  <a href="#releases">Releases</a>
 </p>
 
 ---
 
-## Worum es geht
+## What this is
 
-Wer sich im Kanton Zuerich einbuergern lassen will, muss den kantonalen Grundkenntnistest
-ablegen. Der Kanton veroeffentlicht alle Fragen offiziell. Dieses Projekt macht daraus ein
-Kartenspiel zum Lernen - ohne App, ohne Konto, einfach ausdrucken.
+Anyone applying for naturalisation in the Canton of Zurich has to pass the cantonal
+*Grundkenntnistest*. The canton publishes the full question set officially. This project turns
+it into a card game for studying — no app, no account, just print it.
 
-- **350 Fragenkarten + 1 Anleitungskarte**, beidseitig bedruckt
-- **Woertlich** aus dem offiziellen Formular uebernommen und maschinell dagegen geprueft
-- Fuenf Bereiche: Demokratie, Sozialstaat, Geschichte, Geografie, Kultur
-- Drei Ebenen: Bund (274), Kanton (56), Gemeinde (20)
-- Filterbar nach Bereich und Ebene, direkt im Browser
+- **350 question cards + 1 instruction card**, printed double-sided
+- **Verbatim** from the official form, and machine-verified against it
+- Five subject areas: democracy, welfare state, history, geography, culture
+- Three levels: federal (274), cantonal (56), municipal (20)
+- Filterable by area and level, straight in the browser
 
-> **Kein offizielles Angebot.** Privates Lernmaterial ohne Verbindung zum Kanton Zuerich
-> oder zur Stadt Zuerich. Massgeblich sind allein die offiziellen Vorgaben.
+> **Not an official offering.** Private study material with no connection to the Canton of
+> Zurich or the City of Zurich. Only the official requirements are authoritative.
+
+The questions and answers are in German, as in the official test.
 
 ---
 
-## Schnellstart
+## Quick start
 
-Das Projekt braucht **keinen Build-Schritt und keine Abhaengigkeiten** - nur einen Browser.
+The project needs **no build step and no dependencies** — only a browser.
 
 ```powershell
 git clone https://github.com/LegendaryLionMan/grundkenntnistest-zurich.git
 cd grundkenntnistest-zurich
 ```
 
-Dann `src/index.html` im Browser oeffnen (Chrome oder Edge empfohlen). Die Seite laedt
-alle 350 Karten und zeigt sie als Bogen an.
+Then open `src/index.html` in a browser (Chrome or Edge recommended). The page loads all
+350 cards and shows them as a sheet.
 
-| Bedienung | Wirkung |
+| Control | Effect |
 | :--- | :--- |
-| **Bereich** | Filter auf einen Abschnitt, z. B. `1.1` |
-| **Ebene** | Filter auf Bund, Kanton oder Gemeinde |
-| **Beschnitt zeigen** | 3-mm-Beschnitt als gestrichelte Linie ein-/ausblenden |
-| **Schnittmarken** | Schnittmarken ein-/ausblenden |
-| **Rueckseiten** | Antwortseiten anzeigen oder weglassen |
-| **Drucken / PDF** | Druckdialog des Browsers |
+| **Bereich** (area) | filter to one section, e.g. `1.1` |
+| **Ebene** (level) | filter to federal, cantonal or municipal |
+| **Beschnitt zeigen** | show/hide the 3 mm bleed as a dashed line |
+| **Schnittmarken** | show/hide crop marks |
+| **Rückseiten** | show or omit the answer sides |
+| **Drucken / PDF** | open the browser print dialog |
 
-Zwei URL-Parameter sind nuetzlich:
+Two URL parameters are useful:
 
-| Parameter | Wirkung |
+| Parameter | Effect |
 | :--- | :--- |
-| `?n=20` | nur die ersten 20 Karten (Entwurfspruefung) |
-| `?v=58` | Designrichtung waehlen, siehe unten |
+| `?n=20` | only the first 20 cards (draft review) |
+| `?v=58` | choose a design direction, see below |
 
 ---
 
-## Drucken
+## Printing
 
-Die Seite ist auf **eine Karte pro Druckseite** ausgelegt:
+The page is laid out for **one card per printed page**:
 
 | | |
 | :--- | :--- |
-| **Seitenformat** | 69,5 x 94,9 mm |
-| **Nettoformat** | 63,5 x 88,9 mm (Normalkarte) |
-| **Beschnitt** | 3 mm rundum |
-| **Eckenradius** | 3 mm |
-| **Ränder / Skalierung** | keine / 100 % |
+| **Page size** | 69.5 × 94.9 mm |
+| **Trim size** | 63.5 × 88.9 mm (standard playing card) |
+| **Bleed** | 3 mm all round |
+| **Corner radius** | 3 mm |
+| **Margins / scaling** | none / 100 % |
 
-Der Browser-Druckdialog erzeugt damit eine PDF mit **702 Seiten** (1 Anleitungskarte +
-350 Vorderseiten + 350 Rueckseiten + 1 Anleitungsrueckseite).
+The browser print dialog produces a **702-page** PDF (1 instruction card + 350 fronts +
+350 backs + 1 instruction back).
 
-**Fertige Dateien:** [`print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf)
-liegt im Repository (20 MB, zum Blaettern). Die Druck-PDF in voller Aufloesung
-(233 MB) ist nicht im Repository, weil GitHub keine Dateien ueber 100 MB annimmt;
-sie wird mit `tools/print-pdf.mjs` erzeugt.
+**Ready-made files:** [`print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf)
+is in the repository (20 MB, for browsing). The full-resolution print PDF (233 MB) is not,
+because GitHub does not accept files over 100 MB; it is produced with `tools/print-pdf.mjs`.
 
-> **Fuer A4-Boegen fehlt ein Ausschiess-Werkzeug.** Die PDF enthaelt eine Karte pro Seite.
-> Fuer den Druck auf A4 (9 Karten pro Bogen, beidseitig) braucht es ein Ausschiess-Programm
-> oder einen Druckdienstleister. Das Projekt liefert das bewusst nicht mit.
+> **There is no imposition tool for A4 sheets.** The PDF holds one card per page. To print on
+> A4 (9 cards per sheet, double-sided) you need an imposition program or a print service.
+> The project deliberately does not ship one.
 
 ---
 
-## Aufbau
+## Repository layout
 
 ```text
 .
-├── src/                    # die Anwendung
-│   ├── index.html          # Einstieg, Steuerung, Bogen
-│   ├── deck.js             # Karten-Renderer, Filter, Autofit
-│   ├── banners.js          # Zuordnung Karte -> Banner (generiert)
-│   ├── explain.js          # Hintergrundtexte fuer die Rueckseiten
-│   ├── style.css           # Grunddesign (Swiss Style)
-│   ├── variants.css        # 58 Designrichtungen, ?v=1..58
-│   ├── fonts.css           # @font-face, erzeugt von tools/fetch_fonts.py
-│   ├── data/               # 350 Fragen, 8 Dateien nach Bereich
-│   └── assets/             # Schriften, KI-Grafiken, explore/ und banners/
-├── 00. Requirements/       # Anforderungen
-├── 01. Planning/           # offene Ideen
-├── 02. Implementation/     # Modulkarte
-├── 03. Testing/            # Pruefverfahren, bekannte Fehler
-├── 04. Documentation/      # Technik, Handbuch, Quellen, Struktur, Skills
-├── 05. Go-Live/            # Ablauf fuer eine Veroeffentlichung
-├── tools/                  # Render-, Mess- und Pruefwerkzeuge
-├── qa_screenshots/         # Entwurfsgeschichte: Proofs, Vergleichsboegen
-├── print/                  # Druck-PDFs (Design 58, 702 Seiten)
-│   └── archive/            # aelterer Build, 696 Seiten
-├── source/                 # amtliche Originaldokumente
-├── .github/                # Vorlagen, CI und Projekt-Skills
-├── AGENTS.md               # Leitlinien fuer KI-Agenten
-├── CLAUDE.md / GEMINI.md   # Verweise auf AGENTS.md
-├── project-status.json     # Stand und offene Punkte
+├── src/                    # the application
+│   ├── index.html          # entry point, controls, sheet
+│   ├── deck.js             # card renderer, filters, autofit
+│   ├── banners.js          # card -> banner mapping (generated)
+│   ├── explain.js          # background texts for the backs
+│   ├── style.css           # base design (Swiss style)
+│   ├── variants.css        # 58 design directions, ?v=1..58
+│   ├── fonts.css           # @font-face, generated by tools/fetch_fonts.py
+│   ├── data/               # 350 questions, 8 files by area
+│   └── assets/             # fonts, AI artwork, explore/ and banners/
+├── 00. Requirements/       # requirements
+├── 01. Planning/           # open ideas
+├── 02. Implementation/     # module map
+├── 03. Testing/            # checks, known defects
+├── 04. Documentation/      # technical notes, manual, sources, structure, skills
+├── 05. Go-Live/            # release procedure
+├── tools/                  # render, measure and check tools
+├── qa_screenshots/         # design history: proofs, comparison sheets
+├── print/                  # print PDFs (design 58, 702 pages)
+│   └── archive/            # older build, 696 pages
+├── source/                 # official source documents
+├── .github/                # templates, CI and project skills
+├── AGENTS.md               # guidelines for AI agents
+├── CLAUDE.md / GEMINI.md   # pointers to AGENTS.md
+├── project-status.json     # state and open items
 ├── CHANGELOG.md
-├── README.md / README.en.md
+├── README.md / README.de.md
 └── LICENSE
 ```
 
-### Die Druck-PDFs
+### The print PDFs
 
-| Datei | Seiten | Stand | Status |
+| File | Pages | Date | Status |
 | :--- | :--- | :--- | :--- |
-| `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | 702 | 09.12.2026 | **aktuell**, Design 58, verkleinert fuer das Repository |
-| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 09.12.2026 | aktuell, volle Aufloesung, nur lokal |
-| `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 11.10.2026 | veraltet, Design 28 ohne Kartenbanner |
-| `print/archive/Grundkenntnistest-Zuerich-Karten-v28-696-seiten-veraltet.pdf` | 696 | 06.10.2026 | veraltet, 3 Karten fehlen |
+| `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | 702 | 2026-12-09 | **current**, design 58, reduced for the repository |
+| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 2026-12-09 | current, full resolution, local only |
+| `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 2026-10-11 | outdated, design 28 without card banners |
+| `print/archive/Grundkenntnistest-Zuerich-Karten-v28-696-seiten-veraltet.pdf` | 696 | 2026-10-06 | outdated, 3 cards missing |
 
-Die aktuelle Druck-PDF zeigt das Standarddesign **58 (Mosaik)** mit einem Banner pro Karte.
-Erzeugt wird sie mit `tools/print-pdf.mjs` (siehe Werkzeuge).
+The current print PDF shows the default design **58 (Mosaic)** with one banner per card.
+It is produced with `tools/print-pdf.mjs` (see tools).
 
-Die aeltere Datei bleibt als Entwurfsgeschichte erhalten. Nicht zum Drucken verwenden.
+The older file is kept as design history. Do not use it for printing.
 
 ---
 
-## Datenformat
+## Data format
 
-Jede Karte ist **eine Zeile** in `src/data/*.js`, Felder getrennt durch `|`:
+Each card is **one line** in `src/data/*.js`, fields separated by `|`:
 
 ```text
-Abschnitt|Ebene|Frage|a|b|c|d|IndexDerRichtigenAntwort[|img]
+Section|Level|Question|a|b|c|d|IndexOfCorrectAnswer[|img]
 ```
 
-| Feld | Beispiel | Bedeutung |
+| Field | Example | Meaning |
 | :--- | :--- | :--- |
-| 0 | `1.1` | Abschnitt |
-| 1 | `BUND` | Ebene: `BUND`, `KANTON`, `GEMEINDE` |
-| 2 | `Die Schweiz ist neutral. Was heisst das?` | Frage |
-| 3-6 | `Sie unterzeichnet keine...` | Antwortoptionen a-d |
-| 7 | `2` | Index der richtigen Antwort, 0-3 |
-| 8 | `img` | optional: Bildfrage |
+| 0 | `1.1` | section |
+| 1 | `BUND` | level: `BUND`, `KANTON`, `GEMEINDE` |
+| 2 | `Die Schweiz ist neutral. Was heisst das?` | question |
+| 3-6 | `Sie unterzeichnet keine...` | answer options a-d |
+| 7 | `2` | index of the correct answer, 0-3 |
+| 8 | `img` | optional: picture question |
 
-Verteilung auf die Dateien:
+Distribution across the files:
 
-| Datei | Abschnitt | Karten |
+| File | Section | Cards |
 | :--- | :--- | :--- |
 | `01-demokratie-bund.js` | 1.1 | 99 |
 | `02-demokratie-kanton.js` | 1.2, 1.3 | 28 |
@@ -189,134 +193,147 @@ Verteilung auf die Dateien:
 
 ---
 
-## Daten pruefen
+## Verifying the data
 
-Der Skill `verify-quiz-cards` prueft die Kartendaten **Wort fuer Wort** gegen das
-Original-PDF. Voraussetzung: Python 3 mit `pymupdf`.
+The `verify-quiz-cards` skill checks the card data **word for word** against the original PDF.
+Requirement: Python 3 with `pymupdf`.
 
 ```powershell
 python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out source.json
 python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source source.json --deck src/data
 ```
 
-**Stand des Repos:**
+**Current state of the repository:**
 
 ```text
-Original : 350 Datensaetze
-Karten   : 350 Zeilen
-Abweichungen: 0   Hinweise: 15
+Original : 350 records
+Cards    : 350 rows
+Deviations: 0   Notes: 15
 ```
 
-Die 15 Hinweise betreffen die drei Bildfragen (Karten 55, 110, 289): im Original stehen
-dort nur Bilder, die Karten enthalten stattdessen eigene Beschreibungstexte. Diese drei
-Karten sind daher **nicht woertlich verifizierbar**.
+The 15 notes concern the three picture questions (cards 55, 110, 289): the original contains
+only images there, so the cards supply their own descriptive text. These three cards are
+therefore **not verifiable verbatim**.
 
 ---
 
-## Designrichtungen
+## Design directions
 
-`variants.css` enthaelt **58 Designrichtungen**, waehlbar ueber `?v=1` bis `?v=58`.
-Standard ist **58 (Mosaik)** - mit einem eigenen Banner pro Karte und weisser Rueckseite.
+`variants.css` holds **58 design directions**, selectable via `?v=1` to `?v=58`.
+The default is **58 (Mosaic)** — with one banner per card and a white back.
 
-| Runde | Richtungen | Charakter |
+| Round | Directions | Character |
 | :--- | :--- | :--- |
 | 1 | 1-10 | Mitternacht, Bauhaus, Herbarium, Brutal, Neon, Diner, Blueprint, Washi, Zine, Alpines |
-| 2 | 11-20 | Memphis, Kinogold, Terminal, Sakura, Kaese-Pop, Vapor, Postkarte, Kobalt, Gelb-Kontrast, Lavendel |
-| 3 | 21-30 | Zueriblau, Nachtblau, Tram, Aktenkarte, Seeblau, Mincho, Gitter, **Velo**, Kompakt, Leuchtturm |
-| 4 | 31-40 | Heraldik: Wappenschild, Zuerileuen, See und Alpen, Strassenbahn, Grossmuenster, Uetliberg, Polyterrasse, Zurich-Dreieck, Kiesel, Bahnhof |
-| 5 | 41-50 | Velo-Feinschliff: Schatten, Nacht, Rotkopf, Kontur, Block, Wechsel, Rund, Haarlinie, Verlauf, Kante |
-| 6 | 51-53 | Bildbasiert mit H3-generierten Grafikbändern: Linolschnitt, Aquarell, Risographie |
-| 7 | 54-58 | Bildbasiert, Vorderseite nach 51/52, Rueckseite nach 51: Papierschnitt, Bauhaus, Kupferstich, Scherenschnitt, Mosaik |
+| 2 | 11-20 | Memphis, Kinogold, Terminal, Sakura, Käse-Pop, Vapor, Postkarte, Kobalt, Gelb-Kontrast, Lavendel |
+| 3 | 21-30 | Züriblau, Nachtblau, Tram, Aktenkarte, Seeblau, Mincho, Gitter, **Velo**, Kompakt, Leuchtturm |
+| 4 | 31-40 | Heraldry: Wappenschild, Zürileuen, See und Alpen, Strassenbahn, Grossmünster, Uetliberg, Polyterrasse, Zürich-Dreieck, Kiesel, Bahnhof |
+| 5 | 41-50 | Velo refinements: Schatten, Nacht, Rotkopf, Kontur, Block, Wechsel, Rund, Haarlinie, Verlauf, Kante |
+| 6 | 51-53 | Image-based with H3-generated art banners: Linolschnitt, Aquarell, Risographie |
+| 7 | 54-58 | Image-based, front language from 51/52, back language from 51: Papierschnitt, Bauhaus, Kupferstich, Scherenschnitt, Mosaik |
 
-`?v=0` zeigt das Grunddesign aus `style.css` (Swiss International Style, Helvetica,
-mit KI-Bildband am unteren Kartenrand).
+`?v=0` shows the base design from `style.css` (Swiss International Style, Helvetica, with an
+AI art band along the bottom edge of the card).
 
-Richtung 28 blendet den Bildband aus und nutzt **Poppins**; alle uebrigen Schriften in
-`assets/fonts/` gehoeren zu den anderen Richtungen.
+Direction 28 hides the art band and uses **Poppins**; all other fonts in `assets/fonts/`
+belong to the other directions.
 
-Die Richtungen **51-58** sind die bildbasierten Entwuerfe: jede hat einen eigenen
-Satz von sechs KI-generierten Grafikbaendern in `src/assets/explore/`
-(Linolschnitt, Aquarell, Risographie, Papierschnitt, Bauhaus, Kupferstich,
-Scherenschnitt, Mosaik). Die Bander werden ueber `VARIANT_ART` in
-`deck.js` zugeordnet. Proofs liegen in `qa_screenshots/variants6-h3/` und `qa_screenshots/variants7-h3/`.
+Directions **51-58** are the image-based drafts: each has its own set of six
+AI-generated art banners in `src/assets/explore/` (linocut, watercolour, risograph, paper cut-out, Bauhaus,
+copper engraving, scissor cut, mosaic).
+The banners are assigned via `VARIANT_ART` in `deck.js`. Proofs are in `qa_screenshots/variants6-h3/`
+and `qa_screenshots/variants7-h3/`.
 
-Die Richtung **58 (Mosaik)** ist der Standard und nutzt **ein eigenes Banner pro Karte**:
-`src/assets/banners/banner-001.jpg` bis `banner-350.jpg`, erzeugt mit dem MiniMax-Bildmodell H3
-(Format 3:1). Das Motiv richtet sich nach dem Thema der Frage; die Zuordnung steht in
-`src/banners.js` (erzeugt von `tools/build-banner-map.mjs`). Karten ohne eigene Datei fallen
-auf das Kapitel-Banner zurueck. Die Prompts stehen in `tools/banner-prompts.json`.
+Direction **58 (Mosaic)** is the default and uses **one banner per card**:
+`src/assets/banners/banner-001.jpg` to `banner-350.jpg`, generated with the MiniMax H3 image
+model (3:1). The motif follows the topic of the question; the mapping lives in
+`src/banners.js` (generated by `tools/build-banner-map.mjs`). Cards without their own file
+fall back to the chapter banner. The prompts are in `tools/banner-prompts.json`.
 
-**Stand:** alle 350 Banner sind erzeugt. Die Karten 1-34 stammen aus Einzelbildern (1K), die Karten
-35-350 aus Blaettern mit je neun Bannern (4K), die `tools/generate-banner-sheets.mjs` erzeugt und `tools/slice-sheet.py` zuschneidet.
+**Status:** all 350 banners are generated. Cards 1-34 come from single images (1K), cards 35-350
+from sheets of nine banners (4K) that `tools/generate-banner-sheets.mjs` generates and `tools/slice-sheet.py` cuts apart.
 
-Vergleichsboegen aller Richtungen liegen in `qa_screenshots/`.
+Comparison sheets for all directions are in `qa_screenshots/`.
 
 ---
 
-## Werkzeuge
+## Tools
 
-Alle Werkzeuge in `tools/` steuern einen **Chrome mit Remote-Debugging auf
-Port 9222** (ueberschreibbar mit `CDP_PORT`).
+All tools in `tools/` drive a **Chrome with remote debugging on port 9222**
+(overridable with `CDP_PORT`).
 
 ```powershell
-# Chrome mit CDP starten
+# start Chrome with CDP
 chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 ```
 
-| Werkzeug | Zweck |
+| Tool | Purpose |
 | :--- | :--- |
-| `shot.mjs` | Seite laden, PNG- und PDF-Export (`Page.printToPDF`, `preferCSSPageSize`) |
-| `print-pdf.mjs` | erzeugt die Druck-PDF und wartet vorher auf Schriften und alle Banner |
-| `variants.mjs` | rendert dieselbe Karte in allen Designrichtungen |
-| `check-align.mjs` | prueft, ob Kopf- und Fusszeile auf Vorder- und Rueckseite gleich hoch sitzen |
-| `probe.mjs` | Diagnose: misst, ob der Autofit eine Karte korrekt schrumpft |
-| `sheet.py` | baut Vergleichsboegen aus Varianten-PNGs (Pillow) |
-| `pdfchk.py` | prueft Seitenzahl, Format und Kartennummern einer fertigen PDF |
-| `pdf-small.py` | schreibt die verkleinerte Kopie der Druck-PDF fuer das Repository |
-| `check-cards.mjs` | prueft, ob eine Kartenflaeche ueber den Satzspiegel hinauslaeuft |
-| `dumptext.py` | gibt den Text einzelner PDF-Seiten aus |
-| `fetch_fonts.py` | laedt die Schriften von Google Fonts nach `assets/fonts/` |
+| `shot.mjs` | load the page, export PNG and PDF (`Page.printToPDF`, `preferCSSPageSize`) |
+| `print-pdf.mjs` | produce the print PDF after waiting for fonts and all banners |
+| `variants.mjs` | render the same card in every design direction |
+| `check-align.mjs` | check that header and footer sit at the same height on front and back |
+| `probe.mjs` | diagnostics: measure whether autofit shrinks a card correctly |
+| `sheet.py` | build comparison sheets from variant PNGs (Pillow) |
+| `pdfchk.py` | check page count, format and card numbers of a finished PDF |
+| `pdf-small.py` | write the reduced copy of the print PDF for the repository |
+| `check-cards.mjs` | check whether a card face overflows its type area |
+| `dumptext.py` | dump the text of individual PDF pages |
+| `fetch_fonts.py` | download the fonts from Google Fonts into `assets/fonts/` |
 
-Beispiel - PDF neu erzeugen:
+Example — regenerate the PDF:
 
 ```powershell
 node tools/print-pdf.mjs "file:///C:/dev/grundkenntnistest-zurich/src/index.html" print/Grundkenntnistest-Zuerich-Karten-V58.pdf
 ```
 
-`check-align.mjs` schreibt sein Ergebnis nach `align.json`; der Bericht ist
-generiert und deshalb in `.gitignore` ausgenommen.
+`check-align.mjs` writes its result to `align.json`; the report is generated and therefore
+excluded in `.gitignore`.
 
 ---
 
-## Bekannte Einschraenkungen
+## Known limitations
 
-Diese Punkte sind bekannt und noch nicht behoben:
+These points are known and not yet fixed:
 
-1. **Hintergrundtexte auf den Rueckseiten sind haeufig falsch.** `explain.js` ordnet
-   jedem Text ueber eine reine Teilstring-Suche ein Stichwort zu. Das trifft oft daneben:
-   117 Karten erhalten denselben Text ueber das Stichwort `stimmen` (das auch in
-   *abstimmen* und *bestimmen* steckt), 61 Karten einen zweiten ueber `ausland`.
-   Zusammen sind das **178 von 350 Karten (51 %)** mit einem sachlich nicht passenden
-   Text, weitere **29 Karten** haben gar keinen. Nur 75 der 142 Texte werden ueberhaupt
-   verwendet. Die ausgelieferte PDF enthaelt diesen Fehler.
-2. **Drei Bildfragen** (Karten 55, 110, 289) sind nicht woertlich pruefbar, weil im
-   Original nur Bilder stehen.
-3. **Kein Ausschiessen** auf A4-Boegen, siehe [Drucken](#drucken).
-4. **Die Werkzeuge sind nicht parametrisierbar:** `probe.mjs` nutzt fest Port 9222,
-   `pdfchk.py` erwartet einen festen Dateinamen als Vorgabe.
+1. **The background texts on the backs are often wrong.** `explain.js` assigns a keyword to
+   each text by plain substring matching, which frequently misfires: 117 cards receive the
+   same text via the keyword `stimmen` (which also occurs inside *abstimmen* and *bestimmen*),
+   and 61 cards a second one via `ausland`. Together that is **178 of 350 cards (51 %)**
+   with a factually unrelated text, and a further **29 cards** have none at all. Only 75 of
+   the 142 texts are ever used. The shipped PDF contains this defect.
+2. **Three picture questions** (cards 55, 110, 289) cannot be verified verbatim, because the
+   original contains only images.
+3. **No imposition** onto A4 sheets, see [Printing](#printing).
+4. **The tools are not parameterised:** `probe.mjs` hard-codes port 9222, and `pdfchk.py`
+   expects a fixed default filename.
 
 ---
 
-## Quellen und Lizenzen
+## Releases
 
-- **Fragen und Antworten:** Kanton Zuerich, Direktion der Justiz und des Innern,
-  Gemeindeamt, Abteilung Einbuergerungen
-- **Hintergrundtexte:** Stadt Zuerich, Stadtkanzlei, Lernbroschuere Dezember 2024
-- **Schriften:** Google Fonts, SIL OFL 1.1 bzw. Apache 2.0 (Special Elite)
-- **Grafiken:** KI-generiert
+The project follows [Semantic Versioning](https://semver.org/). Pushing a tag `vX.Y.Z`
+creates the GitHub release: the workflow `.github/workflows/release.yml` takes the notes
+from the matching `CHANGELOG.md` section and attaches the reduced print PDF.
 
-Vollstaendige Herkunft, Download-Links und Lizenzen:
+| | |
+| :--- | :--- |
+| **Releases** | [github.com/LegendaryLionMan/grundkenntnistest-zurich/releases](https://github.com/LegendaryLionMan/grundkenntnistest-zurich/releases) |
+| **Print PDF** | the full-resolution file (233 MB) is attached to the release by hand |
+| **Procedure** | [05. Go-Live/RELEASE.md](05.%20Go-Live/RELEASE.md) |
+
+---
+
+## Sources and licences
+
+- **Questions and answers:** Canton of Zurich, Directorate of Justice and Home Affairs,
+  Municipal Office, Naturalisation Department
+- **Background texts:** City of Zurich, City Chancellery, study brochure December 2024
+- **Fonts:** Google Fonts, SIL OFL 1.1 or Apache 2.0 (Special Elite)
+- **Artwork:** AI-generated
+
+Full provenance, download links and licences:
 **[04. Documentation/SOURCES.md](04.%20Documentation/SOURCES.md)**
 
-Der eigene Code steht unter der [MIT-Lizenz](LICENSE). Die amtlichen Dokumente in
-`source/` und die daraus uebernommenen Texte fallen **nicht** darunter.
+The project's own code is licensed under the [MIT licence](LICENSE). The official documents
+in `source/` and the texts taken from them are **not** covered by it.

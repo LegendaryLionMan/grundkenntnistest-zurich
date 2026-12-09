@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Karten und auf beiden Seiten der Karte 00.
 - **Rueckseite der Anleitungskarte:** sie traegt dasselbe Grafikband wie die
   Vorderseite; die Fusszeile lautet `Grundkenntnistest / Anleitung`.
+- **Die Haupt-README ist englisch:** `README.md` (englisch) und
+  `README.de.md` (deutsch), mit Sprachumschalter in beiden Fassungen.
 - **Projektstruktur:** nummerierte Ordner `00. Requirements` bis `05. Go-Live`,
   `project-status.json`, `CLAUDE.md` und `GEMINI.md` als Verweise auf `AGENTS.md`;
   `docs/` ist nach `04. Documentation/` verschoben.
@@ -39,6 +41,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (19,9 MB, 702 Seiten),
   erzeugt von `tools/pdf-small.py`. Die Druck-PDF in voller Aufloesung (233 MB)
   bleibt lokal, weil GitHub keine Dateien ueber 100 MB annimmt.
+- **Release-Prozess:** `.github/workflows/release.yml` erzeugt aus einem Tag
+  `vX.Y.Z` ein GitHub-Release mit den Hinweisen aus dem passenden CHANGELOG-Abschnitt
+  und der verkleinerten Druck-PDF als Anhang. Der Ablauf steht in
+  `05. Go-Live/RELEASE.md`.
 - **GitHub-Vorlagen und CI:** Issue- und Pull-Request-Vorlagen,
   `.github/CONTRIBUTING.md` und `.github/workflows/ci.yml` (Datenpruefung gegen
   das Original und Syntaxcheck der Skripte).
@@ -62,7 +68,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Sie folgen der Sprache von 51/52 auf der Vorderseite und der von 51 auf der
   Rueckseite und nutzen je sechs neue H3-Grafikbaender in `cardgame/assets/explore/`.
   Proofs in `cardgame/proof/variants7-h3/`.
-- **Englische README** [README.en.md](README.en.md) fuer internationale Leser, mit
+- **Englische README** [README.md](README.md) fuer internationale Leser, mit
   Sprachumschalter in beiden Fassungen.
 
 

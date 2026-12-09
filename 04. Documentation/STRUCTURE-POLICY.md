@@ -16,7 +16,7 @@ Der Code liegt weiterhin in `src/` und `tools/`.
 | `.github/` | Vorlagen, CI und Projekt-Skills |
 | `AGENTS.md` | verbindliche Leitlinien fuer KI-Agenten |
 | `CLAUDE.md`, `GEMINI.md` | Verweise auf `AGENTS.md`, keine eigenen Regeln |
-| `README.md`, `README.en.md` | Einstieg, deutsch und englisch |
+| `README.md`, `README.de.md` | Einstieg, englisch und deutsch |
 | `CHANGELOG.md` | Aenderungen nach Keep a Changelog |
 | `project-status.json` | aktueller Stand und offene Punkte |
 | `LICENSE` | MIT |
@@ -40,7 +40,7 @@ Der Code liegt weiterhin in `src/` und `tools/`.
    `source.json`), Laufzeitdateien (`tools/.demo/`, `tools/.sheets/`) und
    die grosse Druck-PDF bleiben ausserhalb des Repositories.
 3. **Die amtlichen Dokumente nicht anfassen.** `source/` bleibt unveraendert.
-4. **Dokumentation ist deutsch.** Die englische Fassung steht in
-   `README.en.md`.
+4. **Die Haupt-README ist englisch.** Die deutsche Fassung steht in
+   `README.de.md`; die uebrige Dokumentation ist deutsch.
 5. **Neue Dokumente in den passenden nummerierten Ordner**, nicht in die
    Wurzel.
