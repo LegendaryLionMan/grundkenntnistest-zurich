@@ -2196,7 +2196,7 @@ body[data-v="58"]{
   font-family:'Zen Kaku Gothic New',Verdana,sans-serif;
 }
 body[data-v="58"] .face{ padding:4.4mm 4.4mm calc(var(--safe) + 18mm); }
-body[data-v="58"] .back .face{ padding-bottom:calc(var(--safe) + 22mm); }
+body[data-v="58"] .back .face{ padding-bottom:calc(var(--safe) + 18mm); }
 body[data-v="58"] .art{ height:18mm; border-top:1.8mm solid #14213D; }
 body[data-v="58"] .hd{ border-bottom:1.4mm solid #14213D; }
 body[data-v="58"] .num{

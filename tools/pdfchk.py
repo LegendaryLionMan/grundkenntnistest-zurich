@@ -16,7 +16,9 @@ for pn in range(d.page_count):
     t = d[pn].get_text()
     for m in re.finditer(r"/\s*(\d{1,4})", t):
         denoms[m.group(1)] = denoms.get(m.group(1), 0) + 1
-    m = re.search(r"^\s*(\d{1,3})\s*$", t.strip().split("\n")[0]) if t.strip() else None
+    head = t.strip().split("\n")[0] if t.strip() else ""
+    # Design 28 schreibt die Nummer allein, Design 58 als "01 /350".
+    m = re.search(r"^\s*(\d{1,3})\s*$", head) or re.search(r"^\s*(\d{1,3})\s*/\s*\d{1,4}\s*$", head)
     if m:
         cardnums.append((pn + 1, int(m.group(1))))
 

@@ -97,7 +97,7 @@ Die Seite ist auf **eine Karte pro Druckseite** ausgelegt:
 Der Browser-Druckdialog erzeugt damit eine PDF mit **702 Seiten** (1 Anleitungskarte +
 350 Vorderseiten + 350 Rueckseiten + 1 Anleitungsrueckseite).
 
-**Fertige Datei:** [`print/Grundkenntnistest-Zuerich-Karten-V28.pdf`](print/Grundkenntnistest-Zuerich-Karten-V28.pdf)
+**Fertige Datei:** [`print/Grundkenntnistest-Zuerich-Karten-V58.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58.pdf)
 
 > **Fuer A4-Boegen fehlt ein Ausschiess-Werkzeug.** Die PDF enthaelt eine Karte pro Seite.
 > Fuer den Druck auf A4 (9 Karten pro Bogen, beidseitig) braucht es ein Ausschiess-Programm
@@ -122,7 +122,7 @@ Der Browser-Druckdialog erzeugt damit eine PDF mit **702 Seiten** (1 Anleitungsk
 ├── docs/                   # sources.md (Herkunft), cardgame.md (Anwendung)
 ├── tools/                  # Render-, Mess- und Pruefwerkzeuge
 ├── qa_screenshots/         # Entwurfsgeschichte: Proofs, Vergleichsboegen
-├── print/                  # Druck-PDFs (aktuell noch Design 28, 702 Seiten)
+├── print/                  # Druck-PDFs (Design 58, 702 Seiten)
 │   └── archive/            # aelterer Build, 696 Seiten
 ├── source/                 # amtliche Originaldokumente
 ├── .github/skills/         # verify-quiz-cards, generate-card-banners
@@ -132,15 +132,16 @@ Der Browser-Druckdialog erzeugt damit eine PDF mit **702 Seiten** (1 Anleitungsk
 └── LICENSE
 ```
 
-### Die beiden Druck-PDFs
+### Die Druck-PDFs
 
 | Datei | Seiten | Stand | Status |
 | :--- | :--- | :--- | :--- |
-| `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 11.10.2026 | **aktuell** |
+| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 09.12.2026 | **aktuell**, Design 58 mit Banner pro Karte |
+| `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 11.10.2026 | veraltet, Design 28 ohne Kartenbanner |
 | `print/archive/Grundkenntnistest-Zuerich-Karten-v28.pdf` | 696 | 06.10.2026 | veraltet, 3 Karten fehlen |
 
-Die Druck-PDF zeigt noch das Design **28 (Velo)**. Fuer das neue Standarddesign **58** muss sie
-neu erzeugt werden (siehe Werkzeuge).
+Die aktuelle Druck-PDF zeigt das Standarddesign **58 (Mosaik)** mit einem Banner pro Karte.
+Erzeugt wird sie mit `tools/print-pdf.mjs` (siehe Werkzeuge).
 
 Die aeltere Datei bleibt als Entwurfsgeschichte erhalten. Nicht zum Drucken verwenden.
 
@@ -254,6 +255,7 @@ chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 | Werkzeug | Zweck |
 | :--- | :--- |
 | `shot.mjs` | Seite laden, PNG- und PDF-Export (`Page.printToPDF`, `preferCSSPageSize`) |
+| `print-pdf.mjs` | erzeugt die Druck-PDF und wartet vorher auf Schriften und alle Banner |
 | `variants.mjs` | rendert dieselbe Karte in allen Designrichtungen |
 | `check-align.mjs` | prueft, ob Kopf- und Fusszeile auf Vorder- und Rueckseite gleich hoch sitzen |
 | `probe.mjs` | Diagnose: misst, ob der Autofit eine Karte korrekt schrumpft |
@@ -265,7 +267,7 @@ chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 Beispiel - PDF neu erzeugen:
 
 ```powershell
-node tools/shot.mjs "file:///C:/dev/grundkenntnistest-zuerich/src/index.html" out.png 1500 1200 45000 ../print/Grundkenntnistest-Zuerich-Karten-V28.pdf
+node tools/print-pdf.mjs "file:///C:/dev/grundkenntnistest-zuerich/src/index.html" print/Grundkenntnistest-Zuerich-Karten-V58.pdf
 ```
 
 `check-align.mjs` schreibt sein Ergebnis nach `align.json`; der Bericht ist

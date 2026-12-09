@@ -100,7 +100,7 @@ The page is laid out for **one card per printed page**:
 The browser print dialog produces a **702-page** PDF (1 instruction card + 350 fronts +
 350 backs + 1 instruction back).
 
-**Ready-made file:** [`print/Grundkenntnistest-Zuerich-Karten-V28.pdf`](print/Grundkenntnistest-Zuerich-Karten-V28.pdf)
+**Ready-made file:** [`print/Grundkenntnistest-Zuerich-Karten-V58.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58.pdf)
 
 > **There is no imposition tool for A4 sheets.** The PDF holds one card per page. To print on
 > A4 (9 cards per sheet, double-sided) you need an imposition program or a print service.
@@ -125,7 +125,7 @@ The browser print dialog produces a **702-page** PDF (1 instruction card + 350 f
 ├── docs/                   # sources.md (provenance), cardgame.md (application)
 ├── tools/                  # render, measure and check tools
 ├── qa_screenshots/         # design history: proofs, comparison sheets
-├── print/                  # print PDFs (still design 28, 702 pages)
+├── print/                  # print PDFs (design 58, 702 pages)
 │   └── archive/            # older build, 696 pages
 ├── source/                 # official source documents
 ├── .github/skills/         # verify-quiz-cards, generate-card-banners
@@ -139,11 +139,12 @@ The browser print dialog produces a **702-page** PDF (1 instruction card + 350 f
 
 | File | Pages | Date | Status |
 | :--- | :--- | :--- | :--- |
-| `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 2026-10-11 | **current** |
+| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 2026-12-09 | **current**, design 58 with one banner per card |
+| `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 2026-10-11 | outdated, design 28 without card banners |
 | `print/archive/Grundkenntnistest-Zuerich-Karten-v28.pdf` | 696 | 2026-10-06 | outdated, 3 cards missing |
 
-The print PDF still shows design **28 (Velo)**. It has to be regenerated for the new default
-design **58** (see tools).
+The current print PDF shows the default design **58 (Mosaic)** with one banner per card.
+It is produced with `tools/print-pdf.mjs` (see tools).
 
 The older file is kept as design history. Do not use it for printing.
 
@@ -257,6 +258,7 @@ chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 | Tool | Purpose |
 | :--- | :--- |
 | `shot.mjs` | load the page, export PNG and PDF (`Page.printToPDF`, `preferCSSPageSize`) |
+| `print-pdf.mjs` | produce the print PDF after waiting for fonts and all banners |
 | `variants.mjs` | render the same card in every design direction |
 | `check-align.mjs` | check that header and footer sit at the same height on front and back |
 | `probe.mjs` | diagnostics: measure whether autofit shrinks a card correctly |
@@ -268,7 +270,7 @@ chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 Example — regenerate the PDF:
 
 ```powershell
-node tools/shot.mjs "file:///C:/dev/grundkenntnistest-zuerich/src/index.html" out.png 1500 1200 45000 ../print/Grundkenntnistest-Zuerich-Karten-V28.pdf
+node tools/print-pdf.mjs "file:///C:/dev/grundkenntnistest-zuerich/src/index.html" print/Grundkenntnistest-Zuerich-Karten-V58.pdf
 ```
 
 `check-align.mjs` writes its result to `align.json`; the report is generated and therefore

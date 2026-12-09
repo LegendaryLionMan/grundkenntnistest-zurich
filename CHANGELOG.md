@@ -19,11 +19,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Thema der Frage folgt. Zuordnung in `src/banners.js`, Prompts in
   `tools/banner-prompts.json`. **Alle 350 erzeugt**; die Karten 35-350 stammen aus Blaettern
   mit je neun Bannern (4K), erzeugt von `tools/generate-banner-sheets.mjs` und zugeschnitten von `tools/slice-sheet.py`.
-- Werkzeuge `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`, `tools/generate-banner-sheets.mjs`, `tools/slice-sheet.py`,
+- Werkzeuge `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`, `tools/generate-banner-sheets.mjs`, `tools/slice-sheet.py`, `tools/print-pdf.mjs`,
   `tools/build-banner-map.mjs` und `tools/check-cards.mjs`.
 - Skill `.github/skills/generate-card-banners`.
 
 ### Fixed
+- **Druck-PDF in Design 58:** `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` (702 Seiten, 69,5 x 94,9 mm, ein Banner pro Karte), erzeugt mit `tools/print-pdf.mjs`.
+- **Fusszeile in Richtung 58:** die Rueckseite reservierte 22 mm fuer ein 18 mm hohes Banner, dadurch sass die Fusszeile 4 mm zu hoch. `tools/check-align.mjs` meldet jetzt 0 Abweichungen bei 350 Karten.
+- **`tools/pdfchk.py` erkennt die Kartennummern von Design 58** (`01 /350`).
 - **Doppelte Dateinamen in der Banner-Erzeugung:** der Bilddienst benennt Duplikate um (`banner-025 (2).jpg`), und `tools/generate-banners.mjs` speicherte diesen Namen als Schluessel. Die Karten galten dadurch nie als erledigt und wurden in jeder Runde neu erzeugt. Die Schluessel werden jetzt auf den Kartennamen normalisiert.
 
 ### Added
