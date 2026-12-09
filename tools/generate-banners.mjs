@@ -57,7 +57,8 @@ async function generate() {
     try { json = JSON.parse(raw); } catch { console.log('Antwort nicht lesbar:', raw.slice(0, 300)); await sleep(30000); continue; }
     const ok = json.success_items || [];
     for (const it of ok) {
-      const key = String(it.file_name).replace(/\.jpg$/i, '');
+      // The service renames duplicates ("banner-025 (2).jpg"); store the plain card name.
+      const key = String(it.file_name).replace(/\.(jpe?g|png)$/i, '').replace(/\s*\(\d+\)$/, '');
       state.nodes[key] = it.node_id;
     }
     const failed = json.failed_items || [];
@@ -85,7 +86,7 @@ async function download() {
   let n = 0;
   for (const p of prompts) {
     const id = state.nodes[p.output_file];
-    if (!id) continue;
+    if (!id || String(id).startsWith('sheet:')) continue;
     if (downloaded(p)) continue;
     try {
       const raw = execFileSync('mcode-tools', ['get_asset_url', String(id)], { encoding: 'utf8', maxBuffer: 1e7, shell: true });

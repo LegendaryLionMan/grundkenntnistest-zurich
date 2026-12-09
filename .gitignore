@@ -26,3 +26,7 @@ node_modules/
 # Lokaler Zustand der Banner-Erzeugung
 tools/.batch.json
 tools/banner-progress.json
+tools/.sheets/
+tools/.sheet.json
+tools/.batch.json
+tools/banner-sheets.json

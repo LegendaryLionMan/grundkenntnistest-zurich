@@ -230,12 +230,12 @@ Scherenschnitt, Mosaik). Die Bander werden ueber `VARIANT_ART` in
 
 Die Richtung **58 (Mosaik)** ist der Standard und nutzt **ein eigenes Banner pro Karte**:
 `src/assets/banners/banner-001.jpg` bis `banner-350.jpg`, erzeugt mit dem MiniMax-Bildmodell H3
-(Format 3:1, 1K). Das Motiv richtet sich nach dem Thema der Frage; die Zuordnung steht in
+(Format 3:1). Das Motiv richtet sich nach dem Thema der Frage; die Zuordnung steht in
 `src/banners.js` (erzeugt von `tools/build-banner-map.mjs`). Karten ohne eigene Datei fallen
 auf das Kapitel-Banner zurueck. Die Prompts stehen in `tools/banner-prompts.json`.
 
-**Stand:** 24 von 350 Bannern sind erzeugt. Die uebrigen 326 Karten zeigen das Kapitel-Banner,
-bis das Bildkontingent wieder freigegeben ist.
+**Stand:** alle 350 Banner sind erzeugt. Die Karten 1-34 stammen aus Einzelbildern (1K), die Karten
+35-350 aus Blaettern mit je neun Bannern (4K), die `tools/generate-banner-sheets.mjs` erzeugt und `tools/slice-sheet.py` zuschneidet.
 
 Vergleichsboegen aller Richtungen liegen in `qa_screenshots/`.
 

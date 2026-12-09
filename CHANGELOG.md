@@ -15,13 +15,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Platte und Grafikband bleiben farbig.
 
 ### Added
-- **Ein Banner pro Karte:** H3-Banner in `src/assets/banners/` (3:1, 1K), deren Motiv dem
+- **Ein Banner pro Karte:** H3-Banner in `src/assets/banners/` (3:1), deren Motiv dem
   Thema der Frage folgt. Zuordnung in `src/banners.js`, Prompts in
-  `tools/banner-prompts.json`. **Derzeit 24 von 350 erzeugt** - die Generierung wurde vom
-  Bildkontingent gestoppt; die uebrigen Karten fallen auf das Kapitel-Banner zurueck.
-- Werkzeuge `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`,
+  `tools/banner-prompts.json`. **Alle 350 erzeugt**; die Karten 35-350 stammen aus Blaettern
+  mit je neun Bannern (4K), erzeugt von `tools/generate-banner-sheets.mjs` und zugeschnitten von `tools/slice-sheet.py`.
+- Werkzeuge `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`, `tools/generate-banner-sheets.mjs`, `tools/slice-sheet.py`,
   `tools/build-banner-map.mjs` und `tools/check-cards.mjs`.
 - Skill `.github/skills/generate-card-banners`.
+
+### Fixed
+- **Doppelte Dateinamen in der Banner-Erzeugung:** der Bilddienst benennt Duplikate um (`banner-025 (2).jpg`), und `tools/generate-banners.mjs` speicherte diesen Namen als Schluessel. Die Karten galten dadurch nie als erledigt und wurden in jeder Runde neu erzeugt. Die Schluessel werden jetzt auf den Kartennamen normalisiert.
 
 ### Added
 - **Fuenf weitere bildbasierte Designrichtungen** `?v=54` (Papierschnitt), `?v=55`
