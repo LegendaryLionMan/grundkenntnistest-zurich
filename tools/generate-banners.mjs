@@ -47,14 +47,14 @@ async function generate() {
       raw = call(BATCHFILE);
     } catch (e) {
       raw = String(e.stdout || '') + String(e.stderr || '');
-      console.log('FEHLER beim Aufruf:', raw.slice(0, 400));
-      if (/402|allowance|credit/i.test(raw)) { state.blocked = '402'; save(); console.log('ABBRUCH: Kredit-/Kontingentgrenze erreicht.'); return; }
+      console.log('ERROR on call:', raw.slice(0, 400));
+      if (/402|allowance|credit/i.test(raw)) { state.blocked = '402'; save(); console.log('ABORT: credit/quota limit reached.'); return; }
       await sleep(30000);
       continue;
     }
-    if (/402|allowance cannot cover/i.test(raw)) { state.blocked = '402'; save(); console.log('ABBRUCH: Kredit-/Kontingentgrenze erreicht.'); return; }
+    if (/402|allowance cannot cover/i.test(raw)) { state.blocked = '402'; save(); console.log('ABORT: credit/quota limit reached.'); return; }
     let json = null;
-    try { json = JSON.parse(raw); } catch { console.log('Antwort nicht lesbar:', raw.slice(0, 300)); await sleep(30000); continue; }
+    try { json = JSON.parse(raw); } catch { console.log('Response not readable:', raw.slice(0, 300)); await sleep(30000); continue; }
     const ok = json.success_items || [];
     for (const it of ok) {
       // The service renames duplicates ("banner-025 (2).jpg"); store the plain card name.
@@ -68,13 +68,13 @@ async function generate() {
       if (!p) continue;
       if (String(f.err_code) === '402' || /allowance|credit/i.test(String(f.error_msg))) {
         state.blocked = '402'; save();
-        console.log('ABBRUCH: Kredit-/Kontingentgrenze bei', p.output_file);
+        console.log('ABORT: credit/quota limit reached at', p.output_file);
         return;
       }
       retry.push(p);
     }
     save();
-    console.log('Batch:', ok.length, 'ok,', failed.length, 'fehlgeschlagen, offen:', queue.length - ok.length, '| gesamt fertig:', Object.keys(state.nodes).length + '/' + prompts.length);
+    console.log('Batch:', ok.length, 'ok,', failed.length, 'failed, open:', queue.length - ok.length, '| total done:', Object.keys(state.nodes).length + '/' + prompts.length);
     if (!ok.length && !retry.length) { await sleep(30000); }
     queue = queue.filter(p => !state.nodes[p.output_file]);
     if (LIMIT) queue = queue.slice(0, LIMIT - 0);
@@ -96,16 +96,16 @@ async function download() {
       const buf = Buffer.from(await res.arrayBuffer());
       fs.writeFileSync(path.join(OUTDIR, p.output_file + '.jpg'), buf);
       n++;
-      if (n % 25 === 0) console.log('geladen:', n, '| zuletzt', p.output_file);
+      if (n % 25 === 0) console.log('loaded:', n, '| last', p.output_file);
     } catch (e) {
-      console.log('Download-Fehler', p.output_file, String(e.message).slice(0, 120));
+      console.log('Download error', p.output_file, String(e.message).slice(0, 120));
     }
     await sleep(250);
   }
-  console.log('Downloads in diesem Lauf:', n);
+  console.log('Downloads in this run:', n);
 }
 
 await generate();
 if (!NO_DL) await download();
 const fehlend = prompts.filter(p => !state.nodes[p.output_file]).length;
-console.log('FERTIG. Banner vorhanden:', prompts.length - fehlend, '/', prompts.length, '| blockiert:', state.blocked || 'nein');
+console.log('DONE. Banners present:', prompts.length - fehlend, '/', prompts.length, '| blocked:', state.blocked || 'no');

@@ -1,4 +1,4 @@
-// Rendert dieselbe Karte in allen 10 Designrichtungen und legt sie ab.
+// Renders the same card in all 10 design variants and saves them.
 // usage: node variants.mjs <baseUrl> <outDir> [cardIndex]
 import { writeFileSync, mkdirSync } from 'node:fs';
 
@@ -57,7 +57,7 @@ const send = (method, params = {}) => new Promise((res, rej) => {
 
 await send('Page.enable');
 await send('Runtime.enable');
-/* genug Höhe, damit beide Karten vollständig im Viewport liegen */
+/* enough height so that both cards lie completely in the viewport */
 await send('Emulation.setDeviceMetricsOverride', {
   width: 1300, height: 900, deviceScaleFactor: 2, mobile: false });
 
@@ -66,13 +66,13 @@ for (const v of (process.env.VS||"1,2,3,4,5,6,7,8,9,10").split(",").map(Number))
   await send('Page.navigate', { url });
   await sleep(2600);
 
-  // eine Karte isolieren: Vorderseite (Index cardIdx-1) und Rückseite
+  // isolate one card: front side (index cardIdx-1) and back side
   const probe = await send('Runtime.evaluate', {
     expression: `(() => {
       const sh = document.getElementById('sheet');
       const kids = Array.from(sh.children).filter(k => k.classList.contains('card'));
-      /* Reihenfolge: 0 = Anleitung, 1..n = Vorderseiten, n+1.. = Rückseiten.
-         Bei n=1 liegt die gesuchte Rückseite auf Index kids.length-2. */
+      /* Order: 0 = instructions, 1..n = front sides, n+1.. = back sides.
+         With n=1 the wanted back side is at index kids.length-2. */
       const fi = Math.min(1, kids.length - 1);
       const bi = kids.length - 2;
       const keep = [kids[fi], kids[bi]];
@@ -83,7 +83,7 @@ for (const v of (process.env.VS||"1,2,3,4,5,6,7,8,9,10").split(",").map(Number))
     })()`, returnByValue: true });
   await sleep(900);
 
-  /* beide Karten einzeln fotografieren (ohne UI-Balken) */
+  /* photograph both cards individually (without UI bars) */
   const box = await send('Runtime.evaluate', {
     expression: `(() => {
       const cs = document.querySelectorAll('.card');

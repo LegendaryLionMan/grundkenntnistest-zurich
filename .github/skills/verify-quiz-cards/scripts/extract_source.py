@@ -1,23 +1,23 @@
 #!/usr/bin/env python
-"""Extrahiert die Fragen aus dem Original-PDF in ein kanonisches Format.
+"""Extracts the questions from the original PDF into a canonical format.
 
-Aufruf:
-  python extract_source.py <fragen.pdf> [--out source.json] [--pages 2-78]
+Usage:
+  python extract_source.py <questions.pdf> [--out source.json] [--pages 2-78]
 
-Erzeugt source.json mit je Datensatz:
+Produces source.json with one record each:
   {n, section, level, q, opts:[a,b,c,d], correct, img}
 
-Das PDF trennt Worte an Zeilenumbruechen. Zwei Faelle unterscheiden sich:
+The PDF breaks words at line ends. Two cases differ:
 
-  'Kollegialitaetsprin' + U+00AD      -> weiches Trennzeichen: Silbe
-  'Glaubens-'                          -> echter Bindestrich:ergaenzend
+  'Kollegialitaetsprin' + U+00AD      -> soft hyphen: syllable
+  'Glaubens-'                          -> real hyphen: supplementary
 
-Deshalb wird das weiche Trennzeichen (U+00AD) nicht vorher in einen
-Bindestrich umgedeutet, sondern erst beim Zusammenfuehren der Zeilen
-entschieden. Kopf-/Fusszeilen und Bildquellen entfallen.
+Therefore the soft hyphen (U+00AD) is not reinterpreted as a hyphen in
+advance, but only decided when the lines are joined. Header/footer lines
+and image sources are dropped.
 
-Inhalte werden nie geaendert. Abweichungen zum Kartenbestand meldet
-anschliessend verify_cards.py.
+Contents are never changed. verify_cards.py then reports the deviations
+from the card deck.
 """
 import argparse
 import json
@@ -26,7 +26,7 @@ import sys
 
 import pymupdf
 
-SHY = "­"                      # weiches Trennzeichen
+SHY = "­"                      # soft hyphen
 LETTERS = "abcd"
 
 CHROME = [
@@ -52,7 +52,7 @@ def is_chrome(line):
 
 
 def markers_only(line):
-    """Zeile besteht nur aus a) b) c) d) - eine Bildfrage ohne Optionstext."""
+    """Line consists only of a) b) c) d) - an image question without option text."""
     return bool(re.findall(r"[a-d]\)", line)) and not re.sub(r"[a-d]\)|\s", "", line)
 
 
@@ -65,9 +65,9 @@ def join_parts(parts):
         if not out:
             out = part
         elif out.endswith(SHY):
-            out = out[:-1] + part          # Silbentrennung -> zusammen
+            out = out[:-1] + part          # syllable split -> join
         else:
-            out = out + " " + part         # echter Bindestrich bleibt
+            out = out + " " + part         # real hyphen stays
     return re.sub(r"[ \t]+", " ", out).strip()
 
 
@@ -98,8 +98,8 @@ def parse(lines):
         reset()
 
     def resolve_markers():
-        """Aufeinanderfolgende Markerzeilen koennen ueber mehrere Zeilen
-        laufen (Kartenauswahl auf einer Landkarte)."""
+        """Consecutive marker lines can span several lines
+        (card selection on a map)."""
         buf = state["markers"]
         state["markers"] = []
         if not buf:
@@ -121,7 +121,7 @@ def parse(lines):
         if not line or is_chrome(line):
             continue
 
-        # Gliederung zweizeilig: "1.1" / "Bund"
+        # Structure on two lines: "1.1" / "Bund"
         if state["cur"] is None and not state["markers"] and \
                 re.fullmatch(r"\d+(\.\d+)?", line):
             state["pending"] = line
@@ -197,7 +197,7 @@ def main():
 
     ok = sum(1 for r in recs if r["correct"] is not None)
     img = sum(1 for r in recs if r["img"])
-    print(f"Datensaetze: {len(recs)}  mit Antwort: {ok}  Bildfragen: {img}")
+    print(f"Records: {len(recs)}  with answer: {ok}  image questions: {img}")
     return 0 if ok == len(recs) else 1
 
 

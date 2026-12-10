@@ -64,7 +64,7 @@ function normaliseState() {
   state.duplicates = dupes;
   saveJson(STATE, state);
   if (before !== Object.keys(clean).length) {
-    console.log('Fortschrittsfile bereinigt:', before, '->', Object.keys(clean).length, 'Karten,', dupes.length, 'Duplikate.');
+    console.log('Progress file cleaned up:', before, '->', Object.keys(clean).length, 'cards,', dupes.length, 'duplicates.');
   }
 }
 
@@ -105,20 +105,20 @@ async function recover() {
     try {
       await downloadTo(id, bannerFile(p));
       n++;
-      console.log('geladen:', p.output_file);
+      console.log('loaded:', p.output_file);
     } catch (e) {
-      console.log('Download-Fehler', p.output_file, String(e.message).slice(0, 120));
+      console.log('Download error', p.output_file, String(e.message).slice(0, 120));
     }
     await sleep(400);
   }
-  console.log('Downloads in diesem Lauf:', n);
+  console.log('Downloads in this run:', n);
 }
 
 async function generateSheets() {
   const done = new Set();
   for (const s of sheets.sheets) if (s.status === 'sliced') for (const c of s.cards) done.add(c);
   const pending = prompts.filter(p => !hasFile(p) && !state.nodes[p.output_file] && !done.has(p.output_file));
-  console.log('Offene Karten:', pending.length, '| Banner je Blatt:', N);
+  console.log('Open cards:', pending.length, '| banners per sheet:', N);
   let made = 0;
   for (let i = 0; i < pending.length; i += N) {
     if (MAXSHEETS && made >= MAXSHEETS) break;
@@ -129,18 +129,18 @@ async function generateSheets() {
     const raw = callTool(ARGFILE);
     if (/402|allowance cannot cover|allowance|credit/i.test(raw) && !/"success_items"\s*:\s*\[\s*\{/.test(raw)) {
       state.blocked = '402'; saveJson(STATE, state);
-      console.log('ABBRUCH: Kredit-/Kontingentgrenze erreicht.');
+      console.log('ABORT: credit/quota limit reached.');
       return;
     }
     let json = null;
-    try { json = JSON.parse(raw); } catch { console.log('Antwort nicht lesbar:', raw.slice(0, 300)); await sleep(60000); i -= N; continue; }
+    try { json = JSON.parse(raw); } catch { console.log('Response not readable:', raw.slice(0, 300)); await sleep(60000); i -= N; continue; }
     const ok = (json.success_items || [])[0];
-    if (!ok) { console.log('Kein Bild erhalten:', JSON.stringify(json).slice(0, 300)); await sleep(60000); i -= N; continue; }
+    if (!ok) { console.log('No image received:', JSON.stringify(json).slice(0, 300)); await sleep(60000); i -= N; continue; }
     const sheetFile = path.join(SHEETDIR, sheetId + '.jpg');
     try {
       await downloadTo(ok.node_id, sheetFile);
     } catch (e) {
-      console.log('Blatt-Download-Fehler', sheetId, String(e.message).slice(0, 120));
+      console.log('Sheet download error', sheetId, String(e.message).slice(0, 120));
       await sleep(30000); i -= N; continue;
     }
     const cardsArg = cards.map(c => c.output_file.replace('banner-', '')).join(',');
@@ -154,7 +154,7 @@ async function generateSheets() {
     state.blocked = null;
     saveJson(STATE, state);
     made++;
-    console.log(`Blatt ${made}: ${sheetId} -> ${written.length} Banner${suspicious.length ? ' | verdaechtig: ' + suspicious.join(',') : ''}`);
+    console.log(`Sheet ${made}: ${sheetId} -> ${written.length} banners${suspicious.length ? ' | suspicious: ' + suspicious.join(',') : ''}`);
     if (i + N < pending.length) await sleep(WAIT);
   }
 }
@@ -163,4 +163,4 @@ normaliseState();
 await recover();
 if (!RECOVER) await generateSheets();
 const fehlend = prompts.filter(p => !hasFile(p)).length;
-console.log('FERTIG. Banner auf der Platte:', prompts.length - fehlend, '/', prompts.length, '| blockiert:', state.blocked || 'nein');
+console.log('DONE. Banners on disk:', prompts.length - fehlend, '/', prompts.length, '| blocked:', state.blocked || 'no');

@@ -1,18 +1,19 @@
-# Offene Ideen
+# Open ideas
 
-Vorhaben, die noch nicht umgesetzt sind. Erledigte Punkte gehoeren in den
-[CHANGELOG](../CHANGELOG.md), der aktuelle Stand in
+Projects that have not been implemented yet. Finished items belong in the
+[CHANGELOG](../CHANGELOG.md), the current state in
 [project-status.json](../project-status.json).
 
-## Hintergrundtexte der Rueckseiten neu zuordnen
+## Re-assigning the background texts of the backs
 
-`src/explain.js` ordnet die Hintergrundtexte ueber eine Teilstring-Suche zu
-und trifft oft daneben: 178 von 350 Karten erhalten einen sachlich nicht
-passenden Text, 29 Karten gar keinen. Die Zuordnung muss pro Kartennummer
-erfolgen statt ueber Stichworte. Das ist eine inhaltliche Aufgabe, keine
-Layoutkorrektur, und braucht danach eine neue Druck-PDF.
+`src/explain.js` assigns the background texts via a substring search and often
+misses the mark: 178 of 350 cards get a text that is factually not a good fit,
+29 cards get none at all. The assignment has to happen per card number
+instead of by keywords. This is a content task, not a layout correction, and
+it needs a new print PDF afterwards.
 
-## Ausschiessen auf A4-Boegen
+## Imposition on A4 sheets
 
-Die Druck-PDF enthaelt eine Karte pro Seite im Format 69,5 x 94,9 mm. Fuer den
-Druck auf A4 fehlt ein Ausschiessbogen, der mehrere Karten pro Blatt setzt.
+The print PDF contains one card per page in the format 69.5 x 94.9 mm. For
+printing on A4 an imposition sheet is missing that places several cards per
+sheet.

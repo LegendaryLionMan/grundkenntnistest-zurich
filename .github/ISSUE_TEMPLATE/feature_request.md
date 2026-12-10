@@ -1,16 +1,16 @@
 ---
-name: Idee oder Wunsch
-about: Eine Erweiterung fuer Karten, Layout oder Werkzeuge
+name: Idea or request
+about: An extension for cards, layout or tools
 title: ""
 labels: enhancement
 assignees: ""
 ---
 
-## Was soll dazu kommen?
+## What should be added?
 
-## Warum ist das nuetzlich?
+## Why is this useful?
 
-## Betrifft das die Druckgeometrie oder die Kartendaten?
+## Does this affect the print geometry or the card data?
 
-<!-- Die Geometrie (63,5 x 88,9 mm netto, 3 mm Beschnitt) und die woertlichen
-     Kartendaten sind unverhandelbar, siehe AGENTS.md. -->
+<!-- The geometry (63.5 x 88.9 mm trim, 3 mm bleed) and the verbatim card data
+     are not negotiable, see AGENTS.md. -->

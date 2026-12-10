@@ -1,11 +1,10 @@
 {
-  "project": "Grundkenntnistest Zuerich - Kartenspiel",
+  "project": "Grundkenntnistest Zuerich - card game",
   "stage": "05. Go-Live",
   "version": "1.1.1",
   "updated": "2026-12-10",
-  "state": "Unreleased: Revision vom 2026-12-10 umgesetzt und geprueft. Quiz-App in play/, Textkorrekturen in src/explain.js, Kontraste aller 59 Richtungen gemessen und korrigiert (tools/contrast-check.mjs, erzeugter Block am Ende von src/variants.css), Ausrichtung von Kopf- und Fusszeile, die Kartenseite baut den Satz einmal auf, das Quiz laedt die naechste Karte vor, Werkzeuge, CI und Dokumentation. Beide Druck-PDFs V58 sind neu erzeugt und mit tools/pdfchk.py geprueft. Der Stand vor der Revision liegt als Referenz in _OLD/.",
+  "state": "Unreleased: revision of 2026-12-10 implemented and checked. Quiz app in play/, text corrections in src/explain.js, contrasts of all 59 directions measured and corrected (tools/contrast-check.mjs, generated block at the end of src/variants.css), alignment of header and footer, the card page builds the set once, the quiz preloads the next card, tools, CI and documentation. Both V58 print PDFs are regenerated and checked with tools/pdfchk.py. The full-resolution PDF is not published; the state before the revision and old PDF versions are local in _OLD/ (not in the repository). The quiz is published as a web app: download/Grundkenntnistest-Zuerich-Quiz.html (single file, offline) and GitHub Pages, both with the banners at 800 px from web/banners/. Documentation, code comments and console messages are in English; card data, quiz interface and print PDF stay German.",
   "open": [
-    "Der Umzug von print/Grundkenntnistest-Zuerich-Karten-V28.pdf nach print/archive/ ist absichtlich nicht committet; drei Dokumentstellen (README.md, README.de.md, MODULES.md) nennen noch den alten Pfad",
-    "src/assets/art/ (6 Dateien, 13,4 MB) ist nicht referenziert und bleibt auf Entscheidung behalten"
+    "No imposition of the card PDF onto A4 sheets yet"
   ]
 }

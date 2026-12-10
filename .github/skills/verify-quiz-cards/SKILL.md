@@ -49,11 +49,12 @@ Do not invent a source. If the source file is missing, ask for it.
      duplicate; the script folds verified duplicates into a note, but a
      `moved_differs` issue means a duplicate whose options, answer letter or
      section do **not** match — that is a real error.
-   - note "im Original steht hier nur ein Bild" — picture question. The card
+   - note "in the original there is only an image here, no text" — picture
+     question. The card
      supplies descriptive option text the source does not contain, so it
      cannot be verified. Report this to the user; do not silently accept it.
 
-4. **Fix, then re-run until `Abweichungen: 0`.** Do not report success while
+4. **Fix, then re-run until `Deviations: 0`.** Do not report success while
    any `text` or `missing` issue remains.
 
 5. **Fix with targeted edits, never bulk replace.** A global find-and-replace
@@ -71,7 +72,7 @@ Do not invent a source. If the source file is missing, ask for it.
 Report to the user:
 
 - Source record count, deck record count, matched count.
-- `Abweichungen: 0` only when it is actually true.
+- `Deviations: 0` only when it is actually true.
 - A table of every correction applied (card, field, old → new).
 - Any picture-question notes, stated as unverifiable rather than "correct".
 - The verifier command so they can re-run it themselves.
@@ -111,7 +112,7 @@ python "$Skill\verify_cards.py" --source "$env:TEMP\source.json" --deck "src\dat
 
 Input: "Make sure the cards match the PDF exactly."
 Output: extract → verify → fix deck to source wording → re-verify until
-`Abweichungen: 0` → report the correction table and any picture questions.
+`Deviations: 0` → report the correction table and any picture questions.
 
 Input: "Add these 20 questions to the deck."
 Output: add in section order → verify → the verifier flags whether the new

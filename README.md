@@ -6,10 +6,6 @@
 <h1 align="center">Grundkenntnistest Zürich — Card Game</h1>
 
 <p align="center">
-  <b>Deutsche Fassung: <a href="README.de.md">README.de.md</a></b>
-</p>
-
-<p align="center">
   All 350 questions of the cantonal basic knowledge test for naturalisation in the Canton of Zurich,
   as a print-ready double-sided card game in the 63.5 × 88.9 mm format. Front = question,
   back = correct answer with background text.
@@ -26,6 +22,7 @@
 <p align="center">
   <a href="#what-this-is">What this is</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#quiz">Quiz</a> ·
   <a href="#printing">Printing</a> ·
   <a href="#repository-layout">Layout</a> ·
   <a href="#data-format">Data format</a> ·
@@ -48,7 +45,8 @@ it into a card game for studying — no app, no account, just print it.
 - Five subject areas: democracy, welfare state, history, geography, culture
 - Three levels: federal (274), cantonal (56), municipal (20)
 - Filterable by area and level, straight in the browser
-- **Quiz app** in `play/` — the same 350 questions as a multiple-choice quiz, no account, nothing stored
+- **Quiz** — the same 350 questions as a multiple-choice quiz, no account, nothing stored:
+  [online](https://legendarylionman.github.io/grundkenntnistest-zurich/), as a single offline file, or from `play/`
 - **Picture questions** (cards 55, 110, 289) show the original images from the
   official PDF as the answer options
 
@@ -61,7 +59,9 @@ The questions and answers are in German, as in the official test.
 
 ## Quick start
 
-The project needs **no build step and no dependencies** — only a browser.
+The project needs **no build step and no dependencies** — only a browser. The two published
+web versions of the quiz are assembled by `tools/build-quiz.py`, which uses the standard
+library only.
 
 ```powershell
 git clone https://github.com/LegendaryLionMan/grundkenntnistest-zurich.git
@@ -89,6 +89,29 @@ Two URL parameters are useful:
 
 ---
 
+## Quiz
+
+The same 350 questions as a multiple-choice quiz, in three forms:
+
+| Version | Where |
+| :--- | :--- |
+| **Online** | <https://legendarylionman.github.io/grundkenntnistest-zurich/> (GitHub Pages) |
+| **Offline, one file** | [`download/Grundkenntnistest-Zuerich-Quiz.html`](download/Grundkenntnistest-Zuerich-Quiz.html) (29 MB) — download it, double-click it, done; no network needed |
+| **In the repository** | `play/index.html`, opens with a double click |
+
+The single file and the online version show the same quiz with the same banners at
+800 px wide (`web/banners/`, 20.8 MB). Neither contains a PDF; the print PDF is a
+separate download from the repository.
+
+Choose chapters and number of questions, answer with a tap or the keys `1`-`4`, turn the
+card to see the answer and the background text. The round lives in memory only: no
+account, nothing stored.
+
+Both web versions are built by `tools/build-quiz.py` from `play/`, `src/` and
+`web/banners/`. After changing the quiz, run it again and commit `download/`.
+
+---
+
 ## Printing
 
 The page is laid out for **one card per printed page**:
@@ -105,8 +128,8 @@ The browser print dialog produces a **702-page** PDF (1 instruction card + 350 f
 350 backs + 1 instruction back).
 
 **Ready-made files:** [`print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf)
-is in the repository (20 MB, for browsing). The full-resolution print PDF (234 MB) is not,
-because GitHub does not accept files over 100 MB; it is produced with `tools/print-pdf.mjs`.
+is in the repository (20 MB, for printing and browsing). The full-resolution print PDF (234 MB) is not,
+because GitHub does not accept files over 100 MB; it is produced with `tools/print-pdf.mjs` and stays local.
 
 
 ---
@@ -126,6 +149,8 @@ because GitHub does not accept files over 100 MB; it is produced with `tools/pri
 │   ├── data/               # 350 questions, 8 files by area
 │   └── assets/             # fonts, AI artwork, banners/ and source/ images
 ├── play/                   # quiz app: same data, multiple choice, session in memory only
+├── web/banners/            # web banner set, 800 px WebP (generated, committed)
+├── download/               # the quiz as one self-contained file (generated, committed)
 ├── 00. Requirements/       # requirements
 ├── 01. Planning/           # open ideas
 ├── 02. Implementation/     # module map
@@ -137,13 +162,12 @@ because GitHub does not accept files over 100 MB; it is produced with `tools/pri
 ├── print/                  # print PDFs (design 58, 702 pages)
 │   └── archive/            # older build, 696 pages
 ├── source/                 # official source documents
-├── _OLD/                  # state before the 2026-12-10 revision, reference only
 ├── .github/                # templates, CI and project skills
 ├── AGENTS.md               # guidelines for AI agents
 ├── CLAUDE.md / GEMINI.md   # pointers to AGENTS.md
 ├── project-status.json     # state and open items
 ├── CHANGELOG.md
-├── README.md / README.de.md
+├── README.md
 └── LICENSE
 ```
 
@@ -152,8 +176,7 @@ because GitHub does not accept files over 100 MB; it is produced with `tools/pri
 | File | Pages | Date | Status |
 | :--- | :--- | :--- | :--- |
 | `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | 702 | 2026-12-10 | **current**, design 58, reduced for the repository |
-| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 2026-12-10 | current, full resolution, local only |
-| `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 2026-10-11 | outdated, design 28 without card banners |
+| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 2026-12-10 | current, full resolution, local only, not published |
 | `print/archive/Grundkenntnistest-Zuerich-Karten-v28-696-seiten-veraltet.pdf` | 696 | 2026-10-06 | outdated, 3 cards missing |
 
 The current print PDF shows the default design **58 (Mosaic)** with one banner per card.
@@ -209,6 +232,7 @@ python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source source.
 ```text
 Original : 350 records
 Cards    : 350 rows
+matched: 350/350
 Deviations: 0   Notes: 15
 ```
 
@@ -285,6 +309,8 @@ chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 | `build-pages.py` | regenerate `play/pages.js` from the official question PDF |
 | `dumptext.py` | dump the text of individual PDF pages |
 | `fetch_fonts.py` | download the fonts from Google Fonts into `assets/fonts/` |
+| `make-web-banners.py` | write the web banner set `web/banners/` from the print banners (Pillow) |
+| `build-quiz.py` | build the single-file quiz and the `site/` folder for GitHub Pages |
 
 Example — regenerate the PDF:
 
@@ -307,7 +333,7 @@ from the matching `CHANGELOG.md` section and attaches the reduced print PDF.
 | | |
 | :--- | :--- |
 | **Releases** | [github.com/LegendaryLionMan/grundkenntnistest-zurich/releases](https://github.com/LegendaryLionMan/grundkenntnistest-zurich/releases) |
-| **Print PDF** | the full-resolution file (234 MB) is attached to the release by hand |
+| **Print PDF** | the reduced file `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (20 MB) is attached to the release; the full-resolution PDF is not published |
 | **Procedure** | [05. Go-Live/RELEASE.md](05.%20Go-Live/RELEASE.md) |
 
 ---

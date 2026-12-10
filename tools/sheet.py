@@ -1,4 +1,4 @@
-"""Baut Vergleichsbogen aus den Varianten-PNGs (alpha-sicher)."""
+"""Builds a comparison sheet from the variant PNGs (alpha-safe)."""
 from PIL import Image, ImageDraw
 import glob, os, sys
 
@@ -13,7 +13,7 @@ dr = ImageDraw.Draw(sheet)
 
 
 def flat(path, size):
-    """RGBA auf neutralen Grund legen -> kein Schwarzloch."""
+    """Lay RGBA onto a neutral background -> no black hole."""
     im = Image.open(path)
     if im.mode in ('RGBA', 'LA', 'P'):
         im = im.convert('RGBA')

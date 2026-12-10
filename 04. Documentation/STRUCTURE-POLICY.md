@@ -1,46 +1,51 @@
-# Struktur
+# Structure
 
-Wo im Repository was liegt. Die nummerierten Ordner folgen dem Lebenslauf eines
-Projekts: Anforderungen, Planung, Umsetzung, Pruefung, Dokumentation, Go-Live.
-Der Code liegt weiterhin in `src/` und `tools/`.
+What sits where in the repository. The numbered folders follow the life cycle
+of a project: requirements, planning, implementation, testing, documentation,
+go-live. The code still lives in `src/` and `tools/`.
 
-## Wurzel
+## Root
 
-| Pfad | Inhalt |
+| Path | Content |
 | :--- | :--- |
-| `src/` | die Anwendung, ohne Build-Schritt |
-| `tools/` | Render-, Mess- und Pruefwerkzeuge |
-| `print/` | Druck-PDFs |
-| `source/` | amtliche Originaldokumente, unveraendert |
-| `qa_screenshots/` | Entwurfsgeschichte: Proofs und Vergleichsboegen |
-| `.github/` | Vorlagen, CI und Projekt-Skills |
-| `AGENTS.md` | verbindliche Leitlinien fuer KI-Agenten |
-| `CLAUDE.md`, `GEMINI.md` | Verweise auf `AGENTS.md`, keine eigenen Regeln |
-| `README.md`, `README.de.md` | Einstieg, englisch und deutsch |
-| `CHANGELOG.md` | Aenderungen nach Keep a Changelog |
-| `project-status.json` | aktueller Stand und offene Punkte |
+| `src/` | the application, without build step |
+| `tools/` | render, measurement and check tools |
+| `print/` | print PDFs |
+| `source/` | official original documents, unchanged |
+| `qa_screenshots/` | design history: proofs and comparison sheets |
+| `.github/` | templates, CI and project skills |
+| `AGENTS.md` | binding guidelines for AI agents |
+| `CLAUDE.md`, `GEMINI.md` | references to `AGENTS.md`, no rules of their own |
+| `README.md` | entry point, in English |
+| `web/` | web banner set (800 px) for the web versions of the quiz |
+| `download/` | the quiz as one self-contained file |
+| `CHANGELOG.md` | changes according to Keep a Changelog |
+| `project-status.json` | current state and open items |
 | `LICENSE` | MIT |
 
-## Nummerierte Ordner
+## Numbered folders
 
-| Ordner | Inhalt |
+| Folder | Content |
 | :--- | :--- |
-| `00. Requirements/` | was das Projekt leisten muss |
-| `01. Planning/` | offene Ideen |
-| `02. Implementation/` | Modulkarte |
-| `03. Testing/` | Pruefverfahren und bekannte Fehler |
-| `04. Documentation/` | Technik, Handbuch, Quellen, Struktur, Skills |
-| `05. Go-Live/` | Ablauf fuer eine Veroeffentlichung |
+| `00. Requirements/` | what the project must deliver |
+| `01. Planning/` | open ideas |
+| `02. Implementation/` | module map |
+| `03. Testing/` | test procedures and known defects |
+| `04. Documentation/` | technical notes, manual, sources, structure, skills |
+| `05. Go-Live/` | procedure for a release |
 
-## Regeln
+## Rules
 
-1. **Eine Quelle pro Thema.** Leitlinien stehen nur in `AGENTS.md`; die
-   Verweisdatenien fuer andere Werkzeuge enthalten keine eigenen Regeln.
-2. **Nichts Generiertes einchecken.** Pruefberichte (`align.json`,
-   `source.json`), Laufzeitdateien (`tools/.demo/`, `tools/.sheets/`) und
-   die grosse Druck-PDF bleiben ausserhalb des Repositories.
-3. **Die amtlichen Dokumente nicht anfassen.** `source/` bleibt unveraendert.
-4. **Die Haupt-README ist englisch.** Die deutsche Fassung steht in
-   `README.de.md`; die uebrige Dokumentation ist deutsch.
-5. **Neue Dokumente in den passenden nummerierten Ordner**, nicht in die
-   Wurzel.
+1. **One source per topic.** Guidelines live only in `AGENTS.md`; the
+   reference files for other tools contain no rules of their own.
+2. **Do not check in generated files.** Check reports (`align.json`,
+   `source.json`), runtime files (`tools/.demo/`, `tools/.sheets/`), the
+   `site/` folder and the large print PDF stay outside the repository. The
+   web banner set (`web/banners/`) and the single-file quiz (`download/`) are
+   generated too, but committed on purpose: both web versions must use the
+   same images, and the single file has to be downloadable from the repository.
+3. **Do not touch the official documents.** `source/` stays unchanged.
+4. **The documentation is in English.** Only the card data, the quiz
+   interface and the print PDF are German, because they follow the official
+   test.
+5. **New documents in the matching numbered folder**, not in the root.

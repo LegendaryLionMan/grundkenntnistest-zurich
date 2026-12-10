@@ -1,28 +1,28 @@
-# Pruefen
+# Testing
 
-Jede Aenderung wird geprueft, bevor sie ins Repository geht. Die CI fuehrt die
-Datenpruefung und einen Syntaxcheck aus; die Layoutpruefungen brauchen einen
-Browser und laufen deshalb lokal.
+Every change is checked before it goes into the repository. The CI runs the
+data check and a syntax check; the layout checks need a browser and therefore
+run locally.
 
-## Kartendaten
+## Card data
 
 ```powershell
 python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out source.json
 python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source source.json --deck src/data
 ```
 
-Erwartet: `zugeordnet: 350/350` und `Abweichungen: 0`. Der Pruefer beendet
-sich mit Exit-Code 1, sobald er eine Abweichung findet. Die 15 Hinweise zu den
-drei Bildfragen (Karten 55, 110, 289) sind erwartet und kein Fehler.
+Expected: `matched: 350/350` and `Deviations: 0`. The checker exits with
+exit code 1 as soon as it finds a deviation. The 15 notes about the three
+picture questions (cards 55, 110, 289) are expected and not an error.
 
-Ein gruener Lauf allein genuegt nicht: die Zahl der zugeordneten Datensaetze
-muss der Zahl im Original entsprechen. Zum Test eine Karte absichtlich falsch
-einfraerben und pruefen, ob der Pruefer es meldet.
+A green run alone is not enough: the number of assigned records must match the
+number in the original. To test it, deliberately fill in a card incorrectly and
+check whether the checker reports it.
 
 ## Layout
 
-Alle `tools/*.mjs` brauchen einen Chrome mit Remote-Debugging auf Port 9222
-(`CDP_PORT` ueberschreibt):
+All `tools/*.mjs` need a Chrome with remote debugging on port 9222
+(`CDP_PORT` overrides):
 
 ```powershell
 chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
@@ -30,93 +30,94 @@ node tools/check-cards.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.htm
 node tools/check-align.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.html
 ```
 
-- `check-cards.mjs` meldet Kartenflaechen und innere Kaesten, deren Inhalt ueber
-  den Satzspiegel hinauslaeuft (Hoehe und Breite). `N=350` prueft den ganzen Satz,
-  `VL=58,0,31` mehrere Richtungen. Das Werkzeug wartet, bis die angeforderte
-  Richtung geladen und angepasst ist.
-- `check-align.mjs` vergleicht die Hoehe von Kopf- und Fusszeile auf Vorder-
-  und Rueckseite; erwartet wird `"bad": []`. `VL=58,0,31` prueft mehrere
-  Richtungen, `N=350` den ganzen Satz (Standard). Bei mehreren Richtungen ist der
-  Bericht eine Liste mit Feld `v`.
+- `check-cards.mjs` reports card faces and inner boxes whose content overflows
+  the text area (height and width). `N=350` checks the whole set,
+  `VL=58,0,31` checks several directions. The tool waits until the requested
+  direction has loaded and been adjusted.
+- `check-align.mjs` compares the height of header and footer on the front and
+  the back; the expectation is `"bad": []`. `VL=58,0,31` checks several
+  directions, `N=350` the whole set (default). With several directions the
+  report is a list with the field `v`.
 
-## Kontraste
+## Contrasts
 
 ```powershell
 node tools/contrast-check.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.html measure all
 ```
 
-Gemessen wird an den gerenderten Pixeln: die Karte wird zweimal fotografiert, einmal
-mit und einmal ohne Text. Wo sich die Bilder unterscheiden, liegt ein Glyphenpixel;
-dort zaehlt das Pixel des zweiten Bildes als Hintergrund. Damit zaehlen Verlaeufe,
-Muster, Bilder und Pseudo-Elemente mit, die eine reine CSS-Analyse uebersieht.
-Zusaetzlich meldet das Werkzeug Zeichen, die gar nicht sichtbar sind (gleiche Farbe
-wie der Hintergrund, verdeckt oder abgeschnitten). Eine Hintergrundfarbe zaehlt
-erst, wenn mindestens 2 % der Glyphenpixel (und wenigstens 12) darauf liegen.
+The measurement is done on the rendered pixels: the card is photographed twice,
+once with and once without text. Where the two images differ, there is a glyph
+pixel; there the pixel of the second image counts as background. This way
+gradients, patterns, images and pseudo-elements are counted as well, which a
+pure CSS analysis would miss. In addition, the tool reports characters that
+are not visible at all (same colour as the background, covered or cut off). A
+background colour counts only if at least 2 % of the glyph pixels (and at least
+12) lie on it.
 
-Erfasst wird jedes Element mit eigenem Text auf allen vier Kartenseiten
-(Vorderseite, Rueckseite, Anleitungskarte und deren Rueckseite), nicht nur das
-erste Element einer festen Selektorliste. Jede Fundstelle bekommt einen eigenen
-Selektor; eine Regel gilt nur dann fuer eine ganze Gruppe, wenn der Gruppenselektor
-genau die Textelemente dieser Gruppe trifft.
+Every element with its own text is captured on all four card pages (front,
+back, instruction card and its back), not just the first element of a fixed
+selector list. Every hit gets its own selector; a rule applies to a whole group
+only if the group selector hits exactly the text elements of that group.
 
-Der Bericht nennt je Richtung die Textelemente unter der WCAG-AA-Grenze (4,5:1, bei
-grosser Schrift 3:1) und die gewaehlte Korrektur. Reicht die Textfarbe nicht aus,
-wird der Traeger angepasst (Chip, Platte, eigene Flaeche, ganz zuletzt ein
-dekoratives Pseudo-Element); geht beides nicht oder wollen zwei Stellen denselben
-Selektor unterschiedlich faerben, meldet das Werkzeug "manuell". Zwei Faelle werden
-immer nur gemeldet, nie automatisch korrigiert, weil die Quelle angepasst werden
-muss: Text in Pseudo-Elementen (`content:"…"`) und Text, dessen Farbe ein
-Inline-Stil setzt (eine generierte Regel gewinnt dagegen nicht). Der Modus `fix`
-schreibt die Korrekturregeln nach `contrast-fix.css`; sie werden von Hand an
-`src/variants.css` angehaengt. `CC_DEBUG=1` gibt je Fundstelle die gemessenen
-Hintergrundfarben aus.
+The report names per direction the text elements below the WCAG AA limit
+(4.5:1, 3:1 for large text) and the chosen correction. If the text colour is
+not enough, the carrier is adapted (chip, plate, own surface, and last of all a
+decorative pseudo-element); if neither works or two places want to colour the
+same selector differently, the tool reports "MANUAL". Two cases are always
+only reported, never corrected automatically, because the source has to be
+adapted: text in pseudo-elements (`content:"…"`) and text whose colour is set
+by an inline style (a generated rule does not win against it). The mode `fix`
+writes the correction rules to `contrast-fix.css`; they are appended to
+`src/variants.css` by hand. `CC_DEBUG=1` prints the measured background
+colours per hit.
 
-Nach dem Anhaengen immer `measure all` laufen lassen. Eine Korrektur veraendert
-die Messung selbst (die Glyphenmaske haengt an der Textfarbe), deshalb bleiben
-manchmal wenige Stellen knapp unter der Grenze; sie werden mit
-`fix <Richtungen>` auf dem korrigierten Stand nachgezogen und hinter den Block
-gehaengt. Erwartet wird am Ende `Richtungen mit Korrekturen: 0 von 59`.
+After appending, always run `measure all`. A correction changes the measurement
+itself (the glyph mask depends on the text colour), so sometimes a few hits
+stay just below the limit; they are brought up to date with `fix <directions>`
+on the corrected state and appended after the block. At the end the
+expectation is `Variants with corrections: 0 of 59`.
 
-## Druck-PDF
+## Print PDF
 
 ```powershell
 python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
 ```
 
-Erwartet: 702 Seiten, 69,5 x 94,9 mm, Kartennummern 1 bis 350 ohne Luecken.
-Die Nummern 1 bis 350 erscheinen zweimal, einmal auf der Vorder- und einmal auf
-der Rueckseite. Der Exit-Code ist 1, wenn etwas abweicht. Ohne Argument prueft
-das Werkzeug die verkleinerte PDF im Repository.
+Expected: 702 pages, 69.5 x 94.9 mm, card numbers 1 to 350 without gaps. The
+numbers 1 to 350 appear twice, once on the front and once on the back. The
+exit code is 1 if something deviates. Without an argument the tool checks the
+reduced PDF in the repository.
 
-## Verkleinerte PDF
+## Reduced PDF
 
 ```powershell
 python tools/pdf-small.py print/Grundkenntnistest-Zuerich-Karten-V58.pdf print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
 ```
 
-Bilder ueber 400 dpi werden auf 200 dpi heruntergerechnet, Text und Geometrie
-bleiben unveraendert. Gedruckt wird immer die grosse PDF.
+Images over 400 dpi are downscaled to 200 dpi, text and geometry remain
+unchanged. What is always printed is the large PDF.
 
-## Hintergrundtexte und Banner
+## Background texts and banners
 
 ```powershell
 node tools/check-content.mjs
 ```
 
-Erwartet: 350 Karten, 350 mit Hintergrundtext, 202 Texte alle verwendet, 350 Banner
-mit vorhandener Datei. Der Exit-Code ist 1 bei Problemen.
+Expected: 350 cards, 350 with background text, 202 texts all used, 350 banners
+with an existing file. The exit code is 1 in case of problems.
 
-## Quiz-App
+## Quiz app
 
-Die Testreihen der Quiz-App (`pwtest.mjs`, `uitest.mjs`, `uiextra.mjs`) brauchen
-Playwright und liegen deshalb nicht im Repository, sondern lokal in `tools/.demo/`.
-`play/pages.js` laesst sich mit `tools/build-pages.py` aus dem Original-PDF neu
-erzeugen (Voraussetzung: `source.json` aus `extract_source.py`).
+The test sequences of the quiz app (`pwtest.mjs`, `uitest.mjs`, `uiextra.mjs`)
+need Playwright and are therefore not in the repository, but local in
+`tools/.demo/`. `play/pages.js` can be regenerated with
+`tools/build-pages.py` from the original PDF (prerequisite: `source.json` from
+`extract_source.py`).
 
-## Was die CI prueft
+## What the CI checks
 
-- Kartendaten gegen das Original (Python 3.12, PyMuPDF)
-- Syntax von `src/deck.js`, `src/explain.js`, `src/banners.js`,
-  `src/data/*.js`, `tools/*.mjs` und `play/*.js` mit `node --check`
-- Hintergrundtexte und Banner mit `tools/check-content.mjs`
-- die Druck-PDF mit `tools/pdfchk.py`
+- Card data against the original (Python 3.12, PyMuPDF)
+- Syntax of `src/deck.js`, `src/explain.js`, `src/banners.js`,
+  `src/data/*.js`, `tools/*.mjs` and `play/*.js` with `node --check`
+- Background texts and banners with `tools/check-content.mjs`
+- the print PDF with `tools/pdfchk.py`

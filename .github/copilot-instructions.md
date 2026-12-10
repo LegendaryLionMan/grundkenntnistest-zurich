@@ -1,4 +1,4 @@
-# Hinweis fuer GitHub Copilot
+# Note for GitHub Copilot
 
-Die verbindlichen Leitlinien stehen in [AGENTS.md](../AGENTS.md). Diese Datei
-enthaelt bewusst keine eigenen Regeln, damit es nur eine Quelle gibt.
+The binding guidelines are in [AGENTS.md](../AGENTS.md). This file deliberately
+contains no rules of its own, so that there is only one source of truth.

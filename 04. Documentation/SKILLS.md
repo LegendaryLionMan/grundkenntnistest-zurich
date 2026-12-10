@@ -1,26 +1,24 @@
-# Projekt-Skills
+# Project skills
 
-Zwei Skills liegen in `.github/skills/` und sind nur fuer dieses Projekt
-gedacht.
+Two skills live in `.github/skills/` and are intended only for this project.
 
 ## verify-quiz-cards
 
-Prueft die Kartendaten Wort fuer Wort gegen
-`source/grundkenntnistest-fragen.pdf`. Der Skill beschreibt, welche Angaben
-noetig sind, wie die beiden Skripte zusammenspielen und wie die Meldungen zu
-lesen sind.
+Checks the card data word for word against
+`source/grundkenntnistest-fragen.pdf`. The skill describes which information
+is needed, how the two scripts work together and how to read the messages.
 
-| Skript | Zweck |
+| Script | Purpose |
 | :--- | :--- |
-| `scripts/extract_source.py` | liest das Original-PDF und schreibt `source.json` |
-| `scripts/verify_cards.py` | vergleicht `source.json` mit `src/data/` |
+| `scripts/extract_source.py` | reads the original PDF and writes `source.json` |
+| `scripts/verify_cards.py` | compares `source.json` with `src/data/` |
 
-Aufruf und erwartete Ausgabe stehen in [TESTING.md](../03.%20Testing/TESTING.md).
+Call and expected output are in [TESTING.md](../03.%20Testing/TESTING.md).
 
 ## generate-card-banners
 
-Beschreibt, wie die Banner pro Karte entstehen: Prompts aus den Fragen
-ableiten, Banner einzeln oder als Blaetter mit je neun Bannern erzeugen,
-zuschneiden und `src/banners.js` aus den vorhandenen Dateien neu schreiben.
-Karten ohne Datei fallen auf das Kapitelbanner zurueck, ein abgebrochener Lauf
-kann einfach neu gestartet werden.
+Describes how the banner per card comes about: derive prompts from the
+questions, generate banners individually or as sheets with nine banners each,
+cut them up and rewrite `src/banners.js` from the existing files. Cards
+without a file fall back to the chapter banner, an aborted run can simply be
+restarted.

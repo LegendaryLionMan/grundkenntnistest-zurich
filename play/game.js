@@ -31,9 +31,18 @@
     };
   });
 
+  /* Gebaute Fassungen (tools/build-quiz.py) legen ihre Bilder in window.QUIZ_ASSETS
+     ab: Schluessel ist der Pfad der Entwicklungsfassung, Wert die fertige Adresse
+     (Data-URI im Einzeldatei-Quiz, Datei im Pages-Ordner). Ohne die Tabelle gilt
+     der Pfad der Entwicklungsfassung, die Seite laeuft also ohne Build. */
+  function asset(path) {
+    var map = window.QUIZ_ASSETS;
+    return (map && map[path]) || path;
+  }
+
   function imgSrc(card, i) {
     var n = card.id < 10 ? '00' + card.id : (card.id < 100 ? '0' + card.id : '' + card.id);
-    return '../src/assets/source/q' + n + '_' + LETTERS[i] + '.png';
+    return asset('../src/assets/source/q' + n + '_' + LETTERS[i] + '.png');
   }
 
   function esc(s) {
@@ -47,7 +56,7 @@
   /* Jede Karte hat ein eigenes Banner (src/banners.js, dieselben Bilder wie im Druck). */
   function bannerSrc(c) {
     var b = window.BANNERS && window.BANNERS[c.id];
-    return b ? '../src/' + b : '';
+    return b ? asset('../src/' + b) : '';
   }
 
   function art(c) {

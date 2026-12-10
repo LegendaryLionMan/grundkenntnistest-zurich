@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Hinweise aus dem CHANGELOG lesen
+      - name: Read the notes from the CHANGELOG
         run: |
           version="${GITHUB_REF_NAME#v}"
           awk -v v="$version" '
@@ -23,11 +23,11 @@ jobs:
             flag { print }
           ' CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then
-            echo "Kein Abschnitt '## [v$version]' in CHANGELOG.md gefunden." >&2
+            echo "No section '## [v$version]' found in CHANGELOG.md." >&2
             exit 1
           fi
 
-      - name: Release anlegen
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -15,24 +15,24 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: PyMuPDF installieren
+      - name: Install PyMuPDF
         run: python -m pip install --upgrade pip pymupdf
 
-      - name: Kartendaten gegen das Original pruefen
+      - name: Check card data against the original
         run: |
           python .github/skills/verify-quiz-cards/scripts/extract_source.py \
             source/grundkenntnistest-fragen.pdf --out source.json
           python .github/skills/verify-quiz-cards/scripts/verify_cards.py \
             --source source.json --deck src/data
 
-      - name: Syntax der Skripte pruefen
+      - name: Check the syntax of the scripts
         run: |
           for f in src/deck.js src/explain.js src/banners.js src/data/*.js tools/*.mjs play/*.js; do
             if [ -f "$f" ]; then node --check "$f"; fi
           done
 
-      - name: Hintergrundtexte und Banner pruefen
+      - name: Check background texts and banners
         run: node tools/check-content.mjs
 
-      - name: Druck-PDF pruefen
+      - name: Check the print PDF
         run: python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf pdfchk.txt

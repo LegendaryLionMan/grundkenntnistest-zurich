@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Laedt Google-Fonts (woff2, latin) lokal nach assets/fonts/."""
+"""Downloads Google Fonts (woff2, latin) locally into assets/fonts/."""
 import os, re, urllib.request, hashlib
 
-# Die Schriften liegen unter src/ (src/fonts.css, src/assets/fonts).
+# The fonts live under src/ (src/fonts.css, src/assets/fonts).
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
 OUT = os.path.join(ROOT, "assets", "fonts")
 os.makedirs(OUT, exist_ok=True)
@@ -45,7 +45,7 @@ for fam in FAMILIES:
     seen = set()
     for b in blocks:
         sub = re.search(r"unicode-range:\s*([^;]+);", b)
-        # nur der latin-Block (nicht latin-ext)
+        # only the latin block (not latin-ext)
         if sub and "U+0000-00FF" not in sub.group(1):
             continue
         url = re.search(r"url\((https://[^)]+\.woff2)\)", b)

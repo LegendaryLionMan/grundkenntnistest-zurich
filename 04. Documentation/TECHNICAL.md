@@ -1,31 +1,31 @@
-# Technik
+# Technical notes
 
-Wie die Anwendung aufgebaut ist und wie gedruckt wird. Der Einstieg steht im
-[README](../README.md), die Bedienung im [USER_MANUAL](USER_MANUAL.md).
+How the application is built and how it is printed. The entry point is in the
+[README](../README.md), the operation in the [USER_MANUAL](USER_MANUAL.md).
 
-## Starten
+## Starting
 
-`src/index.html` per Doppelklick oeffnen. Chrome oder Edge empfohlen. Die Seite
-laedt 350 Karten und rendert sie als Bogen.
+Open `src/index.html` by double-click. Chrome or Edge recommended. The page
+loads 350 cards and renders them as a sheet.
 
-| Parameter | Wirkung |
+| Parameter | Effect |
 | :--- | :--- |
-| `?n=20` | nur die ersten 20 Karten |
-| `?v=58` | Designrichtung waehlen (Standard: 58) |
-| `?v=0` | Grunddesign ohne Richtung |
+| `?n=20` | only the first 20 cards |
+| `?v=58` | choose design direction (default: 58) |
+| `?v=0` | base design without a direction |
 
-## Datenformat
+## Data format
 
-Jede Karte ist eine Zeile in `src/data/*.js`, Felder getrennt durch `|`:
+Each card is one line in `src/data/*.js`, fields separated by `|`:
 
 ```text
-Abschnitt|Ebene|Frage|a|b|c|d|IndexDerRichtigenAntwort[|img]
+Section|Level|Question|a|b|c|d|IndexOfCorrectAnswer[|img]
 ```
 
-Die Reihenfolge der Zeilen ist die Reihenfolge der Karten. `00-core.js` legt
-`window.DECK` an, die weiteren Dateien fuellen es.
+The order of the lines is the order of the cards. `00-core.js` creates
+`window.DECK`, the other files fill it.
 
-| Datei | Karten |
+| File | Cards |
 | :--- | :--- |
 | `01-demokratie-bund.js` | 99 |
 | `02-demokratie-kanton.js` | 28 |
@@ -34,62 +34,62 @@ Die Reihenfolge der Zeilen ist die Reihenfolge der Karten. `00-core.js` legt
 | `08-geschichte-bund-b-kanton.js` | 48 |
 | `09-geografie-bund.js` | 48 |
 | `11-kultur-bund.js` | 46 |
-| **Summe** | **350** |
+| **Total** | **350** |
 
-## Druckgeometrie
+## Print geometry
 
 | | |
 | :--- | :--- |
-| Nettoformat | 63,5 x 88,9 mm |
-| Beschnitt | 3 mm rundum |
-| Seitenformat | 69,5 x 94,9 mm |
-| Eckenradius | 3 mm |
-| Seiten pro Karte | 2 (Vorder- und Rueckseite) |
-| Seiten gesamt | 702 |
+| Trim size | 63.5 x 88.9 mm |
+| Bleed | 3 mm all round |
+| Page format | 69.5 x 94.9 mm |
+| Corner radius | 3 mm |
+| Pages per card | 2 (front and back) |
+| Pages total | 702 |
 
-Gesetzt in `src/style.css` ueber `@page{size:69.5mm 94.9mm;margin:0}`. Der
-PDF-Export erfolgt mit `Page.printToPDF` und `preferCSSPageSize: true` durch
+Set in `src/style.css` via `@page{size:69.5mm 94.9mm;margin:0}`. The PDF
+export is done with `Page.printToPDF` and `preferCSSPageSize: true` by
 `tools/print-pdf.mjs`.
 
 ## Autofit
 
-Der Autofit in `src/deck.js` schrumpft Text, bis jede Kartenflaeche in den
-Satzspiegel passt - Vorder- und Rueckseite einer Karte immer mit **demselben**
-Faktor, damit Kopf- und Fusszeile auf gleicher Hoehe bleiben. Kopf und Fuss
-selbst skalieren nicht (`.hd, .ft{--fit:1}`).
+The autofit in `src/deck.js` shrinks text until every card face fits into the
+text area - front and back of a card always with the **same** factor, so that
+header and footer stay at the same height. Header and footer themselves do
+not scale (`.hd, .ft{--fit:1}`).
 
-Die Anleitungskarte mit der Nummer 00 braucht den Autofit nicht: ihr Text ist
-so gesetzt, dass er bei Faktor 1 in den Satzspiegel passt. Die beiden Minikarten
-liegen auf dem Grafikband am unteren Kartenrand.
+The instruction card with the number 00 does not need the autofit: its text is
+set so that it fits into the text area at factor 1. The two mini cards lie on
+the graphic band at the lower card edge.
 
-Der ganze Satz wird beim Laden einmal aufgebaut (`build()`). Ein Filterwechsel
-haengt die fertigen Karten nur noch um und nummeriert sie neu (`render()`); der
-Faktor `--fit` bleibt an den Kaesten stehen, ein Wechsel rechnet also keinen
-Autofit. Nach dem Laden der Schriften laeuft der Autofit einmal ueber alle
-Karten, damit die Zeilenhoehen mit den richtigen Schriften gemessen werden.
+The whole set is built once when the page loads (`build()`). A filter change
+only re-hangs the finished cards and numbers them again (`render()`); the
+factor `--fit` stays on the boxes, so a change does not calculate an autofit.
+After the fonts have loaded, the autofit runs once over all cards, so that the
+line heights are measured with the correct fonts.
 
-## Designrichtungen
+## Design directions
 
-- Standard ist 58 (Mosaik), gesetzt als `data-v` in `src/index.html`.
-- `?v=1..58` waehlt eine andere Richtung, `?v=0` entfernt das Attribut und
-  zeigt das Grunddesign.
-- Neue Richtungen immer als `body[data-v="N"]`-Block in `src/variants.css`
-  anlegen und in `tools/variants.mjs` unter `NAMES` eintragen. Nichts an
-  `style.css` aendern, das nur eine Richtung betrifft.
-- Richtung 58 nutzt ein Banner pro Karte aus `src/assets/banners/`; die
-  Zuordnung steht in `src/banners.js`.
-- Die Richtungen 51-58 benutzen eigene Grafiksaetze aus
-  `src/assets/explore/`; die Zuordnung steht in `VARIANT_ART` in
+- The default is 58 (Mosaic), set as `data-v` in `src/index.html`.
+- `?v=1..58` chooses another direction, `?v=0` removes the attribute and
+  shows the base design.
+- New directions are always created as a `body[data-v="N"]` block in
+  `src/variants.css` and entered in `tools/variants.mjs` under `NAMES`. Do not
+  change anything in `style.css` that affects only one direction.
+- Direction 58 uses one banner per card from `src/assets/banners/`; the
+  assignment is in `src/banners.js`.
+- Directions 51-58 use their own sets of graphics from
+  `src/assets/explore/`; the assignment is in `VARIANT_ART` in
   `src/deck.js`.
 
-## Werkzeuge
+## Tools
 
-Alle `tools/*.mjs` steuern einen Chrome mit Remote-Debugging auf Port 9222
-(`CDP_PORT` ueberschreibt):
+All `tools/*.mjs` drive a Chrome with remote debugging on port 9222
+(`CDP_PORT` overrides):
 
 ```powershell
 chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 ```
 
-Die Liste der Werkzeuge steht in [MODULES.md](../02.%20Implementation/MODULES.md),
-die Pruefverfahren in [TESTING.md](../03.%20Testing/TESTING.md).
+The list of tools is in [MODULES.md](../02.%20Implementation/MODULES.md), the
+test procedures in [TESTING.md](../03.%20Testing/TESTING.md).

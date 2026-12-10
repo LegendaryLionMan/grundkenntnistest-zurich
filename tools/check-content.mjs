@@ -1,6 +1,6 @@
-// Prueft ohne Browser, dass jede Karte einen gueltigen Hintergrundtext und ein
-// vorhandenes Banner hat. Aufruf: node tools/check-content.mjs
-// Exit-Code 1 bei Problemen (fuer CI).
+// Checks without a browser that every card has a valid background text and an
+// existing banner. Usage: node tools/check-content.mjs
+// Exit code 1 on problems (for CI).
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -26,7 +26,7 @@ const MAP = sandbox.window.EXPLAIN_CARD || {};
 const BANNERS = sandbox.window.BANNERS || {};
 
 const problems = [];
-if (DECK.length !== 350) problems.push('Kartensatz hat ' + DECK.length + ' Karten, erwartet 350');
+if (DECK.length !== 350) problems.push('Deck has ' + DECK.length + ' cards, expected 350');
 
 const used = new Set();
 let withText = 0;
@@ -35,11 +35,11 @@ for (let id = 1; id <= DECK.length; id++) {
   if (i === undefined || i === null) continue;
   withText++;
   if (!Number.isInteger(i) || i < 0 || i >= EXPLAIN.length) {
-    problems.push('Karte ' + id + ': Hintergrundtext-Index ' + i + ' zeigt ins Leere (0..' + (EXPLAIN.length - 1) + ')');
+    problems.push('Card ' + id + ': background text index ' + i + ' points to nothing (0..' + (EXPLAIN.length - 1) + ')');
     continue;
   }
   if (typeof EXPLAIN[i] !== 'string' || !EXPLAIN[i].trim()) {
-    problems.push('Karte ' + id + ': Hintergrundtext ' + i + ' ist leer');
+    problems.push('Card ' + id + ': background text ' + i + ' is empty');
   }
   used.add(i);
 }
@@ -47,17 +47,17 @@ for (let id = 1; id <= DECK.length; id++) {
 let banners = 0;
 for (let id = 1; id <= DECK.length; id++) {
   const b = BANNERS[id];
-  if (!b) { problems.push('Karte ' + id + ': kein Eintrag in banners.js'); continue; }
+  if (!b) { problems.push('Card ' + id + ': no entry in banners.js'); continue; }
   banners++;
-  if (!fs.existsSync(path.join(src, b))) problems.push('Karte ' + id + ': Banner-Datei fehlt: ' + b);
+  if (!fs.existsSync(path.join(src, b))) problems.push('Card ' + id + ': banner file missing: ' + b);
 }
 
 const unused = EXPLAIN.map((_, i) => i).filter(i => !used.has(i));
-console.log('Karten: ' + DECK.length + ', mit Hintergrundtext: ' + withText);
-console.log('Hintergrundtexte: ' + EXPLAIN.length + ', verwendet: ' + used.size + ', ungenutzt: ' + unused.length);
-console.log('Banner: ' + banners + ' von ' + DECK.length);
+console.log('Cards: ' + DECK.length + ', with background text: ' + withText);
+console.log('Background texts: ' + EXPLAIN.length + ', used: ' + used.size + ', unused: ' + unused.length);
+console.log('Banners: ' + banners + ' of ' + DECK.length);
 if (problems.length) {
-  console.error('Probleme:\n - ' + problems.join('\n - '));
+  console.error('Problems:\n - ' + problems.join('\n - '));
   process.exit(1);
 }
 console.log('ok');

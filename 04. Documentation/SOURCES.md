@@ -1,73 +1,74 @@
-# Quellen, Herkunft und Lizenzen
+# Sources, provenance and licences
 
-Dieses Projekt enthaelt Material Dritter. Diese Datei dokumentiert, was
-woher stammt und unter welchen Rechten es steht.
+This project contains material of third parties. This file documents what
+comes from where and under which rights it stands.
 
 ---
 
-## 1. Amtliche Dokumente (Ordner `source/`)
+## 1. Official documents (folder `source/`)
 
-Beide PDFs sind **amtliche Publikationen** und bleiben im Eigentum ihrer
-Herausgeber. Sie liegen nur bei, damit die Kartendaten nachpruefbar sind
-(siehe `verify-quiz-cards`). Die MIT-Lizenz dieses Repos deckt sie **nicht**
-ab.
+Both PDFs are **official publications** and remain the property of their
+publishers. They are only included so that the card data can be checked
+(see `verify-quiz-cards`). The MIT licence of this repo does **not** cover
+them.
 
 ### 1.1 `source/grundkenntnistest-fragen.pdf`
 
 | | |
 | :--- | :--- |
-| **Titel** | Kantonaler Grundkenntnistest im Einbuergerungsverfahren |
-| **Herausgeber** | Kanton Zuerich, Direktion der Justiz und des Innern, Gemeindeamt, Abteilung Einbuergerungen |
-| **Umfang** | 78 Seiten, 1,16 MB |
-| **Stand** | PDF erstellt 15.05.2025 |
-| **Themenseite** | https://www.zh.ch/de/migration-integration/einbuergerung/grundkenntnistest.html |
-| **Direkter Download** | https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/migration-integration/einbuergerung/gkt/grundkenntnistest_kanton_zuerich.pdf |
+| **Title** | Kantonaler Grundkenntnistest im Einbuergerungsverfahren |
+| **Publisher** | Kanton Zuerich, Direktion der Justiz und des Innern, Gemeindeamt, Abteilung Einbuergerungen |
+| **Extent** | 78 pages, 1.16 MB |
+| **Status** | PDF created 15.05.2025 |
+| **Topic page** | https://www.zh.ch/de/migration-integration/einbuergerung/grundkenntnistest.html |
+| **Direct download** | https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/migration-integration/einbuergerung/gkt/grundkenntnistest_kanton_zuerich.pdf |
 
-**Verwendung im Projekt:** Quelle aller 350 Fragekarten. Frage, Antwortoptionen
-a-d, richtige Antwort, Abschnitt und Ebene werden **woertlich** uebernommen
-(`src/data/*.js`). Ausserdem stammen die **Antwortbilder der drei Bildfragen**
-(Karten 55, 110, 289) aus diesem PDF; sie liegen in `src/assets/source/`.
+**Use in the project:** Source of all 350 question cards. Question, answer
+options a-d, correct answer, section and level are taken over **verbatim**
+(`src/data/*.js`). In addition, the **answer images of the three picture
+questions** (cards 55, 110, 289) come from this PDF; they are in
+`src/assets/source/`.
 
 ### 1.2 `source/lernbroschuere.pdf`
 
 | | |
 | :--- | :--- |
-| **Titel** | Einbuergerung - Lernbroschuere fuer den Grundkenntnistest |
-| **Herausgeberin** | Stadt Zuerich, Stadtkanzlei, Stadthausquai 17, 8022 Zuerich |
-| **Umfang** | 76 Seiten, 9,26 MB |
-| **Stand** | Dezember 2024 |
-| **Direkter Download** | https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2024/einbuergerung-lernbroschuere-grundkenntnistest/lernbroschuere-grundkenntnistest.pdf |
+| **Title** | Einbuergerung - Lernbroschuere fuer den Grundkenntnistest |
+| **Publisher** | Stadt Zuerich, Stadtkanzlei, Stadthausquai 17, 8022 Zuerich |
+| **Extent** | 76 pages, 9.26 MB |
+| **Status** | December 2024 |
+| **Direct download** | https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2024/einbuergerung-lernbroschuere-grundkenntnistest/lernbroschuere-grundkenntnistest.pdf |
 
-**Verwendung im Projekt:** Grundlage der Hintergrundtexte auf den
-Kartenrueckseiten (`src/explain.js`).
+**Use in the project:** Basis for the background texts on the card backs
+(`src/explain.js`).
 
-> **Hinweis zur Verwechslung:** Die Themenseite des Kantons nennt zusaetzlich
-> eine «Einbuergerungsbroschuere Kanton Zuerich» (ebenfalls 76 Seiten,
-> 10 MB). Die hier abgelegte Datei ist die **Stadt-Zuerich-Ausgabe**; das
-> Impressum auf Seite 2 nennt die Stadtkanzlei als Herausgeberin.
+> **Note on a mix-up:** The topic page of the canton additionally mentions an
+> "Einbuergerungsbroschuere Kanton Zuerich" (also 76 pages, 10 MB). The file
+> stored here is the **City of Zurich edition**; the imprint on page 2 names
+> the City Chancellery as publisher.
 
 ---
 
-## 2. Abgeleitete Inhalte
+## 2. Derived content
 
-| Inhalt | Herkunft | Rechte |
+| Content | Origin | Rights |
 | :--- | :--- | :--- |
-| 350 Fragen + Antwortoptionen | woertlich aus `grundkenntnistest-fragen.pdf` | Kanton Zuerich |
-| Hintergrundtexte (`explain.js`) | sinngemaess und leicht umformuliert aus `lernbroschuere.pdf`, dazu kurze eigene Saetze | Stadt Zuerich / dieses Projekt |
-| Antwortbilder der Bildfragen (Karten 55, 110, 289) | aus `grundkenntnistest-fragen.pdf` (`src/assets/source/`) | Kanton Zuerich |
-| Ersatztexte der Bildfragen in `src/data/*.js` | **eigene** Beschreibung, im Original stehen nur Bilder; werden nicht angezeigt | dieses Projekt |
+| 350 questions + answer options | verbatim from `grundkenntnistest-fragen.pdf` | Canton of Zurich |
+| Background texts (`explain.js`) | to the same effect and lightly rephrased from `lernbroschuere.pdf`, plus short own sentences | City of Zurich / this project |
+| Answer images of the picture questions (cards 55, 110, 289) | from `grundkenntnistest-fragen.pdf` (`src/assets/source/`) | Canton of Zurich |
+| Substitute texts of the picture questions in `src/data/*.js` | **own** description, in the original there are only images; they are not displayed | this project |
 
-### 2.1 Eigene Saetze mit Quellenangabe
+### 2.1 Own sentences with source reference
 
-Vier Hintergrundtexte enthalten eigene Saetze (nicht aus der Lernbroschuere).
-Sie wurden am 10.12.2026 sachlich korrigiert oder ergaenzt:
+Four background texts contain own sentences (not from the study brochure).
+They were factually corrected or supplemented on 10.12.2026:
 
-| Text | Karte | Satz | Beleg |
+| Text | Card | Sentence | Reference |
 | :--- | :--- | :--- | :--- |
 | 85 | 321 | «Der Sage nach trafen sich dort drei Männer aus Uri, Schwyz und Unterwalden.» | Rütli-Schwur, HLS |
 | 105 | 269 | «Die höchste Bergspitze der Schweiz ist die Dufourspitze im Monte-Rosa-Massiv.» | Wikipedia, Brockhaus, HLS |
 | 106 | 273 | «Der Föhn ist ein trockener und warmer Südwind, der auf der Alpennordseite als Fallwind auftritt.» | DWD, MeteoSchweiz |
-| 58 | 175 (auch 139, 145, 147, 239) | «Das ordentliche Rentenalter ist 65 Jahre (für Frauen gilt 2026 ein Referenzalter von 64 Jahren und 6 Monaten).» | BSV, fedlex (AHVG), ahv-iv.ch |
+| 58 | 175 (also 139, 145, 147, 239) | «Das ordentliche Rentenalter ist 65 Jahre (für Frauen gilt 2026 ein Referenzalter von 64 Jahren und 6 Monaten).» | BSV, fedlex (AHVG), ahv-iv.ch |
 
 - https://de.wikipedia.org/wiki/Dufourspitze
 - https://brockhaus.de/ecs/enzy/article/dufourspitze
@@ -78,18 +79,18 @@ Sie wurden am 10.12.2026 sachlich korrigiert oder ergaenzt:
 - https://www.fedlex.admin.ch/eli/oc/2023/92/de
 - https://www.ahv-iv.ch/p/3.01.d
 
-Der Zusatz zu Text 58 steht nur im Hintergrundtext. Die Antwort auf Karte 175
-(«65 Jahre bei Frauen und Männern») bleibt woertlich wie im
+The addition to text 58 appears only in the background text. The answer on card
+175 («65 Jahre bei Frauen und Männern») stays verbatim as in
 `grundkenntnistest-fragen.pdf`.
 
 ---
 
-## 3. Schriften (`src/assets/fonts/`)
+## 3. Fonts (`src/assets/fonts/`)
 
-29 Dateien, 16 Familien. Alle ueber Google Fonts bezogen
-(`tools/fetch_fonts.py`), alle frei lizenziert.
+29 files, 16 families. All fetched via Google Fonts
+(`tools/fetch_fonts.py`), all freely licensed.
 
-| Familie | Schnitte | Lizenz |
+| Family | Weights | Licence |
 | :--- | :--- | :--- |
 | Archivo Black | 400 | SIL OFL 1.1 |
 | Barlow Condensed | 500, 600 | SIL OFL 1.1 |
@@ -108,60 +109,60 @@ Der Zusatz zu Text 58 steht nur im Hintergrundtext. Die Antwort auf Karte 175
 | **Special Elite** | 400 | **Apache License 2.0** |
 | Zen Kaku Gothic New | 500, 700 | SIL OFL 1.1 |
 
-Lizenztexte: https://github.com/google/fonts/tree/main/ofl bzw.
+Licence texts: https://github.com/google/fonts/tree/main/ofl and respectively
 https://github.com/google/fonts/tree/main/apache
 
-Im ausgelieferten Design (Richtung 58) werden **Poppins** (Kartennummer) und
-**Zen Kaku Gothic New** (Fliesstext) gebraucht. Die uebrigen Schriften gehoeren
-zu den Designrichtungen `?v=1..58` und bleiben als Entwurfsgeschichte erhalten.
+In the shipped design (direction 58) **Poppins** (card number) and
+**Zen Kaku Gothic New** (body text) are needed. The remaining fonts belong to
+the design directions `?v=1..58` and are kept as design history.
 
 ---
 
-## 4. Grafiken (`src/assets/`)
+## 4. Graphics (`src/assets/`)
 
-| Ordner | Inhalt | Verwendung |
+| Folder | Content | Use |
 | :--- | :--- | :--- |
-| `assets/band/` | 6 KI-generierte Bildbaender (JPEG) | Grunddesign (`?v=0`) |
-| `assets/art/` | 6 KI-generierte Platten (JPEG) | derzeit **nicht** referenziert |
-| `assets/explore/linolschnitt/` | 6 Grafikbaender (JPEG) | Designrichtung 51 |
-| `assets/explore/aquarell/` | 6 Grafikbaender (JPEG) | Designrichtung 52 |
-| `assets/explore/risographie/` | 6 Grafikbaender (JPEG) | Designrichtung 53 |
-| `assets/explore/papierschnitt/` | 6 Grafikbaender (JPEG) | Designrichtung 54 |
-| `assets/explore/bauhaus/` | 6 Grafikbaender (JPEG) | Designrichtung 55 |
-| `assets/explore/kupferstich/` | 6 Grafikbaender (JPEG) | Designrichtung 56 |
-| `assets/explore/scherenschnitt/` | 6 Grafikbaender (JPEG) | Designrichtung 57 |
-| `assets/explore/mosaik/` | 6 Grafikbaender (JPEG) | Designrichtung 58 |
-| `assets/banners/` | 350 Grafikbaender (JPEG), eines pro Karte | Standardrichtung 58 |
-| `assets/source/` | 12 Antwortbilder der Bildfragen (PNG) | Karten 55, 110, 289 |
-| `assets/fonts/` | Schriften, siehe oben | Designrichtungen |
+| `assets/band/` | 6 AI-generated image bands (JPEG) | base design (`?v=0`) |
+| `assets/art/` | 6 AI-generated plates (JPEG) | currently **not** referenced |
+| `assets/explore/linolschnitt/` | 6 graphic bands (JPEG) | design direction 51 |
+| `assets/explore/aquarell/` | 6 graphic bands (JPEG) | design direction 52 |
+| `assets/explore/risographie/` | 6 graphic bands (JPEG) | design direction 53 |
+| `assets/explore/papierschnitt/` | 6 graphic bands (JPEG) | design direction 54 |
+| `assets/explore/bauhaus/` | 6 graphic bands (JPEG) | design direction 55 |
+| `assets/explore/kupferstich/` | 6 graphic bands (JPEG) | design direction 56 |
+| `assets/explore/scherenschnitt/` | 6 graphic bands (JPEG) | design direction 57 |
+| `assets/explore/mosaik/` | 6 graphic bands (JPEG) | design direction 58 |
+| `assets/banners/` | 350 graphic bands (JPEG), one per card | default direction 58 |
+| `assets/source/` | 12 answer images of the picture questions (PNG) | cards 55, 110, 289 |
+| `assets/fonts/` | fonts, see above | design directions |
 
-Die Grafiken sind **KI-generiert** und nicht aus den amtlichen Dokumenten
-uebernommen. Ausnahme: die Antwortbilder in `assets/source/` stammen aus dem
-amtlichen Fragen-PDF.
+The graphics are **AI-generated** and not taken over from the official
+documents. Exception: the answer images in `assets/source/` come from the
+official question PDF.
 
-Die 48 Dateien in `assets/explore/` stammen aus dem **MiniMax-Bildmodell H3**
-(je sechs Kapitelmotive pro Richtung, Format 3:1, 2K). Die 350 Banner in
-`assets/banners/` wurden als Blaetter mit je neun Bannern in 4K erzeugt und
-von `tools/slice-sheet.py` zugeschnitten. Die Entwurfsgeschichte der
-aelteren Grafiken geht auf frueher im Projekt verwendete Bildmodelle zurueck.
+The 48 files in `assets/explore/` come from the **MiniMax image model H3**
+(six chapter motifs per direction, format 3:1, 2K). The 350 banners in
+`assets/banners/` were generated as sheets with nine banners each in 4K and
+cut up by `tools/slice-sheet.py`. The design history of the older graphics goes
+back to image models used earlier in the project.
 
 ---
 
-## 5. Werkzeuge und Laufzeit
+## 5. Tools and runtime
 
-| Werkzeug | Verwendung | Lizenz |
+| Tool | Use | Licence |
 | :--- | :--- | :--- |
-| Chrome / Chromium (headless, CDP) | Rendern, PDF-Export, Messungen | BSD |
-| PyMuPDF | PDF-Textextraktion, -pruefung und -verkleinerung | AGPL-3.0 |
-| Pillow | Vergleichsbogen (`tools/sheet.py`) | MIT-CMU |
-| Node.js | CDP-Treiber (`tools/*.mjs`) | MIT |
+| Chrome / Chromium (headless, CDP) | rendering, PDF export, measurements | BSD |
+| PyMuPDF | PDF text extraction, checking and reduction | AGPL-3.0 |
+| Pillow | comparison sheet (`tools/sheet.py`) | MIT-CMU |
+| Node.js | CDP driver (`tools/*.mjs`) | MIT |
 
-PyMuPDF wird nur als Werkzeug verwendet; sein Code liegt nicht im Repo.
+PyMuPDF is only used as a tool; its code is not in the repo.
 
 ---
 
-## 6. Kein offizielles Angebot
+## 6. Not an official offering
 
-Dieses Projekt ist ein **privates Lernmaterial**. Es steht in keiner Verbindung
-zum Kanton Zuerich oder zur Stadt Zuerich und wird von keiner Behoerde
-unterstuetzt. Fuer die Einbuergerung gelten allein die offiziellen Vorgaben.
+This project is **private study material**. It has no connection to the Canton
+of Zurich or the City of Zurich and is not supported by any authority. Only
+the official regulations apply to naturalisation.

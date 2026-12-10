@@ -7,7 +7,7 @@ const FILES = ['00-core.js','01-demokratie-bund.js','02-demokratie-kanton.js','0
 
 const norm = s => String(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
 
-/* Deutsches Stichwort -> englisches Motiv. Reihenfolge = Prioritaet. */
+/* German keyword -> English motif. Order = priority. */
 const G = 1;
 const MAP = [
   ['bundesrat','a federal council chamber with seven seats'],
@@ -175,7 +175,7 @@ const MAP = [
   ['viele',G,'a crowd of people']
 ];
 
-try { const extra = JSON.parse(fs.readFileSync(path.join(DATA_DIR, '..', '..', 'tools', 'banner-motifs-extra.json'), 'utf8')); for (const p of extra) MAP.push([p[0], p[1]]); } catch (e) { console.log('keine Zusatzmotive:', e.message); }
+try { const extra = JSON.parse(fs.readFileSync(path.join(DATA_DIR, '..', '..', 'tools', 'banner-motifs-extra.json'), 'utf8')); for (const p of extra) MAP.push([p[0], p[1]]); } catch (e) { console.log('no additional motifs:', e.message); }
 
 const FALLBACK = {
   '1': 'a domed parliament building, a ballot box with ballot papers, a raised hand, a speaker at a podium, and a crowd of citizens',
@@ -254,7 +254,7 @@ cards.forEach((c, i) => {
 });
 
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
-console.log('Karten:', out.length, '| mit Stichwort:', matched, '| Kapitel-Fallback:', fallback);
+console.log('Cards:', out.length, '| with keyword:', matched, '| chapter fallback:', fallback);
 for (const k of [1, 43, 141, 211, 295, 309]) {
   const c = out[k - 1];
   console.log('---', c.n, '[' + c.section + ']', c.question.slice(0, 80));

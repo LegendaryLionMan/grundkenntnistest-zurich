@@ -1,27 +1,27 @@
 ---
-name: Fehler melden
-about: Etwas stimmt an Karte, Layout oder Druck-PDF nicht
+name: Report a defect
+about: Something is wrong with a card, the layout or the print PDF
 title: ""
 labels: bug
 assignees: ""
 ---
 
-## Was ist falsch?
+## What is wrong?
 
-<!-- Karte, Seite oder Datei, z. B. "Karte 123, Rueckseite" oder "print/...-V58-klein.pdf, Seite 40" -->
+<!-- Card, page or file, e.g. "Card 123, back" or "print/...-V58-klein.pdf, page 40" -->
 
-## Erwartet
+## Expected
 
-## Tatsaechlich
+## Actually
 
-## Schritte
+## Steps
 
 1.
 2.
 3.
 
-## Umgebung
+## Environment
 
-- Designrichtung (`?v=...`):
+- Design direction (`?v=...`):
 - Browser:
-- PDF oder Bildschirm:
+- PDF or screen:

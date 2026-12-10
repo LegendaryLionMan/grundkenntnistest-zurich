@@ -6,6 +6,12 @@ contrast-fix.css
 # Laufzeitdateien der lokalen Agenten-Umgebung (stehen nie im Repository)
 .minimax/
 
+# Lokale Kopien alter Staende (nur lokal, stehen nie im Repository)
+_OLD/
+
+# Vom Build erzeugter Ordner fuer GitHub Pages (tools/build-quiz.py --site)
+site/
+
 # Betriebssystem
 .~lock.*#
 Thumbs.db

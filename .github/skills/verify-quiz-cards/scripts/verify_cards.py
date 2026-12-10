@@ -1,22 +1,22 @@
 #!/usr/bin/env python
-"""Prueft die Kartendaten Wort fuer Wort gegen das Original-PDF.
+"""Checks the card data word for word against the original PDF.
 
-Aufruf:
+Usage:
   python verify_cards.py --source source.json --deck <src/data>
                          [--json report.json] [--limit 0]
 
-Vorgehen
-  1. Beide Seiten auf eine kanonische Form bringen (Gross-/Kleinschreibung,
-     typografische Zeichen, weiche Trennzeichen, Auslassungspunkte).
-  2. Datensaetze in Auslieferungsreihenfolge abgleichen (difflib). Dadurch
-     werden doppelte Fragetexte korrekt zugeordnet und fehlende Karten
-     sichtbar, statt alles gegen eine falsche Position zu vergleichen.
-  3. Je Paar Feld fuer Feld pruefen: Frage, Optionen a-d, richtiger
-     Buchstabe, Abschnitt, Ebene.
-  4. Erst der verdichtete Vergleich (ohne Leerraum/Bindestriche), dann ein
-     Wort-fuer-Wort-Diff. So trennt sich Layout-Artefakt von Inhaltsfehler.
+Procedure
+  1. Bring both sides into a canonical form (capitalisation, typographic
+     characters, soft hyphens, ellipses).
+  2. Match the records in delivery order (difflib). That way duplicate
+     question texts are assigned correctly and missing cards become visible,
+     instead of comparing everything against a wrong position.
+  3. Check each pair field by field: question, options a-d, correct
+     letter, section, level.
+  4. First the condensed comparison (without whitespace/hyphens), then a
+     word-for-word diff. That separates layout artefact from content error.
 
-Rueckgabe 0 = alles deckungsgleich, 1 = Abweichungen.
+Return code 0 = everything identical, 1 = deviations.
 """
 import argparse
 import difflib
@@ -28,16 +28,16 @@ import unicodedata
 
 LETTERS = "abcd"
 
-# Erlaubte Vereinheitlichungen. Rein typografisch, nie inhaltlich.
+# Allowed normalisations. Purely typographic, never content.
 TYPO = [
-    (r"[\u2018\u2019\u02bc\u00b4]", "'"),   # typografisches Apostroph
-    (r"[\u201c\u201d\u201e\u201f\u00ab\u00bb]", '"'),  # Anfuehrungszeichen
-    (r"[\u2010\u2011\u2012\u2013\u2014\u2015]", "-"),  # Bindestrich-Varianten
+    (r"[\u2018\u2019\u02bc\u00b4]", "'"),   # typographic apostrophe
+    (r"[\u201c\u201d\u201e\u201f\u00ab\u00bb]", '"'),  # quotation marks
+    (r"[\u2010\u2011\u2012\u2013\u2014\u2015]", "-"),  # hyphen variants
     (r"\u00a0", " "),
-    (r"\u2026", "..."),                  # Auslassungspunkte
-    # Die PDF-Extraktion liefert "..." als ". . ." mit Leerzeichen.
+    (r"\u2026", "..."),                  # ellipsis
+    # The PDF extraction delivers "..." as ". . ." with spaces.
     (r"\s*\.\s*\.\s*\.", "..."),
-    (r"\u00ad", ""),                     # weiches Trennzeichen
+    (r"\u00ad", ""),                     # soft hyphen
 ]
 
 
@@ -51,7 +51,7 @@ def canon(s: str) -> str:
 
 
 def key(s: str) -> str:
-    """Verdichteter Vergleichsschluessel: kleingeschrieben, ohne Trenner."""
+    """Condensed comparison key: lower case, without separators."""
     s = canon(s).lower()
     return re.sub(r"[^\w'.,%]+", "", s)
 
@@ -75,7 +75,7 @@ def first_diff(expected, got):
 
 
 def load_deck(deck_dir: str):
-    """Liest die Kartenzeilen in Auslieferungsreihenfolge."""
+    """Reads the card rows in delivery order."""
     out = []
     for path in sorted(os.listdir(deck_dir)):
         if not path.endswith(".js"):
@@ -114,8 +114,8 @@ def main():
     deck = [parse_row(r) for r in rows]
     bad = [i + 1 for i, d in enumerate(deck) if d is None]
 
-    print(f"Original : {len(src)} Datensaetze")
-    print(f"Karten   : {len(deck)} Zeilen" + (f"  ({len(bad)} unparsbar)" if bad else ""))
+    print(f"Original : {len(src)} records")
+    print(f"Cards   : {len(deck)} rows" + (f"  ({len(bad)} unparsable)" if bad else ""))
 
     issues = []
 
@@ -125,7 +125,7 @@ def main():
                                  [key(d["q"]) for d in deck], autojunk=False)
     matched = 0
     def compare(s, d, card):
-        """Prueft ein Paar aus Quelle und Deck Feld fuer Feld."""
+        """Checks one pair of source and deck field by field."""
         nonlocal matched
         matched += 1
         if s["section"] != d["section"]:
@@ -138,26 +138,26 @@ def main():
             got = LETTERS[d["correct"]] if d["correct"] is not None else "?"
             want = LETTERS[s["correct"]] if s["correct"] is not None else "?"
             issues.append({"kind": "correct", "card": card,
-                           "detail": f"Karte {got} != Original {want}"})
+                           "detail": f"Card {got} != Original {want}"})
         if bool(s["img"]) != bool(d["img"]):
             issues.append({"kind": "imgflag", "card": card,
-                           "detail": f"Bildfrage={bool(d['img'])}, "
+                           "detail": f"Image question={bool(d['img'])}, "
                                      f"Original={bool(s['img'])}"})
-        fields = [("Frage", s["q"], d["q"])]
+        fields = [("Question", s["q"], d["q"])]
         fields += [(f"Option {LETTERS[i]}", s["opts"][i], d["opts"][i])
                    for i in range(4)]
         for lbl, es, ds in fields:
             if s["img"]:
-                # Bildfrage: im Original steht kein Optionstext.
-                # Karten, die Text ergaenzt haben, werden nur vermerkt -
-                # ergaenzter Text laesst sich nicht pruefen.
+                # Image question: in the original there is no option text.
+                # Cards that added text are only noted down - added
+                # text cannot be checked.
                 if ds and canon(ds):
                     notes.append({"kind": "imgtext", "card": card,
                                   "field": lbl, "detail": canon(ds)})
                 continue
             if key(es) == key(ds):
-                # Woerter identisch. Satzzeichen/Formatierung trotzdem
-                # melden - der Auftrag lautet wortwoertlich.
+                # Words identical. Report punctuation/formatting
+                # anyway - the assignment is word for word.
                 if canon(es) != canon(ds):
                     issues.append({"kind": "format", "card": card,
                                    "field": lbl, "original": canon(es),
@@ -172,9 +172,9 @@ def main():
             for k in range(i2 - i1):
                 compare(src[i1 + k], deck[j1 + k], j1 + k + 1)
         elif tag == "replace":
-            # Gleiche Anzahl, anderer Text -> Feldabgleich, NICHT als
-            # missing/extra behandeln. Sonst verschwinden echte
-            # Wortabweichungen ungemeldet.
+            # Same number, different text -> field comparison, do NOT
+            # treat as missing/extra. Otherwise real word deviations
+            # disappear unreported.
             common = min(i2 - i1, j2 - j1)
             for k in range(common):
                 compare(src[i1 + k], deck[j1 + k], j1 + k + 1)
@@ -207,10 +207,10 @@ def main():
                                "opts": [canon(o) for o in deck[j]["opts"]],
                                "correct": deck[j]["correct"]})
 
-    # Fehlende und ueberzaehlige Karten mit identischem Fragetext sind
-    # dieselbe Frage an anderer Position. Das ist erlaubt - aber NUR,
-    # wenn auch Optionen, Lösungsbuchstabe und Abschnitt uebereinstimmen.
-    # Andernfalls ist es eine echte Abweichung und bleibt gemeldet.
+    # Missing and surplus cards with identical question text are the
+    # same question at a different position. That is allowed - but ONLY
+    # if options, correct letter and section match as well.
+    # Otherwise it is a real deviation and stays reported.
     missing = [i for i in issues if i["kind"] == "missing"]
     extra = [i for i in issues if i["kind"] == "extra"]
     kept = [i for i in issues if i["kind"] not in ("missing", "extra")]
@@ -225,10 +225,10 @@ def main():
         used_extra.add(j)
         bad = []
         if m.get("section") and e.get("section") and m["section"] != e["section"]:
-            bad.append(f"Abschnitt {e['section']} != Original {m['section']}")
+            bad.append(f"Section {e['section']} != Original {m['section']}")
         if m.get("correct") is not None and e.get("correct") is not None \
                 and m["correct"] != e["correct"]:
-            bad.append(f"richtig {LETTERS[e['correct']]} != "
+            bad.append(f"correct {LETTERS[e['correct']]} != "
                        f"Original {LETTERS[m['correct']]}")
         for i in range(4):
             es, ds = (m.get("opts") or [""] * 4)[i], (e.get("opts") or [""] * 4)[i]
@@ -252,35 +252,35 @@ def main():
         json.dump(out, open(a.json, "w", encoding="utf-8"),
                   ensure_ascii=False, indent=1)
 
-    print(f"zugeordnet: {matched}/{min(len(src), len(deck))}")
-    print(f"Abweichungen: {len(issues)}  Hinweise: {len(notes)}")
+    print(f"matched: {matched}/{min(len(src), len(deck))}")
+    print(f"Deviations: {len(issues)}  Notes: {len(notes)}")
     shown = issues[:a.limit] if a.limit else issues
     for it in shown:
         if it["kind"] == "text":
-            print(f"\n[Karte {it['card']}] {it['field']}")
+            print(f"\n[Card {it['card']}] {it['field']}")
             print(f"  Original : {it['original']}")
-            print(f"  Karte    : {it['deck']}")
+            print(f"  Card    : {it['deck']}")
             d = it.get("diff")
             if d:
-                print(f"  ab Pos {d['pos']}: '{d['src']}' vs '{d['deck']}'")
+                print(f"  at pos {d['pos']}: '{d['src']}' vs '{d['deck']}'")
         elif it["kind"] == "missing":
-            print(f"\n[FEHLT — Original Nr. {it['source_n']}] {it['detail']}")
+            print(f"\n[MISSING — Original no. {it['source_n']}] {it['detail']}")
             for i, o in enumerate(it["opts"]):
                 if o:
                     print(f"    {LETTERS[i]}) {o}")
-            print(f"    -> richtig: {LETTERS[it['correct']] if it['correct'] is not None else '?'}")
+            print(f"    -> correct: {LETTERS[it['correct']] if it['correct'] is not None else '?'}")
         else:
-            print(f"\n[{it['kind']}] " + (f"Karte {it['card']}: " if it["card"] else "")
+            print(f"\n[{it['kind']}] " + (f"Card {it['card']}: " if it["card"] else "")
                   + f"{it['detail']}")
     if a.limit and len(issues) > a.limit:
-        print(f"\n... und {len(issues) - a.limit} weitere")
+        print(f"\n... and {len(issues) - a.limit} more")
     for n in notes:
         if n["kind"] == "moved":
-            print("\n[HINWEIS] Frage an anderer Position einsortiert: " + n["detail"])
+            print("\n[NOTE] Question filed at a different position: " + n["detail"])
             continue
-        print("\n[HINWEIS Karte " + str(n["card"]) + "] " + n["field"]
-              + ": im Original steht hier nur ein Bild, kein Text.")
-        print("  Karten-Ergänzung: " + n["detail"])
+        print("\n[NOTE Card " + str(n["card"]) + "] " + n["field"]
+              + ": in the original there is only an image here, no text.")
+        print("  Card addition: " + n["detail"])
 
     return 1 if issues else 0
 

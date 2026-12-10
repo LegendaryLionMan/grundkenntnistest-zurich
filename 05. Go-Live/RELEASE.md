@@ -1,29 +1,29 @@
-# Go-Live und Releases
+# Go-live and releases
 
-Ablauf fuer eine neue Veroeffentlichung. Der aktuelle Stand steht in
+Procedure for a new publication. The current state is in
 [project-status.json](../project-status.json).
 
-## Versionierung
+## Versioning
 
-Das Projekt folgt [Semantic Versioning](https://semver.org/):
+The project follows [Semantic Versioning](https://semver.org/):
 
-| Sprung | Beispiele |
+| Step | Examples |
 | :--- | :--- |
-| **Patch** `1.0.x` | Fehler in Layout, Werkzeugen oder Dokumentation; Kartenbestand unveraendert |
-| **Minor** `1.x.0` | neue Designrichtung, neue Werkzeuge, neue Dokumente |
-| **Major** `x.0.0` | Aenderung am Kartenbestand, an der Druckgeometrie oder am Datenformat |
+| **Patch** `1.0.x` | fixes in layout, tools or documentation; card set unchanged |
+| **Minor** `1.x.0` | new design direction, new tools, new documents |
+| **Major** `x.0.0` | change to the card set, the print geometry or the data format |
 
-Die Version steht an zwei Stellen: als `## [vX.Y.Z] - JJJJ-MM-TT` im
-[CHANGELOG](../CHANGELOG.md) und als `version` in `project-status.json`.
+The version lives in two places: as `## [vX.Y.Z] - YYYY-MM-DD` in the
+[CHANGELOG](../CHANGELOG.md) and as `version` in `project-status.json`.
 
-## 1. Pruefen
+## 1. Check
 
-- [ ] `verify_cards.py` meldet `Abweichungen: 0` und `zugeordnet: 350/350`
-- [ ] `check-cards.mjs` meldet keinen Ueberlauf
-- [ ] `check-align.mjs` meldet `"bad": []`
-- [ ] die CI ist gruen
+- [ ] `verify_cards.py` reports `Deviations: 0` and `matched: 350/350`
+- [ ] `check-cards.mjs` reports no overflow
+- [ ] `check-align.mjs` reports `"bad": []`
+- [ ] the CI is green
 
-## 2. Druck-PDF erzeugen
+## 2. Produce the print PDF
 
 ```powershell
 node tools/print-pdf.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.html print/Grundkenntnistest-Zuerich-Karten-V58.pdf
@@ -32,32 +32,50 @@ python tools/pdf-small.py print/Grundkenntnistest-Zuerich-Karten-V58.pdf print/G
 python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
 ```
 
-Die grosse PDF bleibt lokal, die kleine geht ins Repository.
+The large PDF stays local, the small one goes into the repository.
 
-## 3. Version festhalten
+## 3. Build the web versions
 
-- [ ] im CHANGELOG `[Unreleased]` in `## [vX.Y.Z] - JJJJ-MM-TT` umbenennen
-- [ ] `project-status.json`: `version` und `updated` anpassen
-- [ ] committen und pushen
+```powershell
+python tools/make-web-banners.py   # only after a banner changed
+python tools/build-quiz.py         # writes download/ and site/
+```
 
-## 4. Release ausloesen
+`download/Grundkenntnistest-Zuerich-Quiz.html` is committed; `site/` is generated and
+stays out of the repository.
+
+## 4. Record the version
+
+- [ ] rename `[Unreleased]` in the CHANGELOG to `## [vX.Y.Z] - YYYY-MM-DD`
+- [ ] update `version` and `updated` in `project-status.json`
+- [ ] commit and push
+
+## 5. Trigger the release
 
 ```powershell
 git tag v1.1.0
 git push origin v1.1.0
 ```
 
-Der Workflow `.github/workflows/release.yml` legt daraufhin das GitHub-Release an:
+The workflow `.github/workflows/release.yml` then creates the GitHub release:
 
-- Titel: der Tag
-- Hinweise: der Abschnitt `## [vX.Y.Z]` aus dem CHANGELOG
-- Anhang: `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`
+- title: the tag
+- notes: the section `## [vX.Y.Z]` of the CHANGELOG
+- attachment: `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`
 
-Findet der Workflow keinen passenden CHANGELOG-Abschnitt, bricht er ab, damit kein
-Release ohne Hinweise entsteht.
+If the workflow finds no matching CHANGELOG section, it aborts so that no release
+without notes is created.
 
-## 5. Druck-PDF anhaengen
+## 6. GitHub Pages
 
-Die Druck-PDF in voller Aufloesung (234 MB) liegt nicht im Repository. Sie wird von
-Hand an das Release angehaengt, damit sie heruntergeladen werden kann, ohne das
-Repository zu belasten.
+The quiz is published at
+<https://legendarylionman.github.io/grundkenntnistest-zurich/>. There is no separate
+step: every push to `main` runs `.github/workflows/pages.yml`, which builds `site/`,
+checks that the committed single file is up to date and deploys. The workflow fails if
+`download/Grundkenntnistest-Zuerich-Quiz.html` does not match the current sources, so
+rebuild it before pushing.
+
+## 7. Print PDF in full resolution
+
+The full-resolution print PDF (234 MB) is not published: neither in the repository nor in
+the release. The release contains only the reduced PDF; the large file stays local.

@@ -1,31 +1,31 @@
-// Misst die Textkontraste auf den Karten und erzeugt bei Bedarf Korrekturregeln.
-//   node tools/contrast-check.mjs <url> measure [dirs]     -> Bericht auf der Konsole
-//   node tools/contrast-check.mjs <url> fix [dirs] [out]   -> CSS-Regeln in out schreiben
-// dirs: "0,1,2" oder "all" (Standard: alle 59 Richtungen)
+// Measures the text contrasts on the cards and creates correction rules if needed.
+//   node tools/contrast-check.mjs <url> measure [dirs]     -> report on the console
+//   node tools/contrast-check.mjs <url> fix [dirs] [out]   -> write CSS rules to out
+// dirs: "0,1,2" or "all" (default: all 59 variants)
 //
-// Erfasst wird jedes Element mit eigenem Text auf allen vier Kartenseiten
-// (Vorderseite, Rueckseite, Anleitungskarte, Rueckseite der Anleitungskarte) sowie
-// Text in Pseudo-Elementen. Gemessen wird an den tatsaechlich gerenderten Pixeln:
-// die Karte wird zweimal fotografiert, einmal mit und einmal ohne Text. Wo sich die
-// beiden Bilder unterscheiden, liegt ein Glyphenpixel; dort zaehlt das Pixel des
-// zweiten Bildes als Hintergrund. So zaehlen Verlaeufe, Muster, Bilder und
-// Pseudo-Elemente (::before/::after) mit, und Nachbarelemente wie der Chip-Rahmen
-// neben einer Zeile bleiben aussen vor. Eine Hintergrundfarbe zaehlt erst, wenn
-// mindestens 2 % der Glyphenpixel (und wenigstens 12) darauf liegen.
+// Every element with its own text is captured on all four card sides
+// (front side, back side, instruction card, back side of the instruction card) as
+// well as text in pseudo-elements. The measurement is taken on the actually
+// rendered pixels: the card is photographed twice, once with and once without
+// text. Where the two images differ, there is a glyph pixel; there the pixel of
+// the second image counts as background. So gradients, patterns, images and
+// pseudo-elements (::before/::after) count along, while neighbouring elements
+// such as the chip frame next to a line stay out. A background colour only
+// counts when at least 2 % of the glyph pixels (and at least 12) lie on it.
 //
-// Zusaetzlich wird je Zeichen geprueft, ob es ueberhaupt sichtbar ist: ein
-// Zeichen, dessen Kachel sich zwischen beiden Bildern nicht aendert, ist
-// unsichtbar (gleiche Farbe wie der Hintergrund, verdeckt oder abgeschnitten).
-// Solche Stellen zaehlen mit ihrem Hintergrund ebenfalls.
+// In addition, each character is checked for whether it is visible at all: a
+// character whose tile does not change between the two images is invisible
+// (same colour as the background, covered or cut off). Such spots count with
+// their background as well.
 //
-// Der Bericht nennt je Richtung die Elemente unter der WCAG-AA-Grenze (4,5:1, bei
-// grosser Schrift 3:1) und die gewaehlte Korrektur. Reicht die Textfarbe nicht aus,
-// wird der Traeger angepasst (die deckende Flaeche dahinter, auch ein Pseudo-
-// Element); geht beides nicht, meldet das Werkzeug "manuell". Text in Pseudo-
-// Elementen und Text mit einem Inline-Farbwert werden nur gemeldet, nie automatisch
-// korrigiert: fuer beides muss die Quelle (CSS bzw. deck.js) angepasst werden.
-// Mit CC_DEBUG=1 werden je Fundstelle die gemessenen Hintergrundfarben ausgegeben.
-// Braucht einen Chrome mit Remote-Debugging auf Port 9222 (CDP_PORT ueberschreibt).
+// The report names, per variant, the elements below the WCAG AA limit (4.5:1, for
+// large type 3:1) and the chosen correction. If the text colour is not enough,
+// the carrier is adjusted (the opaque surface behind it, also a pseudo-element);
+// if both fail, the tool reports "MANUAL". Text in pseudo-elements and text
+// with an inline colour value are only reported, never corrected automatically:
+// for both the source (CSS resp. deck.js) must be adapted.
+// With CC_DEBUG=1 the measured background colours are printed per finding.
+// Needs a Chrome with remote debugging on port 9222 (CDP_PORT overrides).
 import fs from 'node:fs';
 
 const PORT = process.env.CDP_PORT || '9222';
@@ -38,7 +38,7 @@ const outFile = process.argv[5] || 'contrast-fix.css';
 const dirs = dirArg === 'all' ? Array.from({ length: 59 }, (_, i) => String(i)) : dirArg.split(',');
 const VW = 1400, VH = 1800;
 
-/* ---------- Schritt 1: Textstellen sammeln (laeuft in der Seite) ---------- */
+/* ---------- Step 1: collect the text positions (runs in the page) ---------- */
 function probePage() {
   const SIDES = [
     { key: 'front', sel: '.card:not(.back):not(.rules)' },
@@ -50,8 +50,8 @@ function probePage() {
     const p = m[1].split(',').map(Number); return { rgb: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
   const box = (r) => [r.left, r.top, r.width, r.height];
   const num = (v) => parseFloat(v) || 0;
-  /* Selektor eines Elements relativ zur Karte; mit nth=true werden gleichnamige
-     Geschwister ueber :nth-child unterschieden. */
+  /* Selector of an element relative to the card; with nth=true equally named
+     siblings are distinguished via :nth-child. */
   const seg = (n) => {
     const cls = (typeof n.className === 'string' ? n.className.trim().split(/\s+/).filter(Boolean) : []);
     return cls.length ? '.' + cls.join('.') : n.tagName.toLowerCase();
@@ -70,8 +70,8 @@ function probePage() {
     }
     return parts.join(' ');
   };
-  /* Deckende Flaechen hinter dem Text: das Element selbst, seine Vorfahren und
-     deren Pseudo-Elemente. Die Karte selbst bleibt unveraendert (kind 'card'). */
+  /* Opaque surfaces behind the text: the element itself, its ancestors and
+     their pseudo-elements. The card itself stays unchanged (kind 'card'). */
   const carriersOf = (el, card) => {
     const list = [];
     let cnode = el;
@@ -92,9 +92,9 @@ function probePage() {
     }
     return list;
   };
-  /* Rechteck eines Pseudo-Elements mit Text. Absolut positionierte Pseudo-Elemente
-     lassen sich aus den berechneten Werten exakt bestimmen, inline stehende nur
-     ueber die geschaetzte Textbreite. */
+  /* Rectangle of a pseudo-element with text. Absolutely positioned pseudo-elements
+     can be determined exactly from the computed values, inline ones only via the
+     estimated text width. */
   const pseudoRect = (el, st, pe, text) => {
     const pos = st.position;
     if (pos === 'absolute' || pos === 'fixed') {
@@ -175,7 +175,7 @@ function probePage() {
           }
         }
       }
-      /* Text in Pseudo-Elementen: wird nur gemeldet, nie automatisch korrigiert. */
+      /* Text in pseudo-elements: only reported, never corrected automatically. */
       for (const pe of ['::before', '::after']) {
         const st = getComputedStyle(el, pe);
         if (!st || st.content === 'none' || st.content === 'normal') continue;
@@ -195,8 +195,8 @@ function probePage() {
         pseudos.push('body.cc-ph ' + side.sel + ' ' + psel);
       }
     }
-    /* Gruppen: eine Regel darf nur dann fuer eine ganze Gruppe gelten, wenn der
-       Gruppenselektor genau die Textelemente dieser Gruppe trifft. */
+    /* Groups: a rule may apply to a whole group only if the group selector
+       matches exactly the text elements of that group. */
     const groups = new Map();
     for (const f of found) {
       const g = f.item.groupSel;
@@ -216,7 +216,7 @@ function probePage() {
   return JSON.stringify({ items: out, cards });
 }
 
-/* ---------- Schritt 2: Text unsichtbar machen (nur die Fuellung) ---------- */
+/* ---------- Step 2: make the text invisible (fill only) ---------- */
 function hideText() {
   for (const el of window.__ccEls) {
     el.style.setProperty('-webkit-text-fill-color', 'transparent', 'important');
@@ -231,7 +231,7 @@ function showText() {
   }
   return true;
 }
-/* Pseudo-Elemente lassen sich nur ueber eine Style-Regel ausblenden. */
+/* Pseudo-elements can only be hidden via a style rule. */
 function hidePseudo() {
   const st = document.createElement('style');
   st.id = 'cc-hide-pseudo';
@@ -249,7 +249,7 @@ function showPseudo() {
   return true;
 }
 
-/* ---------- Schritt 3: Hintergrund unter den Glyphen auswerten ---------- */
+/* ---------- Step 3: evaluate the background under the glyphs ---------- */
 async function measurePixels(b64Vis, b64Hid, ox, oy) {
   const load = async (b64) => {
     const img = new Image();
@@ -326,7 +326,7 @@ async function target() {
       const p = l.find(t => t.type === 'page' && t.webSocketDebuggerUrl); if (p) return p; } catch {}
     await sleep(500);
   }
-  throw new Error('kein CDP-Target');
+  throw new Error('no CDP target');
 }
 const page = await target();
 const ws = new WebSocket(page.webSocketDebuggerUrl);
@@ -340,13 +340,13 @@ const send = (method, params = {}) => new Promise((res, rej) => {
   ws.send(JSON.stringify({ id: myId, method, params })); });
 const evalPage = async (expr, awaitPromise = false) => {
   const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise });
-  if (r.exceptionDetails) throw new Error('Seite: ' + JSON.stringify(r.exceptionDetails).slice(0, 300));
+  if (r.exceptionDetails) throw new Error('Page: ' + JSON.stringify(r.exceptionDetails).slice(0, 300));
   return r.result.value;
 };
 await send('Page.enable'); await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: VW, height: VH, deviceScaleFactor: 1, mobile: false });
 
-/* ---------- Farbrechnung ---------- */
+/* ---------- Colour computation ---------- */
 const srgb = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
 const lum = (rgb) => 0.2126 * srgb(rgb[0]) + 0.7152 * srgb(rgb[1]) + 0.0722 * srgb(rgb[2]);
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -384,7 +384,7 @@ function minRatio(fg, samples, op) {
   for (const s of samples) { const r = ratio(blend(fg, s, op), s); if (r < m) m = r; }
   return m;
 }
-/* Bewegt die Helligkeit in eine Richtung, bis der schlechteste Hintergrund passt. */
+/* Moves the lightness in one direction until the worst background fits. */
 function adjustText(color, samples, op, target, dir) {
   const [h, s, l0] = rgbToHsl(color);
   for (let i = 0; i <= 200; i++) {
@@ -394,7 +394,7 @@ function adjustText(color, samples, op, target, dir) {
   }
   return null;
 }
-/* Bewegt die Traegerfarbe vom Text weg, bis der Text passt. */
+/* Moves the carrier colour away from the text until the text fits. */
 function adjustCarrier(carrierRgb, color, op, target) {
   const dir = lum(color) > 0.5 ? -1 : 1;
   const [h, s, l0] = rgbToHsl(carrierRgb);
@@ -406,8 +406,8 @@ function adjustCarrier(carrierRgb, color, op, target) {
   return null;
 }
 
-/* Die vier Kartenseiten; die Anleitungskarte und ihre Rueckseite werden bewusst
-   getrennt angesprochen, damit eine Korrektur nicht auf die andere Seite wirkt. */
+/* The four card sides; the instruction card and its back side are deliberately
+   addressed separately, so that a correction does not affect the other side. */
 const sideSel = {
   front: '.card:not(.back):not(.rules)',
   back: '.card.back:not(.rules)',
@@ -415,7 +415,7 @@ const sideSel = {
   rulesback: '.card.back.rules'
 };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-/* Traeger, dessen Farbe dem schlechtesten gemessenen Hintergrund entspricht. */
+/* Carrier whose colour matches the worst measured background. */
 function pickCarrier(carriers, bg) {
   let best = null, bestD = Infinity;
   for (const c of carriers) { const d = dist(c.rgb, bg); if (d < bestD) { bestD = d; best = c; } }
@@ -427,7 +427,7 @@ const parseDecl = (decl) => decl.split(';').filter(s => s.trim()).map(s => {
 });
 const declOf = (m) => [...m].map(([k, v]) => k + ':' + v + ';').join(' ');
 
-/* ---------- Messung je Richtung ---------- */
+/* ---------- Measurement per variant ---------- */
 const report = [];
 const rules = [];
 const manual = [];
@@ -441,12 +441,12 @@ for (const v of dirs) {
     const ok = await evalPage("document.body && document.body.getAttribute('data-fitted') === '1' && document.body.getAttribute('data-v') === " + JSON.stringify(want));
     if (ok === true) { ready = true; break; }
   }
-  if (!ready) { report.push('v=' + v + ': NICHT BEREIT'); continue; }
+  if (!ready) { report.push('v=' + v + ': NOT READY'); continue; }
   await evalPage('window.scrollTo(0, 0)');
   const probe = JSON.parse(await evalPage('(' + probePage.toString() + ')()'));
   const items = probe.items;
   const rects = Object.values(probe.cards);
-  if (!rects.length) { report.push('v=' + v + ': KEINE KARTE'); continue; }
+  if (!rects.length) { report.push('v=' + v + ': NO CARD'); continue; }
   const ox = Math.max(0, Math.floor(Math.min(...rects.map(r => r[0])) - 4));
   const oy = Math.max(0, Math.floor(Math.min(...rects.map(r => r[1])) - 4));
   const w = Math.min(VW - ox, Math.ceil(Math.max(...rects.map(r => r[0] + r[2])) + 4) - ox);
@@ -474,32 +474,32 @@ for (const v of dirs) {
     const samples = st.samples;
     const dir = lum(st.worst.bg) > lum(it.color) ? -1 : 1;
     const elem = scope + ' ' + sideSel[it.side] + ' ' + it.sel;
-    const inv = st.invisible ? '  [' + st.invisible + ' Zeichen unsichtbar]' : '';
-    /* Pseudo-Text und Inline-Farbwerte werden nur gemeldet. */
-    const blocked = it.pseudo ? 'Text in Pseudo-Element'
-      : (it.inlineColor ? 'Inline-Farbwert (deck.js)' : '');
+    const inv = st.invisible ? '  [' + st.invisible + ' characters invisible]' : '';
+    /* Pseudo text and inline colour values are only reported. */
+    const blocked = it.pseudo ? 'Text in pseudo-element'
+      : (it.inlineColor ? 'Inline colour value (deck.js)' : '');
 
     let sel = null, decl = null, how = '', after = null, carrierRgb = null, newRgb = null;
     if (!blocked) {
       let fixed = adjustText(it.color, samples, it.opacity, target, dir);
       if (fixed) { how = 'Text'; after = minRatio(fixed, samples, it.opacity); sel = elem; decl = 'color:' + hex(fixed) + ';'; }
       if (!fixed && it.ownOpacity < 0.999) {
-        /* Deckend heisst nur: die eigene Deckkraft faellt weg. Die Deckkraft der
-           Vorfahren bleibt, sonst ist die Vorhersage zu optimistisch. */
+        /* Translucent means only: the own opacity falls away. The opacity of the
+           ancestors stays, otherwise the prediction would be too optimistic. */
         const ancOp = it.ownOpacity > 0 ? Math.min(1, it.opacity / it.ownOpacity) : 1;
         fixed = adjustText(it.color, samples, ancOp, target, dir);
-        if (fixed) { how = 'Text, deckend'; after = minRatio(fixed, samples, ancOp); sel = elem; decl = 'color:' + hex(fixed) + '; opacity:1;'; }
+        if (fixed) { how = 'Text, translucent'; after = minRatio(fixed, samples, ancOp); sel = elem; decl = 'color:' + hex(fixed) + '; opacity:1;'; }
       }
-      /* Reihenfolge: Text in seiner Richtung, Text deckend, dann der Traeger, wenn er
-         die Flaeche ist, auf der der Text steht (Chip, Platte, eigene Flaeche). Erst
-         danach die Gegenrichtung beim Text und ganz zuletzt ein dekoratives Pseudo-
-         Element: eine Zierform umzufaerben ist ein Eingriff in das Design. */
+      /* Order: text in its own direction, translucent text, then the carrier, if it
+         is the surface the text stands on (chip, plate, own surface). Only after
+         that the opposite direction for the text and finally a decorative pseudo-
+         element: recolouring an ornament is an intervention in the design. */
       const carrier = pickCarrier(it.carriers, st.worst.bg);
       const tryCarrier = (kinds) => {
         if (fixed || !carrier || !kinds.includes(carrier.kind)) return;
         const c = adjustCarrier(carrier.rgb, it.color, it.opacity, target);
         if (!c) return;
-        how = 'Traeger ' + (carrier.sel || 'Karte');
+        how = 'Carrier ' + (carrier.sel || 'Card');
         after = ratio(blend(it.color, c, it.opacity), c);
         sel = scope + ' ' + sideSel[it.side] + (carrier.sel ? ' ' + carrier.sel : '');
         decl = 'background-color:' + hex(c) + ';';
@@ -509,7 +509,7 @@ for (const v of dirs) {
       tryCarrier(['self', 'plate', 'other']);
       if (!fixed) {
         fixed = adjustText(it.color, samples, it.opacity, target, -dir);
-        if (fixed) { how = 'Text, Gegenrichtung'; after = minRatio(fixed, samples, it.opacity); sel = elem; decl = 'color:' + hex(fixed) + ';'; }
+        if (fixed) { how = 'Text, opposite direction'; after = minRatio(fixed, samples, it.opacity); sel = elem; decl = 'color:' + hex(fixed) + ';'; }
       }
       tryCarrier(['pseudo']);
     }
@@ -517,9 +517,9 @@ for (const v of dirs) {
       conflict: null, blocked, grouped: false });
   }
 
-  /* Konflikte: dieselbe Eigenschaft auf demselben Selektor mit verschiedenen
-     Werten. Mehrere Stellen, die denselben Traeger in dieselbe Richtung schieben
-     wollen, bekommen die staerkste Aenderung. */
+  /* Conflicts: the same property on the same selector with different
+     values. Several places that want to shift the same carrier in the same
+     direction get the strongest change. */
   const bySelProp = new Map();
   for (const f of findings) {
     if (!f.sel) continue;
@@ -550,7 +550,7 @@ for (const v of dirs) {
     }
   }
 
-  /* Regeln je Selektor zusammenfassen. */
+  /* Summarise the rules per selector. */
   const finalRules = new Map(), ruleOrder = [], selFs = new Map();
   for (const f of findings) {
     if (!f.sel) continue;
@@ -559,8 +559,8 @@ for (const v of dirs) {
     const m = finalRules.get(f.sel);
     for (const p of parseDecl(f.decl)) m.set(p.k, p.v);
   }
-  /* Gruppen: nur wenn der Gruppenselektor genau die Textelemente der Gruppe trifft
-     und alle dieselbe Deklaration brauchen, gilt eine Regel fuer alle. */
+  /* Groups: only if the group selector matches exactly the text elements of the
+     group and all of them need the same declaration, one rule applies to all. */
   const groupOf = new Map();
   for (const f of findings) {
     if (!f.sel || !f.it.groupSel) continue;
@@ -586,15 +586,15 @@ for (const v of dirs) {
     const label = '  ' + it.side + ' ' + it.sel + '  ' + f.cur.toFixed(2);
     if (!f.sel) {
       const why = f.blocked ? f.blocked
-        : (f.conflict ? 'Konflikt bei ' + f.conflict
-          : (it.carriers.length ? 'Traeger ' + it.carriers.map(c => c.sel || 'Karte').join(', ') : 'kein Traeger'));
+        : (f.conflict ? 'Conflict at ' + f.conflict
+          : (it.carriers.length ? 'Carrier ' + it.carriers.map(c => c.sel || 'Card').join(', ') : 'no carrier'));
       manual.push('v=' + v + ' ' + it.side + ' ' + it.sel + '  ' + f.cur.toFixed(2) + ':1  ' + why + f.inv + '  (' + it.text + ')');
-      bad.push(label + ' -> MANUELL' + f.inv + '  (' + it.text + ')');
+      bad.push(label + ' -> MANUAL' + f.inv + '  (' + it.text + ')');
     } else {
-      bad.push(label + ' -> ' + f.after.toFixed(2) + '  [' + f.how + (f.grouped ? ', Gruppe' : '') + ']' + f.inv + '  (' + it.text + ')');
+      bad.push(label + ' -> ' + f.after.toFixed(2) + '  [' + f.how + (f.grouped ? ', group' : '') + ']' + f.inv + '  (' + it.text + ')');
     }
     if (DEBUG) {
-      bad.push('    Hintergrund: ' + f.samples.slice(0, 8)
+      bad.push('    Background: ' + f.samples.slice(0, 8)
         .map(p => hex(p) + ' ' + ratio(blend(it.color, p, it.opacity), p).toFixed(2)).join('  '));
     }
   }
@@ -605,18 +605,18 @@ for (const v of dirs) {
   }
   for (const r of groupRules) if (!rules.includes(r)) rules.push(r);
   if (findings.length) withFix++;
-  report.push('v=' + v + ': ' + findings.length + ' Korrekturen' + (bad.length ? '\n' + bad.join('\n') : ''));
+  report.push('v=' + v + ': ' + findings.length + ' corrections' + (bad.length ? '\n' + bad.join('\n') : ''));
 }
 console.log(report.join('\n'));
-console.log('\nRichtungen mit Korrekturen: ' + withFix + ' von ' + dirs.length);
-if (manual.length) console.log('Manuell zu entscheiden: ' + manual.length + '\n  ' + manual.join('\n  '));
+console.log('\nVariants with corrections: ' + withFix + ' of ' + dirs.length);
+if (manual.length) console.log('Manually to decide: ' + manual.length + '\n  ' + manual.join('\n  '));
 if (mode === 'fix') {
-  const header = '/* ---------- Kontrastkorrekturen (automatisch erzeugt) ----------\n' +
-    '   Text und Flaechen, die unter 4,5:1 (grosse Schrift 3:1) lagen, behalten ihren\n' +
-    '   Farbton und werden nur so weit aufgehellt oder abgedunkelt, dass die Grenze\n' +
-    '   erreicht wird. Gemessen an den gerenderten Pixeln unter den Glyphen und erzeugt\n' +
-    '   mit tools/contrast-check.mjs; nach Aenderungen an einer Richtung neu erzeugen. */\n';
+  const header = '/* ---------- Contrast corrections (automatically generated) ----------\n' +
+    '   Text and surfaces that were below 4.5:1 (3:1 for large text) keep their\n' +
+    '   hue and are only lightened or darkened until the limit is\n' +
+    '   reached. Measured on the rendered pixels under the glyphs and generated\n' +
+    '   with tools/contrast-check.mjs; regenerate after changes to a direction. */\n';
   fs.writeFileSync(outFile, header + rules.join('\n') + '\n');
-  console.log('\nRegeln: ' + rules.length + ' -> ' + outFile);
+  console.log('\nRules: ' + rules.length + ' -> ' + outFile);
 }
 ws.close(); process.exit(0);

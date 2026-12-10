@@ -1,4 +1,4 @@
-// Diagnose: misst, ob der Autofit eine Karte korrekt schrumpft.
+// Diagnostic: measures whether the autofit shrinks a card correctly.
 import { readFileSync } from 'node:fs';
 
 const url = process.argv[2];

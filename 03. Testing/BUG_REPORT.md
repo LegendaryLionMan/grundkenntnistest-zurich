@@ -1,18 +1,18 @@
-# Bekannte Fehler
+# Known defects
 
-Keine offenen Fehler. Erledigte Punkte stehen im [CHANGELOG](../CHANGELOG.md).
+No open defects. Finished items are in the [CHANGELOG](../CHANGELOG.md).
 
-## Erledigt (v1.1.1)
+## Fixed (v1.1.1)
 
-- **Hintergrundtexte der Rueckseiten waren haeufig falsch:** Die Zuordnung erfolgte
-  ueber eine Teilstring-Suche; 178 von 350 Karten erhielten einen sachlich nicht
-  passenden Text, 29 keinen. Behoben: `src/explain.js` ordnet die Texte jetzt pro
-  Kartennummer zu, von Hand geprueft.
-- **Bildfragen ohne Abbildungen:** Die Karten 55, 110 und 289 zeigen jetzt die
-  Bilder aus dem Original (`src/assets/source/`) als Antwortoptionen.
+- **The background texts of the backs were often wrong:** The assignment was
+  done via a substring search; 178 of 350 cards got a text that was factually
+  not a good fit, 29 got none. Fixed: `src/explain.js` now assigns the texts
+  per card number, checked by hand.
+- **Picture questions without images:** Cards 55, 110 and 289 now show the
+  images from the original (`src/assets/source/`) as answer options.
 
-## Kein Fehler
+## Not a defect
 
-Die 15 Hinweise des Pruefers (`verify_cards.py`) zu den Karten 55, 110 und 289
-sind erwartet: im Original stehen dort nur Bilder, die Karten ergaenzen sie um
-einen eigenen Beschreibungstext und um die Original-Abbildungen.
+The 15 notes of the checker (`verify_cards.py`) about cards 55, 110 and 289
+are expected: in the original there are only images at these places, the cards
+add their own descriptive text and the original images.

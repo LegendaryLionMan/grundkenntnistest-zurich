@@ -1,136 +1,168 @@
-# AGENTS.md - Leitlinien fuer KI-Agenten
+# AGENTS.md - Guidelines for AI agents
 
-Kurzreferenz fuer Agenten, die an diesem Repository arbeiten. Der vollstaendige
-Ueberblick steht in [README.md](README.md).
+Short reference for agents working on this repository. The full overview is in
+[README.md](README.md).
 
-## Was dieses Projekt ist
+## What this project is
 
-Ein druckfertiges Kartenspiel mit allen 350 Fragen des kantonalen Grundkenntnistests
-im Einbuergerungsverfahren des Kantons Zuerich. Reines HTML/CSS/JS ohne Build-Schritt,
-ohne Abhaengigkeiten, ohne Framework.
+A print-ready card game with all 350 questions of the cantonal basic knowledge test
+("Grundkenntnistest") for naturalisation in the Canton of Zurich. Plain HTML/CSS/JS,
+no build step, no dependencies, no framework. `play/` adds a quiz on the same data.
 
-## Unverhandelbare Regeln
+## Language
 
-1. **Die Kartendaten sind woertlich.** `src/data/*.js` muss Frage, alle vier
-   Antwortoptionen, die richtige Antwort, Abschnitt und Ebene exakt so enthalten wie
-   `source/grundkenntnistest-fragen.pdf`. Bei einer Abweichung ist **die Karte
-   falsch, nicht das Original** - korrigiere die Karte.
-2. **Niemals Massenersetzung in den Daten.** Ein globales Suchen-und-Ersetzen trifft
-   dieselbe Wortfolge in Frage und Antwortoption, wo das Original bewusst
-   unterschiedlich schreibt (typischer Fall: `der Arbeitgeber` vs. `den Arbeitgeber`).
-   Aendere jedes Feld einzeln.
-3. **Nach jeder Datenänderung pruefen.** Beide Befehle ausfuehren, bis
-   `Abweichungen: 0` erscheint:
+- Documentation, code comments and console messages are in English.
+- Everything the user sees stays German: the card data (`src/data/*.js`), the background
+  texts (`src/explain.js`), the quiz interface (`play/`) and the print PDF. Never
+  translate them.
+
+## Non-negotiable rules
+
+1. **The card data is verbatim.** `src/data/*.js` must contain the question, all four
+   answer options, the correct answer, section and level exactly as in
+   `source/grundkenntnistest-fragen.pdf`. If they differ, **the card is wrong, not the
+   original** - fix the card.
+2. **Never do bulk replacements in the data.** A global search-and-replace hits the same
+   word sequence in the question and in an answer option, where the original deliberately
+   writes them differently (typical case: `der Arbeitgeber` vs. `den Arbeitgeber`).
+   Change every field individually.
+3. **Verify after every data change.** Run both commands until `Deviations: 0` appears:
    ```powershell
    python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out source.json
    python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source source.json --deck src/data
    ```
-   Ein gruener Lauf allein genuegt nicht: pruefe, dass `matched == Datensatzanzahl`
-   ist, und faerbe zum Test eine Karte absichtlich falsch ein, um zu sehen, dass der
-   Pruefer es meldet.
-4. **Die Druckgeometrie bleibt.** Nettoformat 63,5 x 88,9 mm, Beschnitt 3 mm,
-   Seitenformat 69,5 x 94,9 mm, Eckenradius 3 mm. Wer das aendert, aendert auch die
-   fertige PDF in `print/`.
-5. **Kopf- und Fusszeile duerfen nicht mit dem Autofit skalieren.** `.hd` und
-   `.ft` setzen `--fit:1`. Sonst wandern die Zeilen auf Vorder- und Rueckseite
-   auseinander. `tools/check-align.mjs` prueft das.
-6. **Keine Abhaengigkeiten einfuehren.** Kein npm-Paket, kein Bundler, kein
-   Framework. Die Seite muss `index.html` bleiben, die man per Doppelklick oeffnet.
+   A green run alone is not enough: check that `matched` equals the number of records,
+   and deliberately colour one card wrong to see that the checker reports it.
+4. **The print geometry stays.** Trim size 63.5 x 88.9 mm, bleed 3 mm, page size
+   69.5 x 94.9 mm, corner radius 3 mm. Whoever changes this also changes the finished
+   PDF in `print/`.
+5. **Header and footer must not scale with the autofit.** `.hd` and `.ft` set `--fit:1`.
+   Otherwise the lines drift apart on the front and the back. `tools/check-align.mjs`
+   checks this.
+6. **Do not introduce dependencies.** No npm package, no bundler, no framework. The card
+   page and the quiz must stay pages that open with a double click. The only build step
+   is `tools/build-quiz.py`, which assembles the published web versions from the same
+   files.
 
-## Aufbau, den man kennen muss
+## Layout you need to know
 
-| Datei | Rolle |
+| File | Role |
 | :--- | :--- |
-| `src/data/*.js` | die 350 Fragen, eine Zeile pro Karte, `|` getrennt |
-| `src/deck.js` | Parser, Renderer, Filter, Autofit, Drucklogik |
-| `src/explain.js` | Hintergrundtexte, Zuordnung pro Kartennummer (von Hand geprueft) |
-| `src/style.css` | Grunddesign und Druckgeometrie |
-| `src/variants.css` | 58 Designrichtungen, gekapselt ueber `body[data-v="N"]` |
-| `src/fonts.css` | `@font-face`, **generiert** von `tools/fetch_fonts.py` |
-| `src/banners.js` | Zuordnung Karte -> Banner, **generiert** von `tools/build-banner-map.mjs` |
-| `play/` | Quiz-App: dieselben Daten, Multiple Choice, Sitzung nur im Speicher |
-| `00. Requirements/` bis `05. Go-Live/` | Projektdokumente, siehe `04. Documentation/STRUCTURE-POLICY.md` |
+| `src/data/*.js` | the 350 questions, one line per card, separated by `\|` |
+| `src/deck.js` | parser, renderer, filters, autofit, print logic |
+| `src/explain.js` | background texts, mapping per card number (checked by hand) |
+| `src/style.css` | base design and print geometry |
+| `src/variants.css` | 58 design directions, scoped with `body[data-v="N"]` |
+| `src/fonts.css` | `@font-face`, **generated** by `tools/fetch_fonts.py` |
+| `src/banners.js` | card -> banner mapping, **generated** by `tools/build-banner-map.mjs` |
+| `play/` | quiz app: same data, multiple choice, session in memory only |
+| `web/banners/` | web banner set (800 px WebP), **generated** by `tools/make-web-banners.py` |
+| `download/` | single-file quiz, **generated** by `tools/build-quiz.py` |
+| `00. Requirements/` to `05. Go-Live/` | project documents, see `04. Documentation/STRUCTURE-POLICY.md` |
 
-## Designrichtungen
+## Design directions
 
-- Standard ist **58 (Mosaik)**, gesetzt als `data-v` in `index.html`.
-- `?v=1..58` waehlt eine andere Richtung, `?v=0` entfernt das Attribut und zeigt
-  das Grunddesign.
-- Neue Richtungen immer als `body[data-v="N"]`-Block in `variants.css` anlegen und
-  in `tools/variants.mjs` unter `NAMES` eintragen. Nichts an `style.css`
-  aendern, das nur eine Richtung betrifft.
-- Die Richtungen 27-30 blenden den Bildband aus (`.art{display:none}`);
-  Richtung 28 nutzt Poppins.
-- Richtung 58 ist der Standard: ein Banner pro Karte aus `src/assets/banners/`, Zuordnung
-  in `src/banners.js` (erzeugt von `tools/build-banner-map.mjs`), Prompts in
-  `tools/banner-prompts.json`. Neue Banner immer ueber `tools/generate-banners.mjs` erzeugen.
-- Die Richtungen 51-58 benutzen eigene Grafiksaetze aus `assets/explore/`. Die
-  Zuordnung steht in `VARIANT_ART` in `deck.js`; ein neuer Satz braucht sechs Bilder
-  (Kapitel 1-5 plus `x` fuer Querschnitt und Anleitungskarte).
+- The default is **58 (Mosaic)**, set as `data-v` in `index.html`.
+- `?v=1..58` selects another direction, `?v=0` removes the attribute and shows the base
+  design.
+- Always add a new direction as a `body[data-v="N"]` block in `variants.css` and register
+  it in `tools/variants.mjs` under `NAMES`. Do not change anything in `style.css` that
+  concerns only one direction.
+- Directions 27-30 hide the art band (`.art{display:none}`); direction 28 uses Poppins.
+- Direction 58 is the default: one banner per card from `src/assets/banners/`, mapped in
+  `src/banners.js` (generated by `tools/build-banner-map.mjs`), prompts in
+  `tools/banner-prompts.json`. Always generate new banners with
+  `tools/generate-banners.mjs`.
+- Directions 51-58 use their own art sets from `assets/explore/`. The mapping is
+  `VARIANT_ART` in `deck.js`; a new set needs six images (chapters 1-5 plus `x` for the
+  cross-section and the instruction card).
 
-## Hintergrundtexte und Bildfragen
+## Background texts and picture questions
 
-`explain.js` ordnet die Hintergrundtexte ueber `window.EXPLAIN_CARD` **pro Kartennummer**
-(1-350) zu. Die Zuordnung ist von Hand geprueft: ein Text darf nur erscheinen, wenn er
-sachlich zur Frage passt; sonst bleibt die Karte ohne Text. Neue Texte muessen aus der
-Lernbroschuere (`source/lernbroschuere.pdf`) stammen oder als kurze, korrekte Saetze in
-`04. Documentation/SOURCES.md` dokumentiert sein. Nach Aenderungen an `explain.js` muss
-die Druck-PDF neu erzeugt werden.
+`explain.js` maps the background texts **per card number** (1-350) through
+`window.EXPLAIN_CARD`. The mapping is checked by hand: a text may only appear if it
+actually fits the question; otherwise the card stays without a text. New texts must come
+from the study brochure (`source/lernbroschuere.pdf`) or be documented as short, correct
+sentences in `04. Documentation/SOURCES.md`. After changes to `explain.js` the print PDF
+must be regenerated.
 
-Die Antwortoptionen der Bildfragen (Karten 55, 110, 289) sind Abbildungen aus
-`source/grundkenntnistest-fragen.pdf`, abgelegt in `src/assets/source/`. Die Textfelder
-dieser Karten in `src/data/*.js` sind Ersatztexte und werden nicht angezeigt.
+The answer options of the picture questions (cards 55, 110, 289) are images from
+`source/grundkenntnistest-fragen.pdf`, stored in `src/assets/source/`. The text fields of
+these cards in `src/data/*.js` are placeholders and are never shown.
 
-## Werkzeuge
+## Tools
 
-Alle `tools/*.mjs` brauchen einen **Chrome mit Remote-Debugging auf Port 9222**
-(`CDP_PORT` ueberschreibt). `tools/*.py` brauchen Python 3 mit `pymupdf`,
-`sheet.py` zusaetzlich Pillow.
+All `tools/*.mjs` need a **Chrome with remote debugging on port 9222** (`CDP_PORT`
+overrides it). `tools/*.py` need Python 3 with `pymupdf`, `sheet.py` and
+`tools/make-web-banners.py` additionally Pillow.
 
-Nach dem Erzeugen einer neuen Druck-PDF immer `tools/pdfchk.py` laufen lassen
-(Seitenzahl 702, Format 69,5 x 94,9 mm, Kartennummern 1-350 ohne Luecken).
-Der Exit-Code ist 1, wenn etwas abweicht.
+After producing a new print PDF always run `tools/pdfchk.py` (702 pages, 69.5 x 94.9 mm,
+card numbers 1-350 without gaps). The exit code is 1 if something deviates.
 
-`tools/check-content.mjs` prueft ohne Browser, dass jede Karte einen gueltigen
-Hintergrundtext und eine vorhandene Banner-Datei hat.
+`tools/check-content.mjs` checks without a browser that every card has a valid background
+text and an existing banner file.
 
-`tools/contrast-check.mjs` misst die Textkontraste je Richtung gegen WCAG AA und
-schreibt im Modus `fix` Korrekturregeln, die von Hand an `src/variants.css`
-angehaengt werden. Gemessen wird an den gerenderten Pixeln unter den Glyphen, also
-auch ueber Verlaeufe, Muster und Pseudo-Elemente hinweg; unsichtbare Zeichen werden
-gemeldet. Erfasst wird jedes Element mit eigenem Text auf allen vier Kartenseiten.
-Text in Pseudo-Elementen und Text mit Inline-Farbwert wird nur gemeldet, nie
-automatisch korrigiert: fuer beides muss die Quelle angepasst werden (CSS bzw.
-`src/deck.js`).
+`tools/contrast-check.mjs` measures the text contrasts per direction against WCAG AA and,
+in mode `fix`, writes correction rules that are appended to `src/variants.css` by hand.
+It measures the rendered pixels under the glyphs, so also across gradients, patterns and
+pseudo-elements; invisible characters are reported. Every element with its own text on
+all four card sides is covered. Text in pseudo-elements and text with an inline colour
+value is only reported, never corrected automatically: both need a change in the source
+(CSS or `src/deck.js`).
 
-## Quiz-App
+## Quiz app
 
-`play/` ist eine zweite Oberflaeche auf denselben Daten: `play/index.html` laedt
-`src/data/*.js`, `src/explain.js` und `src/banners.js`. Regeln: deutsche
-Oberflaeche, kein Ton, Sitzung nur im Speicher, kein Login, keine Abhaengigkeiten.
-`play/pages.js` wird von `tools/build-pages.py` erzeugt.
+`play/` is a second interface on the same data: `play/index.html` loads `src/data/*.js`,
+`src/explain.js` and `src/banners.js`. Rules: German interface, no sound, session in
+memory only, no login, no dependencies. `play/pages.js` is generated by
+`tools/build-pages.py`.
 
-Die Druck-PDF in voller Aufloesung ist rund 234 MB gross und liegt nur lokal. Im
-Repository steht `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`,
-erzeugt von `tools/pdf-small.py`. GitHub nimmt keine Dateien ueber 100 MB an.
+## Web versions of the quiz
 
-## Versionierung und Releases
+`tools/build-quiz.py` builds the two published versions from `play/`, `src/` and
+`web/banners/`:
 
-Versionen folgen Semantic Versioning. Ein Release entsteht, indem ein Tag `vX.Y.Z`
-gepusht wird; der Workflow `.github/workflows/release.yml` liest die Hinweise aus dem
-passenden CHANGELOG-Abschnitt und haengt die verkleinerte Druck-PDF an. Der Ablauf
-steht in `05. Go-Live/RELEASE.md`.
+| Output | Purpose |
+| :--- | :--- |
+| `download/Grundkenntnistest-Zuerich-Quiz.html` | one self-contained file (29 MB) for offline use, committed to the repository |
+| `site/` | the folder published to GitHub Pages, generated, never committed |
 
-## Nicht einchecken
+- `web/banners/*.webp` is the web banner set (800 px wide, quality 68), written by
+  `tools/make-web-banners.py` from the full-resolution banners in `src/assets/banners/`.
+  It is committed, so the build needs no image library and both versions use exactly the
+  same images. Regenerate it whenever a banner changes.
+- `play/game.js` resolves every image through `window.QUIZ_ASSETS`. Without that table it
+  uses the development paths, so `play/index.html` runs without a build.
+- After every change to the quiz, the card data or the banners: run
+  `python tools/make-web-banners.py` (only if banners changed) and
+  `python tools/build-quiz.py`, then commit `web/banners/` and `download/`.
+- `.github/workflows/pages.yml` builds `site/` on every push to `main` and fails if the
+  committed single file is out of date.
+- Neither version contains a PDF.
 
-- `align.json` und `source.json` (generierte Pruefberichte)
-- `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` (Druck-PDF in voller Aufloesung, rund 234 MB)
-- Laufzeitdateien unter `.minimax/` (lokale Agenten-Laufzeit); die Projekt-Skills liegen in `.github/skills/`
-- `__pycache__/`, `node_modules/`, Editor- und Betriebssystemdateien
+The full-resolution print PDF is about 234 MB and stays local. The repository holds
+`print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`, written by `tools/pdf-small.py`.
+GitHub does not accept files over 100 MB.
 
-## Rechte
+## Versioning and releases
 
-Die amtlichen PDFs in `source/` und die daraus uebernommenen Texte stehen **nicht**
-unter der MIT-Lizenz dieses Repos. Sie nicht veraendern, nicht umbenennen und nicht
-als eigenes Material ausgeben. Details in
+Versions follow Semantic Versioning. A release is created by pushing a tag `vX.Y.Z`; the
+workflow `.github/workflows/release.yml` reads the notes from the matching CHANGELOG
+section and attaches the reduced print PDF. The procedure is in
+`05. Go-Live/RELEASE.md`.
+
+## Never commit
+
+- `align.json` and `source.json` (generated reports)
+- `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` (full-resolution print PDF, about 234 MB)
+- `site/` (generated folder for GitHub Pages)
+- `_OLD/` (local copies of old states)
+- runtime files under `.minimax/` (local agent runtime); the project skills live in `.github/skills/`
+- `__pycache__/`, `node_modules/`, editor and operating system files
+
+## Rights
+
+The official PDFs in `source/` and the texts taken from them are **not** covered by the
+MIT licence of this repository. Do not change them, do not rename them and do not present
+them as your own material. Details in
 [04. Documentation/SOURCES.md](04.%20Documentation/SOURCES.md).

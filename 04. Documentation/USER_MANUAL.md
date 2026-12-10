@@ -1,63 +1,72 @@
-# Handbuch
+# User manual
 
-Wie das Kartenspiel benutzt und gedruckt wird.
+How the card game is used and printed.
 
-## Karten ansehen
+## Viewing the cards
 
-`src/index.html` per Doppelklick oeffnen. Die Seite zeigt alle 350 Karten als
-Bogen. Oben laesst sich nach Bereich und Ebene filtern; die Nummern werden
-beim Filtern neu vergeben.
+Open `src/index.html` with a double click. The page shows all 350 cards as a sheet. The
+bar at the top filters by section and level; the numbers are reassigned when filtering.
 
-| Parameter | Wirkung |
+| Parameter | Effect |
 | :--- | :--- |
-| `?n=20` | nur die ersten 20 Karten |
-| `?v=58` | Designrichtung waehlen (Standard: 58) |
-| `?v=0` | Grunddesign ohne Richtung |
+| `?n=20` | only the first 20 cards |
+| `?v=58` | choose a design direction (default: 58) |
+| `?v=0` | base design without a direction |
 
-## Spielen
+## Playing
 
-Die Anleitungskarte mit der Nummer 00 erklaert den Ablauf: Karten mischen,
-Frage vorlesen, umdrehen und pruefen; eine richtige Antwort gibt einen Punkt.
+The instruction card with the number 00 explains the procedure: shuffle the cards, read
+the question aloud, turn the card and check; a correct answer scores one point.
 
-- **Einzel:** eine falsche Karte geht zurueck in den Stapel.
-- **Team:** zwei Teams, die Punkte werden addiert.
+- **Single:** a wrong card goes back into the pile.
+- **Team:** two teams, the points are added up.
 
-Jede Karte zeigt oben links die Kartennummer und oben rechts den Abschnitt
-(z. B. 1.1) mit der Ebene (BUND, KANTON oder GEMEINDE).
+Every card shows the card number at the top left and the section (e.g. 1.1) with the
+level (BUND, KANTON or GEMEINDE) at the top right.
 
 ## Quiz
 
-`play/index.html` per Doppelklick oeffnen. Die Quiz-App stellt dieselben 350 Fragen
-als Multiple Choice: Kapitel und Anzahl waehlen, antworten, Karte wenden, weiter.
-Die Runde lebt nur im Speicher; es gibt kein Konto und keine Speicherung.
+The quiz asks the same 350 questions as multiple choice: choose chapters and number of
+questions, answer, turn the card, continue. The round lives in memory only; there is no
+account and nothing is stored.
 
-| Taste | Wirkung |
+| Key | Effect |
 | :--- | :--- |
-| `1`-`4` | Antwort waehlen |
-| `Enter` | weiter zur naechsten Karte |
-| Karte antippen | nach dem Antworten zwischen Frage und Antwort wenden |
+| `1`-`4` | choose an answer |
+| `Enter` | continue to the next card |
+| tap the card | after answering, flip between question and answer |
 
-## Drucken
+There are three ways to use it:
 
-Die fertige PDF liegt in `print/`:
-
-| Datei | Zweck |
+| Version | How |
 | :--- | :--- |
-| `Grundkenntnistest-Zuerich-Karten-V58.pdf` | Drucken, volle Aufloesung, 234 MB |
-| `Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | Blaettern am Bildschirm, 20 MB |
+| In the repository | open `play/index.html` with a double click |
+| Offline, one file | download `download/Grundkenntnistest-Zuerich-Quiz.html` (29 MB) and open it with a double click; it needs no network |
+| Online | <https://legendarylionman.github.io/grundkenntnistest-zurich/> |
 
-Die grosse PDF ist nicht im Repository. Sie wird mit `tools/print-pdf.mjs` neu
-erzeugt; der Ablauf steht in [RELEASE.md](../05.%20Go-Live/RELEASE.md).
+The online version and the single file show the same quiz with the same banners at
+800 px. Neither contains a PDF.
 
-## Aufbau der PDF
+## Printing
 
-| Seiten | Inhalt |
+The finished PDF is in `print/`:
+
+| File | Purpose |
 | :--- | :--- |
-| 1 | Anleitungskarte, Vorderseite |
-| 2-351 | Vorderseiten der Karten 1-350 |
-| 352-701 | Rueckseiten der Karten 1-350, gleiche Reihenfolge |
-| 702 | Anleitungskarte, Rueckseite |
+| `Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | printing and browsing, 20 MB, in the repository |
+| `Grundkenntnistest-Zuerich-Karten-V58.pdf` | printing in full resolution, 234 MB, local only |
 
-Das Format ist 69,5 x 94,9 mm mit 3 mm Beschnitt, eine Karte pro Seite. Fuer den
-Duplex-Druck muessen Vorder- und Rueckseiten zusammengefuehrt werden; ein
-Ausschiessbogen auf A4 fehlt noch.
+The large PDF is neither in the repository nor in the releases. It is regenerated with
+`tools/print-pdf.mjs`; the procedure is in [RELEASE.md](../05.%20Go-Live/RELEASE.md).
+
+## Structure of the PDF
+
+| Pages | Content |
+| :--- | :--- |
+| 1 | instruction card, front |
+| 2-351 | fronts of cards 1-350 |
+| 352-701 | backs of cards 1-350, same order |
+| 702 | instruction card, back |
+
+The format is 69.5 x 94.9 mm with 3 mm bleed, one card per page. For duplex printing the
+fronts and backs have to be merged; an imposition sheet on A4 is still missing.

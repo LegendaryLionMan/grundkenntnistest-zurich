@@ -1,10 +1,10 @@
-// Prueft fuer alle Karten, ob Kopf- und Fusszeile auf Vorder- und Rueckseite
-// exakt auf gleicher Hoehe stehen.
+// Checks for all cards whether the header and the footer line sit at exactly
+// the same height on front and back side.
 //   node tools/check-align.mjs <url> [align.json]
-//   VL=58,0,31   Designrichtungen (Standard: 58, das Standarddesign)
-//   N=350        Anzahl Karten (Standard: 350, der ganze Satz)
-// Der Bericht hat die Form { total, bad, maxDeltaHd, maxDeltaFt }; bei mehreren
-// Richtungen ist es eine Liste solcher Objekte mit Feld "v".
+//   VL=58,0,31   Design variants (default: 58, the standard design)
+//   N=350        Number of cards (default: 350, the whole deck)
+// The report has the shape { total, bad, maxDeltaHd, maxDeltaFt }; with several
+// variants it is a list of such objects with the field "v".
 import { writeFileSync } from 'node:fs';
 
 const [, , baseUrl] = process.argv;
@@ -22,7 +22,7 @@ async function target() {
     } catch { }
     await sleep(500);
   }
-  throw new Error('kein CDP-Target');
+  throw new Error('no CDP target');
 }
 
 const page = await target();
@@ -46,7 +46,7 @@ const results = [];
 for (const v of list) {
   const want = v === '0' ? null : v;
   await send('Page.navigate', { url: baseUrl + '?v=' + v + '&n=' + N });
-  /* Warten, bis die Seite mit der angeforderten Richtung fertig angepasst ist. */
+  /* Wait until the page with the requested variant has finished fitting. */
   let ready = false;
   for (let i = 0; i < 240; i++) {
     await sleep(500);
@@ -61,8 +61,8 @@ for (const v of list) {
       const fronts = [...document.querySelectorAll('.card:not(.back):not(.rules)')];
       const backs  = [...document.querySelectorAll('.card.back:not(.rules)')];
       const out = { total: fronts.length, bad: [], maxDeltaHd: 0, maxDeltaFt: 0 };
-      // Positionen RELATIV zum jeweiligen Kartenblatt vergleichen,
-      // nicht absolut auf der langen Scrollseite.
+      // Compare positions RELATIVE to the respective card sheet,
+      // not absolutely on the long scroll page.
       const rel = (card, sel) => {
         const f = card.querySelector('.face').getBoundingClientRect();
         const e = card.querySelector(sel).getBoundingClientRect();
@@ -70,7 +70,7 @@ for (const v of list) {
       };
       fronts.forEach((f, i) => {
         const b = backs[i];
-        if (!b) { out.bad.push({i:i+1, why:'keine Rueckseite'}); return; }
+        if (!b) { out.bad.push({i:i+1, why:'no back side'}); return; }
         const fh = rel(f, '.hd'), bh = rel(b, '.hd');
         const ff = rel(f, '.ft'), bf = rel(b, '.ft');
         const dHd = Math.max(Math.abs(fh.top-bh.top), Math.abs(fh.h-bh.h));

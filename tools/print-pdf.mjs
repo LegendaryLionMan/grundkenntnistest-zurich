@@ -1,6 +1,6 @@
-// Erzeugt die Druck-PDF aus src/index.html ueber einen Chrome mit Remote-Debugging.
-//   node tools/print-pdf.mjs <url> <ausgabe.pdf>
-// Die Seitengrösse kommt aus @page in style.css (69,5 x 94,9 mm, Rand 0).
+// Creates the print PDF from src/index.html via a Chrome with remote debugging.
+//   node tools/print-pdf.mjs <url> <output.pdf>
+// The page size comes from @page in style.css (69.5 x 94.9 mm, margin 0).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -18,7 +18,7 @@ async function target() {
     } catch { }
     await sleep(500);
   }
-  throw new Error('kein CDP-Target');
+  throw new Error('no CDP target');
 }
 
 const page = await target();
@@ -41,7 +41,7 @@ await send('Page.enable');
 await send('Runtime.enable');
 await send('Page.navigate', { url: base });
 
-// Warten, bis alle Karten gerendert sind.
+// Wait until all cards have rendered.
 let cards = 0;
 for (let i = 0; i < 240; i++) {
   await sleep(1000);
@@ -52,9 +52,9 @@ for (let i = 0; i < 240; i++) {
   cards = Number(r.result.value || 0);
   if (cards >= 702) break;
 }
-console.log('Karten gerendert:', cards);
+console.log('Cards rendered:', cards);
 
-// Schriften und alle Banner-Bilder laden, damit der Druck nichts nachlaedt.
+// Load the fonts and all banner images so that printing does not download anything.
 const ready = await send('Runtime.evaluate', {
   expression: `(async () => {
     await document.fonts.ready;
@@ -66,7 +66,7 @@ const ready = await send('Runtime.evaluate', {
     for (const u of urls) {
       try { const img = new Image(); img.src = u; await img.decode(); ok++; } catch { bad++; }
     }
-    /* Bildfragen: die Antwortoptionen sind <img>-Elemente, keine Hintergruende. */
+    /* Image questions: the answer options are <img> elements, not backgrounds. */
     let okImg = 0, badImg = 0;
     for (const el of document.querySelectorAll('img')) {
       try { await el.decode(); okImg++; } catch { badImg++; }
@@ -76,7 +76,7 @@ const ready = await send('Runtime.evaluate', {
   awaitPromise: true,
   returnByValue: true
 });
-console.log('Bilder:', ready.result.value);
+console.log('Images:', ready.result.value);
 
 const pdf = await send('Page.printToPDF', {
   printBackground: true,
@@ -87,6 +87,6 @@ const pdf = await send('Page.printToPDF', {
 });
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, Buffer.from(pdf.data, 'base64'));
-console.log('geschrieben:', out, (fs.statSync(out).size / 1048576).toFixed(1), 'MB');
+console.log('written:', out, (fs.statSync(out).size / 1048576).toFixed(1), 'MB');
 ws.close();
 process.exit(0);

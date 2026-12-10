@@ -7,3 +7,6 @@
 *.jpeg binary
 *.woff2 binary
 *.pdf binary
+
+# Erzeugtes Einzeldatei-Quiz (29 MB): keine Diffs, keine Zeilenenden-Umwandlung
+download/*.html binary

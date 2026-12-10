@@ -1,16 +1,16 @@
-"""Verkleinert die Druck-PDF fuer das Repository.
+"""Shrinks the print PDF for the repository.
 
-Die Druck-PDF enthaelt jedes Kartenbanner in voller Aufloesung und ist rund
-233 MB gross. GitHub nimmt keine Dateien ueber 100 MB an, deshalb liegt im
-Repository nur eine verkleinerte Kopie. Gedruckt wird immer die Original-PDF
-aus tools/print-pdf.mjs; diese Kopie dient zum Blaettern und Pruefen.
+The print PDF contains every card banner in full resolution and is around
+233 MB in size. GitHub does not accept files over 100 MB, so only a reduced
+copy is kept in the repository. Printing always uses the original PDF from
+tools/print-pdf.mjs; this copy is for browsing and checking.
 
     python tools/pdf-small.py print/Grundkenntnistest-Zuerich-Karten-V58.pdf \
         print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
 
-Bilder ueber 400 dpi werden auf 200 dpi heruntergerechnet und mit JPEG-Qualitaet
-65 neu komprimiert. Text, Vektorgrafik und Seitenformat bleiben unveraendert.
-Das reicht zum Blaettern am Bildschirm; fuer den Druck ist die Original-PDF da.
+Images above 400 dpi are scaled down to 200 dpi and recompressed with JPEG
+quality 65. Text, vector graphics and the page format stay unchanged.
+That is enough for browsing on screen; for printing the original PDF is there.
 """
 import os
 import sys
@@ -34,10 +34,10 @@ def main(argv):
     doc.close()
     before = os.path.getsize(src) / 1048576
     after = os.path.getsize(dst) / 1048576
-    print(f"Seiten   : {pages}")
-    print(f"vorher   : {before:.1f} MB  {src}")
-    print(f"nachher  : {after:.1f} MB  {dst}")
-    print(f"Faktor   : {before / after:.1f}x")
+    print(f"Pages    : {pages}")
+    print(f"before   : {before:.1f} MB  {src}")
+    print(f"after    : {after:.1f} MB  {dst}")
+    print(f"Factor   : {before / after:.1f}x")
     return 0
 
 

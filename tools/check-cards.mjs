@@ -1,7 +1,7 @@
-// Prueft Ueberlauf und Banner der Karten im Browser (Chrome mit Remote-Debugging).
+// Checks overflow and banners of the cards in the browser (Chrome with remote debugging).
 //   node tools/check-cards.mjs <url>
-//   VL=58,0,31   Designrichtungen (Standard 58)
-//   N=350        Anzahl Karten (Standard 6; 350 = ganzer Satz)
+//   VL=58,0,31   Design variants (default 58)
+//   N=350        Number of cards (default 6; 350 = the whole deck)
 import fs from 'node:fs';
 const PORT = process.env.CDP_PORT || '9222';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -14,7 +14,7 @@ async function target() {
       const p = l.find(t => t.type === 'page' && t.webSocketDebuggerUrl); if (p) return p; } catch {}
     await sleep(500);
   }
-  throw new Error('kein CDP-Target');
+  throw new Error('no CDP target');
 }
 const page = await target();
 const ws = new WebSocket(page.webSocketDebuggerUrl);
@@ -32,8 +32,8 @@ const out = [];
 for (const v of list) {
   const want = v === '0' ? null : v;
   await send('Page.navigate', { url: base + '?v=' + v + '&n=' + N });
-  /* Warten, bis die Seite fertig angepasst ist — und zwar die mit der
-     angeforderten Richtung. Sonst misst man die vorherige Seite. */
+  /* Wait until the page has finished fitting — and specifically the one with
+     the requested variant. Otherwise you measure the previous page. */
   let ready = false;
   for (let i = 0; i < 240; i++) {
     await sleep(500);
@@ -52,8 +52,8 @@ for (const v of list) {
       if (f.scrollHeight > f.clientHeight + 0.5) over.push({ i: i + 1, cls: c.className, what: 'face', px: f.scrollHeight - f.clientHeight });
       boxes.forEach(sel => {
         c.querySelectorAll(sel).forEach(b => {
-          if (b.scrollHeight > b.clientHeight + 0.5) over.push({ i: i + 1, cls: c.className, what: sel + ' hoch', px: b.scrollHeight - b.clientHeight });
-          if (b.scrollWidth > b.clientWidth + 0.5) over.push({ i: i + 1, cls: c.className, what: sel + ' breit', px: b.scrollWidth - b.clientWidth });
+          if (b.scrollHeight > b.clientHeight + 0.5) over.push({ i: i + 1, cls: c.className, what: sel + ' tall', px: b.scrollHeight - b.clientHeight });
+          if (b.scrollWidth > b.clientWidth + 0.5) over.push({ i: i + 1, cls: c.className, what: sel + ' wide', px: b.scrollWidth - b.clientWidth });
         });
       });
     });

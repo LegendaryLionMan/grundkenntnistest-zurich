@@ -1,9 +1,9 @@
 import re, sys, os, io, pymupdf
 
-# Prueft die Druck-PDF: Seitenzahl, Format und Kartennummern.
-#   python tools/pdfchk.py [pdf] [bericht.txt]
-# Ohne Argument wird die verkleinerte PDF im Repository geprueft.
-# Der Exit-Code ist 1, wenn etwas abweicht (damit CI den Lauf anhaelt).
+# Checks the print PDF: page count, format and card numbers.
+#   python tools/pdfchk.py [pdf] [report.txt]
+# Without an argument the reduced PDF in the repository is checked.
+# The exit code is 1 if anything deviates (so CI stops the run).
 
 DEFAULT = os.path.join("print", "Grundkenntnistest-Zuerich-Karten-V58-klein.pdf")
 p = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
@@ -24,9 +24,9 @@ w = r.width * 25.4 / 72
 h = r.height * 25.4 / 72
 buf.write("size mm: %.2f x %.2f\n" % (w, h))
 
-# Die Kartennummer ist die erste Textzeile einer Seite: "01" (alte Richtungen)
-# oder "01 /350" (Richtung 58). Vorder- und Rueckseite tragen dieselbe Nummer,
-# darum ist pro Karte 1 (nur Vorderseite) oder 2 (beide Seiten) erwartet.
+# The card number is the first text line of a page: "01" (old variants)
+# or "01 /350" (variant 58). Front and back side carry the same number,
+# so per card 1 (front side only) or 2 (both sides) is expected.
 counts = {}
 for pn in range(pages):
     t = d[pn].get_text()
@@ -51,17 +51,17 @@ d.close()
 
 problems = []
 if pages != EXPECT_PAGES:
-    problems.append("Seitenzahl %d statt %d" % (pages, EXPECT_PAGES))
+    problems.append("Page count %d instead of %d" % (pages, EXPECT_PAGES))
 if abs(w - EXPECT_W) > TOL or abs(h - EXPECT_H) > TOL:
-    problems.append("Format %.2f x %.2f mm statt %.1f x %.1f mm" % (w, h, EXPECT_W, EXPECT_H))
+    problems.append("Format %.2f x %.2f mm instead of %.1f x %.1f mm" % (w, h, EXPECT_W, EXPECT_H))
 if missing:
-    problems.append("%d Kartennummern fehlen" % len(missing))
+    problems.append("%d card numbers are missing" % len(missing))
 if odd:
-    problems.append("%d Kartennummern mit unerwarteter Anzahl" % len(odd))
-buf.write("PROBLEME:\n - %s\n" % "\n - ".join(problems) if problems else "ok\n")
+    problems.append("%d card numbers with an unexpected count" % len(odd))
+buf.write("PROBLEMS:\n - %s\n" % "\n - ".join(problems) if problems else "ok\n")
 
 with open(out, "w", encoding="utf-8") as f:
     f.write(buf.getvalue())
 print("written:", out)
-print("ok" if not problems else "PROBLEME: " + "; ".join(problems))
+print("ok" if not problems else "PROBLEMS: " + "; ".join(problems))
 sys.exit(1 if problems else 0)

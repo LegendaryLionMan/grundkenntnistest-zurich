@@ -1,53 +1,51 @@
-# Anforderungen
+# Requirements
 
-Was das Kartenspiel leisten muss und was dabei nicht verhandelbar ist. Die
-Kurzfassung steht in [AGENTS.md](../AGENTS.md), die Herkunft der Inhalte in
+What the card game must deliver and what is not negotiable in the process. The
+short version is in [AGENTS.md](../AGENTS.md), the origin of the content in
 [SOURCES.md](../04.%20Documentation/SOURCES.md).
 
-## Inhalt
+## Content
 
-- Alle 350 Fragen des kantonalen Grundkenntnistests im Einbuergerungsverfahren
-  des Kantons Zuerich, in der Reihenfolge des Originals.
-- Je Karte: Frage, vier Antwortoptionen, richtige Antwort, Abschnitt und Ebene.
-- Der Wortlaut ist woertlich aus `source/grundkenntnistest-fragen.pdf`
-  uebernommen. Bei einer Abweichung ist die Karte falsch, nicht das Original.
-- Drei Bildfragen (Karten 55, 110, 289) zeigen im Original nur Bilder; die
-  Karten ergaenzen sie um einen eigenen Beschreibungstext.
+- All 350 questions of the cantonal basic knowledge test in the naturalisation
+  procedure of the Canton of Zurich, in the order of the original.
+- Per card: question, four answer options, correct answer, section and level.
+- The wording is taken over verbatim from `source/grundkenntnistest-fragen.pdf`.
+  In case of a deviation, the card is wrong, not the original.
+- Three picture questions (cards 55, 110, 289) show only images in the
+  original; the cards add their own descriptive text.
 
 ## Form
 
-- Reines HTML/CSS/JS, kein Build-Schritt, keine Abhaengigkeiten, kein Framework.
-- `src/index.html` laesst sich per Doppelklick oeffnen.
-- Vorderseite: Frage mit vier Optionen. Rueckseite: richtige Antwort und ein
-  kurzer Hintergrundtext.
-- Eine Anleitungskarte mit der Nummer 00 erklaert den Spielablauf.
+- Pure HTML/CSS/JS, no build step, no dependencies, no framework.
+- `src/index.html` can be opened by double-click.
+- Front: question with four options. Back: correct answer and a short
+  background text.
+- An instruction card with the number 00 explains the flow of the game.
 
-## Druck
+## Print
 
 | | |
 | :--- | :--- |
-| Nettoformat | 63,5 x 88,9 mm |
-| Beschnitt | 3 mm rundum |
-| Seitenformat | 69,5 x 94,9 mm |
-| Eckenradius | 3 mm |
-| Seiten pro Karte | 2 (Vorder- und Rueckseite) |
-| Seiten gesamt | 702 |
+| Trim size | 63.5 x 88.9 mm |
+| Bleed | 3 mm all round |
+| Page format | 69.5 x 94.9 mm |
+| Corner radius | 3 mm |
+| Pages per card | 2 (front and back) |
+| Pages total | 702 |
 
-- Kopf- und Fusszeile duerfen nicht mit dem Autofit skalieren. `.hd` und
-  `.ft` setzen `--fit:1`, sonst wandern die Zeilen auf Vorder- und
-  Rueckseite auseinander.
-- Die fertige PDF liegt in `print/`.
+- Header and footer must not scale with the autofit. `.hd` and `.ft` set
+  `--fit:1`, otherwise the lines drift apart on the front and back.
+- The finished PDF is in `print/`.
 
 ## Design
 
-- Standard ist Richtung 58 (Mosaik) mit einem Banner pro Karte.
-- 58 Designrichtungen, gekapselt ueber `body[data-v="N"]` in
+- The default is direction 58 (Mosaic) with one banner per card.
+- 58 design directions, encapsulated via `body[data-v="N"]` in
   `src/variants.css`.
-- Richtungsspezifisches CSS gehoert in `variants.css`, nicht in
-  `style.css`.
+- Direction-specific CSS belongs in `variants.css`, not in `style.css`.
 
-## Rechte
+## Rights
 
-Die amtlichen PDFs in `source/` und die daraus uebernommenen Texte stehen
-nicht unter der MIT-Lizenz dieses Repositories. Sie nicht veraendern, nicht
-umbenennen und nicht als eigenes Material ausgeben.
+The official PDFs in `source/` and the texts taken from them are not covered by
+the MIT licence of this repository. Do not modify them, do not rename them and
+do not present them as your own material.

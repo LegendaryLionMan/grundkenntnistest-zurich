@@ -15,4 +15,4 @@ const body = '/* Automatisch erzeugt von tools/build-banner-map.mjs - Banner pro
   '   Karten ohne Datei fallen auf das Kapitel-Banner zurueck. */\n' +
   'window.BANNERS = ' + JSON.stringify(map, null, 1) + ';\n';
 fs.writeFileSync(path.join(ROOT, 'src', 'banners.js'), body);
-console.log('banners.js:', Object.keys(map).length, 'Eintraege,', fehlend, 'ohne Datei');
+console.log('banners.js:', Object.keys(map).length, 'entries,', fehlend, 'without file');

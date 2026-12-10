@@ -7,237 +7,268 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- **Quiz-App** in `play/`: dieselben 350 Fragen als Multiple-Choice-Quiz im Browser
-  (deutsche Oberflaeche, kein Konto, Sitzung nur im Speicher). Dokumentiert in
-  README, Handbuch und Modulkarte.
-- `tools/check-content.mjs`: prueft ohne Browser, dass jede Karte einen gueltigen
-  Hintergrundtext und eine vorhandene Banner-Datei hat; laeuft in der CI.
-- `tools/build-pages.py`: erzeugt `play/pages.js` aus dem Original-Fragenkatalog.
-- `_OLD/`: Stand der 25 geaenderten Dateien vor dieser Revision (Commit `efa6a58`),
-  darunter die vorherige verkleinerte Druck-PDF. Nur als Referenz, siehe `_OLD/INFO.md`.
+- **Quiz app** in `play/`: the same 350 questions as a multiple-choice quiz in the
+  browser (German interface, no account, session only in memory). Documented in the
+  README, the manual and the module card.
+- `tools/check-content.mjs`: checks without a browser that every card has a valid
+  background text and an existing banner file; runs in the CI.
+- `tools/build-pages.py`: generates `play/pages.js` from the original question
+  catalogue.
+- **Quiz as a web app in two versions:** `download/Grundkenntnistest-Zuerich-Quiz.html`
+  is a single self-contained file (29 MB) that works offline from a double click, with
+  all 350 banners embedded at 800 px wide; the same quiz is published on GitHub Pages
+  at https://legendarylionman.github.io/grundkenntnistest-zurich/ by
+  `.github/workflows/pages.yml`. Neither version contains a PDF.
+- `web/banners/`: the web banner set (350 WebP files, 800 px wide, 20.8 MB),
+  written by `tools/make-web-banners.py`.
+- `tools/build-quiz.py`: builds the single file and the `site/` folder from
+  `play/`, `src/` and `web/banners/`; standard library only.
+- `tools/make-web-banners.py`: converts the print banners into the web set (Pillow).
 
 ### Changed
-- **Druck-PDFs V58 neu erzeugt:** `print/Grundkenntnistest-Zuerich-Karten-V58.pdf`
-  (233,8 MB) und `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (19,9 MB),
-  je 702 Seiten, 69,5 x 94,9 mm, mit `tools/pdfchk.py` geprueft.
-- **Kontrastmessung:** `tools/contrast-check.mjs` erfasst jetzt jedes Element mit
-  eigenem Text auf allen vier Kartenseiten (vorher nur das erste Element einer
-  festen Selektorliste) und meldet Text in Pseudo-Elementen sowie Text mit
-  Inline-Farbwert, ohne ihn automatisch zu korrigieren.
-- **Richtung 30:** Anleitungskarte und ihre Rueckseite bleiben im dunklen Teil des
-  Verlaufs; der helle Anteil trug weder weisse noch gelbe Schrift (4,15:1).
-- **Richtung 16:** die Anleitungskarte endet in einem dunkleren Magenta, damit die
-  weisse Schrift der Bereiche die Grenze erreicht (vorher 3,94:1).
-- **Richtung 19:** das Warnband ist auf der Anleitungskarte schmaler, damit die
-  zweite Spalte der Bereiche nicht in die Streifen laeuft.
-- **Rueckseite der Anleitungskarte:** die Zeile «Kanton Zürich …» hat ihren
-  Farbwert als Klasse `.rbsub` in `src/style.css` statt im Inline-Stil von
-  `src/deck.js`; nur so greifen die Kontrastkorrekturen.
-- **Hintergrundtexte korrigiert:** Text 85 (Karte 321) «Der Sage nach» statt
-  «Der Sagesage nach»; Text 105 (Karte 269) «Monte-Rosa-Massiv» statt
-  «Monte-Massa-Verbund»; Text 106 (Karte 273) beschreibt den Foehn als warmen,
-  trockenen Fallwind auf der Alpennordseite.
-- **Hintergrundtext 58 ergaenzt** (Karten 139, 145, 147, 175, 239): nennt neben
-  dem ordentlichen Rentenalter 65 die Uebergangsregelung fuer Frauen (2026:
-  Referenzalter 64 Jahre und 6 Monate, Jahrgang 1962). Die Antwort auf Karte 175
-  bleibt woertlich wie im Original-PDF; Quellen in `04. Documentation/SOURCES.md`.
-- **Kartenseite:** der ganze Satz wird beim Laden einmal aufgebaut. Ein Wechsel
-  des Filters haengt die fertigen Karten nur noch um und nummeriert sie neu, ohne
-  sie erneut zu rendern oder anzupassen (gemessen 45 bis 204 ms pro Wechsel).
-- **Quiz:** laedt beim Anzeigen einer Karte bereits das Banner und die
-  Antwortbilder der naechsten Karte, damit beim Klick auf «Weiter» nichts
-  nachgeladen werden muss.
-- **Kontraste:** `--grey-60` ist dunkler (5,3:1 auf Weiss), neu `--grey-70` fuer
-  Text auf dunklem Grund; das Gold der Richtung 58 ist fuer Text dunkler
-  (`#86650F`, 5,4:1). Die Quiz-App nutzt dasselbe dunklere Gold.
-- **Ausrichtung (Regel 5):** die Fusszeile steht in allen 59 Richtungen auf Vorder-
-  und Rueckseite gleich hoch (Grunddesign, 31-40, 51-57).
-- **Autofit:** prueft jetzt auch waagerechten Ueberlauf, damit lange Woerter nicht
-  mehr am Kartenrand abgeschnitten werden.
-- **Kopfleiste:** bleibt auf Telefonen und im Querformat nicht mehr kleben.
-- `tools/pdfchk.py` prueft ohne Argument die verkleinerte PDF im Repository, zaehlt
-  Vorder- und Rueckseite getrennt und endet mit Exit-Code 1 bei Abweichungen.
-- `tools/check-cards.mjs` prueft mit `N=350` den ganzen Satz, misst auch die inneren
-  Kaesten und die Breite und wartet auf die angeforderte Richtung.
-- Die CI prueft zusaetzlich `play/*.js`, die Hintergrundtexte und Banner sowie die
-  Druck-PDF.
+- **Print PDF in full resolution:** it is no longer published; the downloads in the
+  README and in the releases point to the reduced PDF.
+- **Print PDFs V58 regenerated:** `print/Grundkenntnistest-Zuerich-Karten-V58.pdf`
+  (233.8 MB) and `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (19.9 MB),
+  702 pages each, 69.5 x 94.9 mm, checked with `tools/pdfchk.py`.
+- **Contrast measurement:** `tools/contrast-check.mjs` now records every element
+  with its own text on all four card pages (previously only the first element of a
+  fixed selector list) and reports text in pseudo-elements as well as text with an
+  inline colour value, without correcting it automatically.
+- **Design 30:** the instruction card and its back stay in the dark part of the
+  gradient; the light part carried neither white nor yellow text (4.15:1).
+- **Design 16:** the instruction card ends in a darker magenta, so that the white text
+  of the areas reaches the border (previously 3.94:1).
+- **Design 19:** the warning band is narrower on the instruction card, so that the
+  second column of the areas does not run into the stripes.
+- **Back of the instruction card:** the line «Kanton Zürich …» has its colour value as
+  a class `.rbsub` in `src/style.css` instead of in the inline style of
+  `src/deck.js`; only that way do the contrast corrections apply.
+- **Background texts corrected:** text 85 (card 321) «Der Sage nach» instead of
+  «Der Sagesage nach»; text 105 (card 269) «Monte-Rosa-Massiv» instead of
+  «Monte-Massa-Verbund»; text 106 (card 273) describes the Foehn as a warm, dry fall
+  wind on the north side of the Alps.
+- **Background text 58 added** (cards 139, 145, 147, 175, 239): besides the regular
+  retirement age of 65 it names the transition rule for women (2026: reference age
+  64 years and 6 months, year of birth 1962). The answer on card 175 stays literally
+  as in the original PDF; sources in `04. Documentation/SOURCES.md`.
+- **Card page:** the whole sheet is built once when it is loaded. Changing the filter
+  now only rearranges the finished cards and renumbers them, without rendering or
+  adapting them again (measured 45 to 204 ms per change).
+- **Quiz:** when a card is shown it already loads the banner and the answer images of
+  the next card, so that nothing has to be loaded again when «Weiter» is clicked.
+- **Contrasts:** `--grey-60` is darker (5.3:1 on white), new `--grey-70` for
+  text on a dark background; the gold of design 58 is darker for text (`#86650F`,
+  5.4:1). The quiz app uses the same darker gold.
+- **Alignment (rule 5):** the footer sits at the same height on the front and the back
+  of all 59 designs (base design, 31-40, 51-57).
+- **Autofit:** it now also checks horizontal overflow, so that long words are no longer
+  cut off at the edge of the card.
+- **Header bar:** it no longer sticks on phones and in landscape format.
+- `tools/pdfchk.py` checks the reduced PDF in the repository without arguments,
+  counts front and back separately and ends with exit code 1 on deviations.
+- `tools/check-cards.mjs` checks the whole set with `N=350`, also measures
+  the inner boxes and the width and waits for the requested design.
+- The CI additionally checks `play/*.js`, the background texts and banners as well
+  as the print PDF.
+- `play/game.js` resolves images through `window.QUIZ_ASSETS`; without that
+  table it uses the development paths, so `play/index.html` still runs without a
+  build.
+- `play/index.html` carries an inline favicon, so the published site no longer
+  logs a 404 for `/favicon.ico`.
+- Documentation, code comments and console messages are in English; the card data, the
+  quiz interface and the print PDF stay German.
 
 ### Fixed
-- **Kontraste:** Text, der vorher gar nicht gemessen wurde (Antwortoptionen B-D,
-  zweite Modi-Zeile, Bereiche 2-5, Rueckseite der Anleitungskarte), wird jetzt
-  geprueft. Die Korrekturregeln stehen als erzeugter Block am Ende von
-  `src/variants.css` und werden mit `tools/contrast-check.mjs` neu erzeugt.
-- **Richtung 14:** das Siegelzeichen auf der Karte erreichte nur 4,42:1.
-- **Quiz:** schnelles Antworten per Zifferntaste und Enter innerhalb der Wendezeit
-  zeigte auf der naechsten Karte einen fokussierten «Weiter»-Knopf; der Zeitgeber
-  ist jetzt an Karte und Runde gebunden.
-- **Quiz:** gesperrte Knoepfe sehen gesperrt aus; Optionen sind nach dem Antworten
-  wirklich gesperrt, die Karte bleibt trotzdem wendbar; das Wenden hat einen
-  eigenen Knopf statt einer Rolle auf der Karte; der Fokus geht auf das Resultat;
-  die Anzahl-Knoepfe melden `aria-pressed`; Zifferntasten mit Strg/Alt/Cmd werden
-  nicht mehr abgefangen; «Runde beenden» fuehrt zurueck zur Auswahl.
-- **Kartenseite:** der Hinweis nennt wieder 58 Designrichtungen und den Standard 58;
-  «Beschnitt zeigen» heisst jetzt «Beschnittlinie zeigen», und der Hinweis erklaert,
-  dass der Beschnitt immer gedruckt wird; die Seite hat eine Beschreibung und einen
-  `<noscript>`-Hinweis.
-- `src/fonts.css` enthaelt Oswald nur noch einmal; `tools/fetch_fonts.py` schreibt
-  nach `src/` statt ins Repository-Root.
-- `.minimax/` steht in `.gitignore`.
+- **Contrasts:** text that previously was not measured at all (answer options B-D,
+  second mode line, areas 2-5, back of the instruction card) is now checked. The
+  correction rules stand as a generated block at the end of `src/variants.css` and
+  are regenerated with `tools/contrast-check.mjs`.
+- **Design 14:** the seal on the card reached only 4.42:1.
+- **Quiz:** fast answering with the number key and Enter within the flip time showed a
+  focused «Weiter» button on the next card; the timer is now bound to the card and the
+  round.
+- **Quiz:** locked buttons look locked; the options are really locked after answering,
+  the card can still be flipped; flipping has its own button instead of a role on the
+  card; the focus goes to the result; the count buttons report `aria-pressed`;
+  number keys with Ctrl/Alt/Cmd are no longer intercepted; «Runde beenden» leads back to
+  the selection.
+- **Card page:** the hint names 58 design directions and the standard 58 again;
+  «Beschnitt zeigen» is now called «Beschnittlinie zeigen», and the hint explains that
+  the bleed is always printed; the page has a description and a `<noscript>` hint.
+- `src/fonts.css` contains Oswald only once; `tools/fetch_fonts.py` writes
+  to `src/` instead of the repository root.
+- `.minimax/` is in `.gitignore`.
 
 ### Removed
-- Fuenf unbenutzte Hintergrundtexte aus `src/explain.js`; die Texte aller 350 Karten bleiben unveraendert.
+- Five unused background texts from `src/explain.js`; the texts of all 350 cards
+  stay unchanged.
+- The outdated `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` is no longer in the
+  repository; the copy lies locally in `_OLD/`.
+- `README.de.md`: the documentation is English only.
 
 ## [v1.1.1] - 2026-12-09
 
 ### Changed
-- **Hintergrundtexte der Rueckseiten neu zugeordnet:** `src/explain.js` ordnet die
-  Texte jetzt pro Kartennummer zu (`window.EXPLAIN_CARD`), von Hand geprueft - ein
-  Text erscheint nur, wenn er sachlich zur Frage passt. Die automatische
-  Stichwort-Suche ist entfernt. Alle 350 Karten tragen jetzt einen passenden Text
-  (vorher 178 Karten mit unpassendem Text, 29 ohne Text).
-- **Bildfragen zeigen die Original-Abbildungen:** Die Karten 55, 110 und 289
-  verwenden die Bilder aus `source/grundkenntnistest-fragen.pdf`
-  (`src/assets/source/`) als Antwortoptionen; auf der Rueckseite zeigt die
-  Antwortplatte das richtige Bild.
-- **Anleitungskarte (Nr. 00):** keine Minikarten mehr auf dem Grafikband und keine
-  Fusszeile; unter «Modi» steht «Team» in der zweiten Zeile.
-- **README:** Kapitel «Known limitations» / «Bekannte Einschraenkungen» entfernt,
-  neue Kartenbeispiele (Bildfrage), Hinweise an den neuen Stand angepasst.
+- **Background texts of the back sides reassigned:** `src/explain.js` now assigns
+  the texts per card number (`window.EXPLAIN_CARD`), checked by hand - a text
+  appears only when it fits the question factually. The automatic keyword search has
+  been removed. All 350 cards now carry a fitting text (previously 178 cards with a
+  text that did not fit, 29 without a text).
+- **Picture questions show the original illustrations:** cards 55, 110 and 289 use the
+  images from `source/grundkenntnistest-fragen.pdf` (`src/assets/source/`) as
+  answer options; on the back the answer plate shows the correct image.
+- **Instruction card (No. 00):** no more mini cards on the graphic band and no footer;
+  under «Modi» the word «Team» is on the second line.
+- **README:** the chapter «Known limitations» / «Bekannte Einschraenkungen» removed,
+  new card examples (picture question), hints adjusted to the new state.
 
 ### Fixed
-- **Druck-PDF neu erzeugt** mit den korrigierten Rueckseitentexten und den
-  Bildfragen-Abbildungen (702 Seiten, 69,5 x 94,9 mm).
+- **Print PDF regenerated** with the corrected back texts and the picture question
+  illustrations (702 pages, 69.5 x 94.9 mm).
 
 ## [v1.1.0] - 2026-12-09
 
 ### Changed
-- **Neuer Hauptordner `grundkenntnistest-zurich`** mit eigenem Git-Repository.
-- **Struktur an die Konventionen des Casio-Projekts angepasst:** `src/` (Anwendung),
-  `04. Documentation/` (Herkunft, Anwendungsdoku), `tools/` (Werkzeuge),
-  `qa_screenshots/` (Proofs), `.github/skills/` (Projekt-Skills),
-  `print/archive/` (alter Build).
-- **Anleitungskarte (Nr. 00) ueberarbeitet:** AUFBAU-Abschnitt, Formatangabe und
-  Einleitungssatz entfernt; Spielablauf und Bereiche als zweispaltige Listen mit
-  Nummern; zwei Minikarten (Frage/Loesung) liegen auf dem Grafikband. Der Text wird
-  nicht mehr vom Autofit verkleinert (vorher 4,4 pt, jetzt 6,4 pt).
-- **Fusszeile der Anleitungskarte:** das Band ist jetzt 18 mm hoch wie auf den
-  Fragenkarten. Dadurch sitzt die Fusszeile auf gleicher Hoehe wie auf allen anderen
-  Karten und auf beiden Seiten der Karte 00.
-- **Rueckseite der Anleitungskarte:** sie traegt dasselbe Grafikband wie die
-  Vorderseite; die Fusszeile lautet `Grundkenntnistest / Anleitung`.
-- **Die Haupt-README ist englisch:** `README.md` (englisch) und
-  `README.de.md` (deutsch), mit Sprachumschalter in beiden Fassungen.
-- **Projektstruktur:** nummerierte Ordner `00. Requirements` bis `05. Go-Live`,
-  `project-status.json`, `CLAUDE.md` und `GEMINI.md` als Verweise auf `AGENTS.md`;
-  `docs/` ist nach `04. Documentation/` verschoben.
-- **Standarddesign ist jetzt 58 (Mosaik)** statt 28 (Velo), mit **weisser Rueckseite**;
-  Platte und Grafikband bleiben farbig.
+- **New main folder `grundkenntnistest-zurich`** with its own git repository.
+- **Structure adapted to the conventions of the Casio project:** `src/` (application),
+  `04. Documentation/` (origin, application documentation), `tools/` (tools),
+  `qa_screenshots/` (proofs), `.github/skills/` (project skills),
+  `print/archive/` (old build).
+- **Instruction card (No. 00) revised:** AUFBAU section, format note and introductory
+  sentence removed; game flow and areas as two-column lists with numbers; two mini cards
+  (question/solution) lie on the graphic band. The text is no longer reduced by the
+  autofit (previously 4.4 pt, now 6.4 pt).
+- **Footer of the instruction card:** the band is now 18 mm high as on the question
+  cards. Thus the footer sits at the same height as on all other cards and on both
+  sides of card 00.
+- **Back of the instruction card:** it carries the same graphic band as the front; the
+  footer reads `Grundkenntnistest / Anleitung`.
+- **The main README is in English:** `README.md` (English) and `README.de.md`
+  (German), with a language switcher in both versions.
+- **Project structure:** numbered folders `00. Requirements` to `05. Go-Live`,
+  `project-status.json`, `CLAUDE.md` and `GEMINI.md` as references to
+  `AGENTS.md`; `docs/` is moved to `04. Documentation/`.
+- **The standard design is now 58 (Mosaic) instead of 28 (Velo)**, with a **white back**;
+  plate and graphic band stay coloured.
 
 ### Added
-- **Ein Banner pro Karte:** H3-Banner in `src/assets/banners/` (3:1), deren Motiv dem
-  Thema der Frage folgt. Zuordnung in `src/banners.js`, Prompts in
-  `tools/banner-prompts.json`. **Alle 350 erzeugt**; die Karten 35-350 stammen aus Blaettern
-  mit je neun Bannern (4K), erzeugt von `tools/generate-banner-sheets.mjs` und zugeschnitten von `tools/slice-sheet.py`.
-- Werkzeuge `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`, `tools/generate-banner-sheets.mjs`, `tools/slice-sheet.py`, `tools/print-pdf.mjs`,
-  `tools/build-banner-map.mjs` und `tools/check-cards.mjs`.
+- **One banner per card:** H3 banners in `src/assets/banners/` (3:1) whose motif
+  follows the topic of the question. Assignment in `src/banners.js`, prompts in
+  `tools/banner-prompts.json`. **All 350 generated**; cards 35-350 come from
+  sheets with nine banners each (4K), generated by `tools/generate-banner-sheets.mjs`
+  and cut by `tools/slice-sheet.py`.
+- Tools `tools/build-banner-prompts.mjs`, `tools/generate-banners.mjs`,
+  `tools/generate-banner-sheets.mjs`, `tools/slice-sheet.py`,
+  `tools/print-pdf.mjs`, `tools/build-banner-map.mjs` and
+  `tools/check-cards.mjs`.
 - Skill `.github/skills/generate-card-banners`.
-- **Verkleinerte Druck-PDF fuer das Repository:**
-  `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (19,9 MB, 702 Seiten),
-  erzeugt von `tools/pdf-small.py`. Die Druck-PDF in voller Aufloesung (234 MB)
-  bleibt lokal, weil GitHub keine Dateien ueber 100 MB annimmt.
-- **Release-Prozess:** `.github/workflows/release.yml` erzeugt aus einem Tag
-  `vX.Y.Z` ein GitHub-Release mit den Hinweisen aus dem passenden CHANGELOG-Abschnitt
-  und der verkleinerten Druck-PDF als Anhang. Der Ablauf steht in
+- **Reduced print PDF for the repository:**
+  `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (19.9 MB, 702 pages),
+  generated by `tools/pdf-small.py`. The print PDF in full resolution (234 MB)
+  stays local, because GitHub does not accept files over 100 MB.
+- **Release process:** `.github/workflows/release.yml` creates from a tag
+  `vX.Y.Z` a GitHub release with the notes from the matching CHANGELOG section
+  and the reduced print PDF as attachment. The procedure is in
   `05. Go-Live/RELEASE.md`.
-- **GitHub-Vorlagen und CI:** Issue- und Pull-Request-Vorlagen,
-  `.github/CONTRIBUTING.md` und `.github/workflows/ci.yml` (Datenpruefung gegen
-  das Original und Syntaxcheck der Skripte).
+- **GitHub templates and CI:** issue and pull request templates,
+  `.github/CONTRIBUTING.md` and `.github/workflows/ci.yml` (data check
+  against the original and syntax check of the scripts).
 
 ### Fixed
-- **Druck-PDF in Design 58:** `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` (702 Seiten, 69,5 x 94,9 mm, ein Banner pro Karte), erzeugt mit `tools/print-pdf.mjs`.
-- **Fusszeile in Richtung 58:** die Rueckseite reservierte 22 mm fuer ein 18 mm hohes Banner, dadurch sass die Fusszeile 4 mm zu hoch. `tools/check-align.mjs` meldet jetzt 0 Abweichungen bei 350 Karten.
-- **`tools/pdfchk.py` erkennt die Kartennummern von Design 58** (`01 /350`).
-- **Design 58, BUND auf der Vorderseite:** gleiches Gold wie auf der Rueckseite.
-- **Design 58, Grafikband auf der Rueckseite:** deckend statt transparent.
-- **Design 58, Kartennummer auf der Rueckseite:** gleiches Blau wie vorne.
-- **Fusszeile der Anleitungskarte war unsichtbar:** der Text war weiss auf weissem
-  Grund gesetzt.
-- **Druck-PDF neu erzeugt:** 702 Seiten, 69,5 x 94,9 mm, mit der ueberarbeiteten
-  Anleitungskarte.
-- **Doppelte Dateinamen in der Banner-Erzeugung:** der Bilddienst benennt Duplikate um (`banner-025 (2).jpg`), und `tools/generate-banners.mjs` speicherte diesen Namen als Schluessel. Die Karten galten dadurch nie als erledigt und wurden in jeder Runde neu erzeugt. Die Schluessel werden jetzt auf den Kartennamen normalisiert.
+- **Print PDF in design 58:** `print/Grundkenntnistest-Zuerich-Karten-V58.pdf`
+  (702 pages, 69.5 x 94.9 mm, one banner per card), generated with
+  `tools/print-pdf.mjs`.
+- **Footer in design 58:** the back reserved 22 mm for an 18 mm high banner, which put
+  the footer 4 mm too high. `tools/check-align.mjs` now reports 0 deviations with
+  350 cards.
+- **`tools/pdfchk.py` recognises the card numbers of design 58** (`01 /350`).
+- **Design 58, BUND on the front:** the same gold as on the back.
+- **Design 58, graphic band on the back:** opaque instead of transparent.
+- **Design 58, card number on the back:** the same blue as in front.
+- **The footer of the instruction card was invisible:** the text was set in white on a
+  white background.
+- **Print PDF regenerated:** 702 pages, 69.5 x 94.9 mm, with the revised instruction
+  card.
+- **Duplicate file names in the banner generation:** the image service renames
+  duplicates (`banner-025 (2).jpg`), and `tools/generate-banners.mjs` stored
+  this name as key. The cards therefore never counted as done and were regenerated in
+  every round. The keys are now normalised to the card name.
 
 ### Added
-- **Fuenf weitere bildbasierte Designrichtungen** `?v=54` (Papierschnitt), `?v=55`
-  (Bauhaus), `?v=56` (Kupferstich), `?v=57` (Scherenschnitt) und `?v=58` (Mosaik).
-  Sie folgen der Sprache von 51/52 auf der Vorderseite und der von 51 auf der
-  Rueckseite und nutzen je sechs neue H3-Grafikbaender in `cardgame/assets/explore/`.
-  Proofs in `cardgame/proof/variants7-h3/`.
-- **Englische README** [README.md](README.md) fuer internationale Leser, mit
-  Sprachumschalter in beiden Fassungen.
+- **Five more image-based design directions** `?v=54` (Papierschnitt), `?v=55`
+  (Bauhaus), `?v=56` (Kupferstich), `?v=57` (Scherenschnitt) and `?v=58`
+  (Mosaik). They follow the style of 51/52 on the front and of 51 on the back and use
+  six new H3 graphic bands each in `cardgame/assets/explore/`. Proofs in
+  `cardgame/proof/variants7-h3/`.
+- **English README** [README.md](README.md) for international readers, with a language
+  switcher in both versions.
 
 
 ### Added
-- **Drei bildbasierte Designrichtungen** `?v=51` (Linolschnitt), `?v=52` (Aquarell) und
-  `?v=53` (Risographie). Jede nutzt einen eigenen Satz von sechs Grafikbaendern in
-  `cardgame/assets/explore/`, erzeugt mit dem MiniMax-Bildmodell H3 (Format 3:1, 2K).
-  Proofs in `cardgame/proof/variants6-h3/`.
-- `deck.js` ordnet Grafiksaetze ueber `VARIANT_ART` der jeweiligen Richtung zu.
+- **Three image-based design directions** `?v=51` (Linolschnitt), `?v=52`
+  (Aquarell) and `?v=53` (Risographie). Each uses its own set of six graphic bands
+  in `cardgame/assets/explore/`, generated with the MiniMax image model H3
+  (format 3:1, 2K). Proofs in `cardgame/proof/variants6-h3/`.
+- `deck.js` assigns graphic sets via `VARIANT_ART` to the respective
+  direction.
 
 
 ### Fixed
-- **Rueckseiten der Richtungen 52-54 hatten einen hellen Grund mit weisser Schrift.**
-  Die Vordergrund-Regel `body[data-v="N"] .face` schlug die Grundregel `.back .face`;
-  jetzt gilt fuer diese Richtungen `background:var(--ink)` auf der Rueckseite.
-- **Die Spielanleitung war in den Bildrichtungen 51-58 unten abgeschnitten.** Das
-  Grafikband belegt 18-20 mm am Kartenrand; jetzt sind Band, Titel und Abstaende
-  der Anleitungskarte verkleinert, sodass der Text vollstaendig sichtbar bleibt.
+- **The back sides of designs 52-54 had a light background with white text.** The
+  foreground rule `body[data-v="N"] .face` overrode the base rule `.back .face`;
+  now `background:var(--ink)` applies on the back for these designs.
+- **The game instructions were cut off at the bottom in the image designs 51-58.** The
+  graphic band occupies 18-20 mm at the card edge; now band, title and spacing of the
+  instruction card are reduced, so that the text stays fully visible.
 
-### Bekannt, aber noch nicht behoben
-- **Hintergrundtexte auf den Rueckseiten sind haeufig falsch.** `explain.js` ordnet
-  die Texte ueber eine reine Teilstring-Suche zu. 178 von 350 Karten (51 %) erhalten
-  einen sachlich nicht passenden Text, 29 Karten gar keinen. Details in
+### Known, but not yet fixed
+- **The background texts on the back sides are often wrong.** `explain.js` assigns
+  the texts via a pure substring search. 178 of 350 cards (51 %) get a text that does
+  not fit factually, 29 cards none at all. Details in
   [README.md](README.md#bekannte-einschraenkungen).
-- Kein Ausschiessen der Karten-PDF auf A4-Boegen.
+- No exclusion of the card PDF on A4 sheets.
 
 ## [v1.0.0] - 2026-12-08
 
-Erste oeffentliche Fassung. Der Kartenbestand selbst ist unveraendert gegenueber dem
-Stand vom 11.10.2026.
+First public version. The card stock itself is unchanged compared with the state of
+11.10.2026.
 
 ### Added
-- **Kartenspiel mit 350 Fragen** aus dem kantonalen Grundkenntnistest, woertlich
-  uebernommen: 1.1 (99), 1.2 (17), 1.3 (11), 2.1 (68), 2.2 (4), 2.3 (9), 3.1 (38),
-  3.2 (10), 4.1 (32), 4.2 (16), 5.1 (37), 5.2 (9). Ebenen: Bund 274, Kanton 56,
+- **Card game with 350 questions** from the cantonal Grundkenntnistest, taken over
+  verbatim: 1.1 (99), 1.2 (17), 1.3 (11), 2.1 (68), 2.2 (4), 2.3 (9), 3.1 (38),
+  3.2 (10), 4.1 (32), 4.2 (16), 5.1 (37), 5.2 (9). Levels: Bund 274, Kanton 56,
   Gemeinde 20.
-- **Druckfertige PDF** mit 702 Seiten im Format 69,5 x 94,9 mm
-  (63,5 x 88,9 mm netto + 3 mm Beschnitt).
-- **Renderer** (`deck.js`) mit Filtern nach Bereich und Ebene, Beschnitt- und
-  Schnittmarken-Anzeige, waehlbaren Rueckseiten und Autofit, der Kopf- und Fusszeile
-  auf Vorder- und Rueckseite auf gleicher Hoehe haelt.
-- **50 Designrichtungen** (`variants.css`, `?v=1..50`) samt Vergleichsboegen in
-  `cardgame/proof/`.
-- **Datenpruefung** `verify-quiz-cards`: Wort-fuer-Wort-Abgleich der Kartendaten
-  gegen das Original-PDF. Stand: 350 Datensaetze, 350 Karten, 0 Abweichungen,
-  15 Hinweise (drei Bildfragen).
-- **Werkzeuge** fuer Render, PDF-Export, Layoutmessung und PDF-Pruefung
+- **Print-ready PDF** with 702 pages in the format 69.5 x 94.9 mm
+  (63.5 x 88.9 mm net + 3 mm bleed).
+- **Renderer** (`deck.js`) with filters by area and level, bleed and crop mark
+  display, selectable back sides and autofit, which keeps the header and the footer at
+  the same height on the front and the back.
+- **50 design directions** (`variants.css`, `?v=1..50`) including comparison
+  sheets in `cardgame/proof/`.
+- **Data check** `verify-quiz-cards`: word-for-word comparison of the card data
+  against the original PDF. State: 350 records, 350 cards, 0 deviations, 15 hints (three
+  picture questions).
+- **Tools** for rendering, PDF export, layout measurement and PDF checking
   (`cardgame/tools/`).
-- **Dokumentation**: README, SOURCES, AGENTS, CHANGELOG, LICENSE.
+- **Documentation**: README, SOURCES, AGENTS, CHANGELOG, LICENSE.
 
 ### Changed
-- **Designrichtung 28 (Velo) ist jetzt der Standard.** `index.html` setzt
-  `data-v="28"`; damit entspricht die Seite der ausgelieferten PDF. `?v=1..50`
-  waehlt weiterhin eine andere Richtung, `?v=0` zeigt das Grunddesign.
-- **Druckhinweis in der Oberflaeche korrigiert.** Der alte Text nannte A4, Duplex und
-  Seitenflip an der kurzen Kante - das stimmt nicht zur Druckgeometrie
-  (`@page{size:69.5mm 94.9mm}`, eine Karte pro Seite). Der Hinweis beschreibt jetzt
-  das tatsaechliche Verhalten.
+- **Design direction 28 (Velo) is now the standard.** `index.html` sets
+  `data-v="28"`; thus the page corresponds to the delivered PDF. `?v=1..50`
+  still selects another direction, `?v=0` shows the base design.
+- **Print hint in the interface corrected.** The old text named A4, duplex and page
+  flip at the short edge - that does not match the print geometry
+  (`@page{size:69.5mm 94.9mm}`, one card per page). The hint now describes the
+  actual behaviour.
 
 ### Fixed
-- **`cardgame/README.md` war unlesbar** (716 KB Muelltext) und wurde neu geschrieben.
-- **Leere Datei `$null`** im Projektstamm entfernt.
+- **`cardgame/README.md` was unreadable** (716 KB of junk text) and has been
+  rewritten.
+- **Empty file `$null`** in the project root removed.
 
 ### Notes
-- `cardgame/print/Grundkenntnistest-Zuerich-Karten-v28.pdf` ist ein aelterer Build
-  mit 696 Seiten (06.10.2026), dem drei Karten fehlen. Er bleibt als Entwurfsgeschichte
-  erhalten; die aktuelle Datei liegt in `print/`.
-- `align.json` ist ein generierter Pruefbericht und in `.gitignore` ausgenommen.
+- `cardgame/print/Grundkenntnistest-Zuerich-Karten-v28.pdf` is an older build
+  with 696 pages (06.10.2026) to which three cards are missing. It is kept as build
+  history; the current file lies in `print/`.
+- `align.json` is a generated test report and excluded in `.gitignore`.

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Erzeugt play/pages.js aus dem Original-Fragenkatalog.
+"""Creates play/pages.js from the original question catalogue.
 
-Voraussetzung ist source.json aus extract_source.py:
+Prerequisite is source.json from extract_source.py:
 
   python .github/skills/verify-quiz-cards/scripts/extract_source.py \
       source/grundkenntnistest-fragen.pdf --out source.json
-  python tools/build-pages.py            # schreibt play/pages.js
-  python tools/build-pages.py tmp.js     # schreibt woanders hin (zum Vergleichen)
+  python tools/build-pages.py            # writes play/pages.js
+  python tools/build-pages.py tmp.js     # writes elsewhere (for comparison)
 
-Der Exit-Code ist 1, wenn eine Frage nicht gefunden wird oder die Seitenfolge
-nicht monoton ist.
+The exit code is 1 if a question is not found or the page sequence is not
+monotonic.
 """
 import json, os, re, sys, unicodedata
 import pymupdf
@@ -66,6 +66,6 @@ lines = [
 with open(OUT, "w", encoding="utf-8") as f:
     f.write("\n".join(lines) + "\n")
 
-print("geschrieben:", OUT)
-print("Karten:", len(mapping), "ohne Treffer:", nohit, "nicht monoton:", bad)
+print("written:", OUT)
+print("Cards:", len(mapping), "without match:", nohit, "not monotonic:", bad)
 sys.exit(1 if (nohit or bad) else 0)
