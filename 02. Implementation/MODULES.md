@@ -8,7 +8,7 @@ Wo im Repository was liegt und welche Datei welche Aufgabe hat.
 | :--- | :--- |
 | `index.html` | Einstieg, Bedienleiste, Script-Einbindung, setzt `data-v` |
 | `deck.js` | Parser, Renderer, Filter, Autofit, Drucklogik, Anleitungskarte |
-| `explain.js` | Hintergrundtexte fuer die Rueckseiten, Zuordnung ueber Stichworte |
+| `explain.js` | Hintergrundtexte fuer die Rueckseiten, Zuordnung pro Kartennummer |
 | `style.css` | Grunddesign, Druckgeometrie, Schnittmarken |
 | `variants.css` | 58 Designrichtungen, gekapselt ueber `body[data-v="N"]` |
 | `fonts.css` | `@font-face`, erzeugt von `tools/fetch_fonts.py` |
@@ -20,6 +20,17 @@ Wo im Repository was liegt und welche Datei welche Aufgabe hat.
 | `assets/art/` | 6 Platten, derzeit nicht referenziert |
 | `assets/fonts/` | 29 Schriftdateien, 16 Familien |
 
+## play/ - Quiz-App
+
+| Datei | Rolle |
+| :--- | :--- |
+| `index.html` | Einstieg, drei Bildschirme (Auswahl, Karte, Resultat) |
+| `game.js` | Rundenlogik, Wende-Animation, Tastatur, Auswertung |
+| `game.css` | Gestaltung der Quiz-Karte im Stil der Druckkarte |
+| `pages.js` | Seitenzahl jeder Frage im Original-PDF, erzeugt von `tools/build-pages.py` |
+
+Die Quiz-App laedt `src/data/*.js`, `src/explain.js` und `src/banners.js` direkt.
+
 ## tools/ - Werkzeuge
 
 | Datei | Zweck |
@@ -27,8 +38,11 @@ Wo im Repository was liegt und welche Datei welche Aufgabe hat.
 | `print-pdf.mjs` | Druck-PDF aus der Seite erzeugen (Chrome, CDP) |
 | `pdf-small.py` | verkleinerte Kopie der Druck-PDF fuer das Repository |
 | `pdfchk.py` | Seitenzahl, Format und Kartennummern einer PDF pruefen |
-| `check-cards.mjs` | Ueberlauf der Kartenflaechen pruefen |
-| `check-align.mjs` | Hoehe von Kopf- und Fusszeile auf beiden Seiten pruefen |
+| `check-cards.mjs` | Ueberlauf der Kartenflaechen und inneren Kaesten pruefen (`N=350` fuer den ganzen Satz) |
+| `check-content.mjs` | Hintergrundtexte und Banner-Dateien ohne Browser pruefen |
+| `build-pages.py` | `play/pages.js` aus dem Original-Fragenkatalog erzeugen |
+| `check-align.mjs` | Hoehe von Kopf- und Fusszeile auf beiden Seiten pruefen (`VL`, `N`) |
+| `contrast-check.mjs` | Textkontraste aller Textelemente einer Richtung an den gerenderten Pixeln messen, unsichtbare Zeichen melden, Korrekturregeln erzeugen |
 | `probe.mjs` | Diagnose des Autofit |
 | `shot.mjs` | Seite laden, PNG- und PDF-Export |
 | `variants.mjs` | dieselbe Karte in allen Designrichtungen rendern |
@@ -49,6 +63,13 @@ Wo im Repository was liegt und welche Datei welche Aufgabe hat.
 | `Grundkenntnistest-Zuerich-Karten-V58.pdf` | aktuelle PDF in voller Aufloesung, nicht im Repository |
 | `Grundkenntnistest-Zuerich-Karten-V28.pdf` | veraltet, Design 28 ohne Kartenbanner |
 | `archive/` | aelterer Build mit 696 Seiten |
+
+## _OLD/ - Stand vor der Revision vom 10.12.2026
+
+Kopien der 25 Dateien, die die Revision geaendert hat, im Stand des Commits
+`efa6a58` (gleiche Pfade wie im Repository), dazu die vorherige verkleinerte
+Druck-PDF. Nur als Referenz; keine Seite, kein Werkzeug und keine Pruefung
+verwendet den Ordner. Beschreibung in `_OLD/INFO.md`.
 
 ## source/ - amtliche Originaldokumente
 

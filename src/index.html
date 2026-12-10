@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grundkenntnistest Zürich — Kartenspiel</title>
+<meta name="description" content="Kartenspiel mit allen 350 Fragen des kantonalen Grundkenntnistests im Einbürgerungsverfahren des Kantons Zürich, druckfertig im Format 63,5 × 88,9 mm.">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="variants.css">
@@ -11,6 +12,13 @@
 <!-- data-v="58" = Designrichtung «Mosaik» (Standard, entspricht print/).
      ?v=0 zeigt das Grunddesign, ?v=1..58 die übrigen Richtungen. -->
 <body data-v="58">
+
+<noscript>
+  <p style="padding:20px;font-family:sans-serif">
+    Dieses Kartenspiel wird im Browser erzeugt und braucht JavaScript.
+    Bitte aktivieren Sie JavaScript und laden Sie die Seite neu.
+  </p>
+</noscript>
 
 <!-- ======================= SCREEN UI ======================= -->
 <header class="ui" id="ui">
@@ -38,7 +46,7 @@
       </select>
     </label>
 
-    <label class="chk"><input type="checkbox" id="optBleed" checked> Beschnitt zeigen</label>
+    <label class="chk"><input type="checkbox" id="optBleed" checked> Beschnittlinie zeigen</label>
     <label class="chk"><input type="checkbox" id="optMarks" checked> Schnittmarken</label>
     <label class="chk"><input type="checkbox" id="optBacks" checked> Rückseiten</label>
 
@@ -49,7 +57,8 @@
     <strong>Drucken / PDF</strong> erzeugt <strong>eine Karte pro Seite</strong> im Format
     <strong>69,5 × 94,9 mm</strong> (63,5 × 88,9 mm netto + 3 mm Beschnitt).
     Ränder <strong>keine</strong>, Skalierung <strong>100 %</strong>.
-    Designrichtung: <code>?v=1…50</code> · Standard ist <code>28</code> (Velo) · <code>?v=0</code> = Grunddesign.
+    Der Beschnitt von 3 mm wird immer gedruckt; die gestrichelte Linie zeigt nur das Nettoformat.
+    Designrichtung: <code>?v=1…58</code> · Standard ist <code>58</code> (Mosaik) · <code>?v=0</code> = Grunddesign.
   </p>
 </header>
 

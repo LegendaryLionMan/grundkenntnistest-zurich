@@ -41,7 +41,7 @@ laufen deshalb nur lokal.
 
 - `align.json` und `source.json` (generierte Pruefberichte)
 - die grosse Druck-PDF `print/Grundkenntnistest-Zuerich-Karten-V58.pdf`
-  (233 MB; GitHub nimmt keine Dateien ueber 100 MB). Im Repository liegt
+  (234 MB; GitHub nimmt keine Dateien ueber 100 MB). Im Repository liegt
   `...-V58-klein.pdf`, erzeugt von `tools/pdf-small.py`.
 - `tools/.demo/`, `tools/.sheets/` und andere Laufzeitdateien
 - `__pycache__/`, `node_modules/`, Editor- und Betriebssystemdateien

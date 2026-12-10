@@ -292,8 +292,8 @@
         '<div style="font-size:13pt; font-weight:700; line-height:1.1; letter-spacing:-.02em">' +
           'Grundkenntnistest<br>Zürich</div>' +
         '<div style="width:26mm; height:1.4mm; background:var(--red); margin:4mm 0 3mm"></div>' +
-        '<div style="font-size:5.8pt; letter-spacing:.14em; text-transform:uppercase; ' +
-          'color:var(--grey-60)">Kanton Zürich<br>' +
+        '<div class="rbsub" style="font-size:5.8pt; letter-spacing:.14em; text-transform:uppercase">' +
+          'Kanton Zürich<br>' +
           'Einbürgerungsverfahren · ' + ALL.length + ' Fragen</div>' +
         '</div>' +
       '</div></div>';
@@ -332,6 +332,10 @@
     for (var i = 0; i < boxes.length; i++) {
       var b = boxes[i];
       if (b.scrollHeight > b.clientHeight + 0.5) return true;
+      /* Auch waagerecht pruefen: lange Woerter (z. B. ARBEITSLOSENVERSICHERUNG)
+         laufen sonst ueber den Kartenrand, weil der Text nicht umbricht.
+         Kopf und Fuss bleiben aussen vor: sie skalieren nicht mit (Regel 5). */
+      if (b.scrollWidth > b.clientWidth + 0.5) return true;
     }
     return false;
   }
@@ -339,10 +343,11 @@
   /* Shrink text until every card face fits inside the trim area.
      Front and back of one card always get the SAME factor, so header and
      footer stay on exactly the same line on both sides. */
-  function autofit() {
+  function autofit(skipFitted) {
     var cards = document.querySelectorAll('.card');
     var tight = 0;
     for (var c = 0; c < cards.length; c++) {
+      if (skipFitted && cards[c].getAttribute('data-fit')) continue;
       var faces = cards[c].querySelectorAll('.face');
       if (!faces.length) continue;
       // kleinsten Faktor bestimmen, der für BEIDE Seiten reicht
@@ -362,35 +367,65 @@
       for (var g = 0; g < faces.length; g++) {
         faces[g].style.setProperty('--fit', fit);
       }
+      cards[c].setAttribute('data-fit', fit);
       if (fit < 1) tight++;
     }
     return tight;
   }
 
+  /* Alle Karten werden ein einziges Mal gebaut und danach nur noch umgehaengt.
+     Ein Filterwechsel baut kein Markup neu und rechnet keinen Autofit: der
+     Faktor --fit bleibt an den Kaesten stehen, die Nummern werden nur
+     ueberschrieben. So bleibt der Wechsel auch bei 350 Karten fluessig. */
+  var BUILT = { fronts: {}, backs: {}, rules: null, rulesBack: null };
+
+  function holder(html) {
+    var t = document.createElement('template');
+    t.innerHTML = html;
+    return t.content.firstElementChild;
+  }
+
+  function build() {
+    var base = renumber(ALL);
+    BUILT.rules = holder(rules());
+    BUILT.rulesBack = holder(rulesBack());
+    base.forEach(function (c, i) {
+      BUILT.fronts[c.id] = holder(front(c, i));
+      BUILT.backs[c.id] = holder(back(c, i));
+    });
+  }
+
+  function setNumber(cardEl, n, total) {
+    var num = cardEl.querySelector('.num');
+    if (!num) return;
+    if (num.firstChild && num.firstChild.nodeType === 3) num.firstChild.nodeValue = pad(n);
+    var tot = num.querySelector('.tot');
+    if (tot) tot.textContent = '/' + pad(total);
+  }
+
   function render() {
-    var list = renumber(visible());
+    var list = visible();
     if (LIMIT > 0) list = list.slice(0, LIMIT);
-    var html = '';
-    html += rules();
-    list.forEach(function (c, i) { html += front(c, i); });
-    if (document.getElementById('optBacks').checked) {
-      list.forEach(function (c, i) { html += back(c, i); });
-      html += rulesBack();
+    var backsOn = document.getElementById('optBacks').checked;
+    var frag = document.createDocumentFragment();
+    frag.appendChild(BUILT.rules);
+    list.forEach(function (c) { frag.appendChild(BUILT.fronts[c.id]); });
+    if (backsOn) {
+      list.forEach(function (c) { frag.appendChild(BUILT.backs[c.id]); });
+      frag.appendChild(BUILT.rulesBack);
     }
-    sheet.innerHTML = html;
+    sheet.textContent = '';
+    sheet.appendChild(frag);
+    list.forEach(function (c, i) {
+      setNumber(BUILT.fronts[c.id], i + 1, list.length);
+      if (backsOn) setNumber(BUILT.backs[c.id], i + 1, list.length);
+    });
     elCount.textContent = list.length + ' Fragenkarten + 1 Anleitungskarte';
     var tc = document.getElementById('totalCards');
     if (tc) tc.textContent = ALL.length;
-    autofit();
-    /* Wichtig: beim ersten Durchlauf sind die Schriften evtl. noch nicht
-       geladen (font-display:swap). Erst danach stimmen die Zeilenhoehen.
-       Sonst misst der Autofit die Ersatzschrift und der Text schneidet ab. */
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        autofit();
-        document.body.setAttribute('data-fitted', '1');
-      });
-    }
+    /* Nur Karten messen, die noch keinen Faktor haben: nach dem ersten Aufbau
+       und nach dem Laden der Schriften sind das keine mehr. */
+    autofit(true);
   }
 
   /* ------------------------------------------------------------ controls */
@@ -417,7 +452,7 @@
     window.print();
   });
 
-  /* ?v=1..50 — Designrichtung wählen. Standard ist 28 (Velo) und steht
+  /* ?v=1..58 — Designrichtung wählen. Standard ist 58 (Mosaik) und steht
      als data-v bereits in index.html. ?v=0 zeigt das Grunddesign. */
   var qs = new URLSearchParams(location.search);
   if (qs.get('v') === '0') document.body.removeAttribute('data-v');
@@ -427,5 +462,15 @@
   var LIMIT = parseInt(qs.get('n'), 10);
 
   document.body.classList.add('crop');
+  build();
   render();
+  /* Wichtig: beim ersten Durchlauf sind die Schriften evtl. noch nicht geladen
+     (font-display:swap). Erst danach stimmen die Zeilenhoehen. Sonst misst der
+     Autofit die Ersatzschrift und der Text schneidet ab. */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      autofit();
+      document.body.setAttribute('data-fitted', '1');
+    });
+  }
 })();

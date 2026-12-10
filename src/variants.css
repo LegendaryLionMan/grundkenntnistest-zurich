@@ -90,6 +90,10 @@ body[data-v="2"] .ft .ch{ background:#E8340A; color:#fff; padding:.6mm 1.4mm; }
 body[data-v="2"] .plate{ background:#1B4DB1; color:#fff; border-radius:0; }
 body[data-v="2"] .plate .ans .kk{ background:#FFC400; color:#141414; border-color:#FFC400; }
 body[data-v="2"] .back .opts .opt.correct{ background:#FFC400; border-color:#141414; }
+/* Anleitungskarte: der Textblock oben rechts ("Spielanleitung", "Kurz erklärt")
+   ragt über die Diagonale des Dreiecks. Blau auf Blau ist unsichtbar, Weiss auf
+   dem hellen Grund ebenso: auf dieser Karte entfällt das Dreieck. */
+body[data-v="2"] .card.rules .face::before{ display:none; }
 
 /* ========== 3 · HERBARIUM ------------------------------------------------
    Naturkunde-Bogen: Papier, Salbei, Terrakotta, feine Botanik             */
@@ -615,7 +619,7 @@ body[data-v="14"] .ft{ border-top:.4pt solid #E0CFD6; color:#A8969D; letter-spac
 body[data-v="14"] .ft .ch{ color:#B5547A; }
 body[data-v="14"] .face::after{
   content:"春"; position:absolute; right:var(--safe); bottom:var(--safe);
-  width:6.4mm; height:6.4mm; background:#B5547A; color:#FDF8F8;
+  width:6.4mm; height:6.4mm; background:#B5547A; color:#FFFFFF;
   display:flex; align-items:center; justify-content:center;
   font-family:'Shippori Mincho',serif; font-size:calc(4pt * var(--fit)); border-radius:.6mm;
 }
@@ -666,6 +670,15 @@ body[data-v="16"] .face{
     repeating-linear-gradient(90deg, rgba(255,92,214,.14) 0 .5px, transparent .5px 8mm),
     linear-gradient(#1B0B33 0%, #4B1E7A 48%, #FF5CD6 100%);
   color:#F7ECFF; padding-bottom:calc(var(--safe) + 10mm);
+}
+/* Anleitungskarte und ihre Rueckseite: der helle Verlaufsanteil traegt die weisse
+   Schrift nicht (3,94:1 bei #BD45B4). Die beiden textreichen Karten enden
+   deshalb in einem dunkleren Magenta. */
+body[data-v="16"] .card.rules .face,
+body[data-v="16"] .card.back.rules .face{
+  background:
+    repeating-linear-gradient(90deg, rgba(255,92,214,.14) 0 .5px, transparent .5px 8mm),
+    linear-gradient(#1B0B33 0%, #4B1E7A 48%, #A83CA6 100%);
 }
 body[data-v="16"] .face::before{
   content:""; position:absolute; left:0; right:0; bottom:0; height:14mm;
@@ -785,6 +798,13 @@ body[data-v="19"] .face::before{
 }
 body[data-v="19"] .art{ display:none; }
 body[data-v="19"] .face{ padding-right:calc(var(--safe) + 12mm); }
+/* Anleitungskarte: das Warnband ist schmaler, damit die zweite Spalte der Bereiche
+   nicht in die Streifen laeuft; dort waere schwarze Schrift auf schwarzem
+   Streifen unsichtbar und der Rest des Wortes abgeschnitten. */
+body[data-v="19"] .card.rules .face::before,
+body[data-v="19"] .card.back.rules .face::before{ width:7mm; }
+body[data-v="19"] .card.rules .face,
+body[data-v="19"] .card.back.rules .face{ padding-right:calc(var(--safe) + 5mm); }
 body[data-v="19"] .hd{ border-bottom:1.4mm solid #0B0B0B; }
 body[data-v="19"] .num{
   font-size:calc(30pt * var(--fit)); color:#0B0B0B; line-height:.84; letter-spacing:-.04em;
@@ -1091,6 +1111,9 @@ body[data-v="26"] .face::after{
   display:flex; align-items:center; justify-content:center;
   font-family:'Shippori Mincho',serif; font-size:calc(3.8pt*var(--fit)); border-radius:.5mm;
 }
+/* Das Siegel unten rechts (6 mm) liegt über dem rechten Fusslabel: das Label
+   rückt um 9 mm nach links, damit es nicht unter dem Siegel verschwindet. */
+body[data-v="26"] .ft{ padding-right:9mm; }
 body[data-v="26"] .plate{ background:#0066CC; color:#FAFAF6; }
 body[data-v="26"] .plate .ans .kk{ border-color:#FAFAF6; color:#FAFAF6; }
 body[data-v="26"] .ex{ background:#F1F6FB; border-left-color:#0066CC; color:#12242E; }
@@ -1220,8 +1243,8 @@ body[data-v="30"] .opt{
   font-size:calc(7.5pt*var(--fit)); padding:calc(1mm*var(--fit)) calc(1.6mm*var(--fit));
 }
 body[data-v="30"] .opt .k{ background:#0066CC; color:#fff; width:4mm; height:4mm; }
-body[data-v="30"] .ft{ border-top:.5mm solid rgba(255,255,255,.75); color:#fff; font-weight:700; }
-body[data-v="30"] .ft .ch{ color:#FFD400; }
+body[data-v="30"] .ft{ border-top:.5mm solid rgba(255,255,255,.75); color:#00263F; font-weight:700; }
+body[data-v="30"] .ft .ch{ color:#00263F; }
 body[data-v="30"] .plate{ background:#fff; color:#002B5C; }
 body[data-v="30"] .plate .ans .kk{ background:#DA291C; color:#fff; border-color:#DA291C; }
 body[data-v="30"] .ex{ background:rgba(0,32,82,.7); border-left-color:#FFD400; color:#EAF4FF; }
@@ -1255,9 +1278,20 @@ body[data-v="27"] .face{
 }
 body[data-v="28"] .face{ background:#FFFFFF; color:#0D1B2A; border:2.4mm solid #0066CC; }
 body[data-v="29"] .face{ background:#F7FAFD; color:#0D1B2A; border:1.4mm solid #00407C; }
+/* Der helle Teil des Verlaufs beginnt weiter oben (40 % statt 58 %): unten
+   erreicht weisse Schrift sonst nur 4,1:1 und dunkle Schrift auf dem mittleren
+   Blau nur 3,3:1. Der Fuss ist deshalb dunkelblau wie die Antwortzeilen. */
 body[data-v="30"] .face{
-  background:linear-gradient(160deg,#00407C 0%, #0066CC 58%, #7AB6E2 100%);
+  background:linear-gradient(160deg,#00407C 0%, #0066CC 40%, #7AB6E2 100%);
   color:#FFFFFF; border:2.4mm solid #002B5C;
+}
+
+/* Anleitungskarte und ihre Rueckseite: der helle Anteil des Verlaufs traegt weder
+   weisse noch gelbe Schrift (4,15:1 bei #267FD3). Die beiden textreichen Karten
+   bleiben deshalb im dunklen Teil des Verlaufs. */
+body[data-v="30"] .card.rules .face,
+body[data-v="30"] .card.back.rules .face{
+  background:linear-gradient(160deg,#003A70 0%, #0057B0 45%, #1A6FC4 100%);
 }
 /* Voller Rahmen auf der Rückseite ebenfalls */
 body[data-v="21"] .back .face{ border-color:#00407C; }
@@ -1567,7 +1601,10 @@ body[data-v="38"] .plate .ans .kk{
 body[data-v="38"] .ex{ background:#F4F9FE; border-left-color:#0066CC; color:#0D1B2A; }
 body[data-v="38"] .exl{ color:#0066CC; }
 body[data-v="38"] .back .face{ border-color:#00407C; }
-body[data-v="38"] .face{ background:linear-gradient(45deg, #FFFFFF 0 76%, #DA291C 76%, #DA291C 77.4%, #EAF4FE 77.4% 100%); }
+/* Das rote Diagonalband kreuzte Frage und Titel der Anleitungskarte: rote
+   Schrift auf rotem Band war unsichtbar (1,1:1). Das Band entfaellt, die helle
+   Diagonale bleibt. */
+body[data-v="38"] .face{ background:linear-gradient(45deg, #FFFFFF 0 76%, #EAF4FE 76% 100%); }
 
 /* ---------- 39 kiesel ---------------------------------------- */
 body[data-v="39"]{
@@ -1972,7 +2009,7 @@ body[data-v="51"]{
   font-family:'Barlow Condensed','Arial Narrow',sans-serif;
 }
 body[data-v="51"] .face{ padding:4.4mm 4.4mm calc(var(--safe) + 18mm); }
-body[data-v="51"] .back .face{ padding-bottom:calc(var(--safe) + 22mm); }
+body[data-v="51"] .back .face{ padding-bottom:calc(var(--safe) + 18mm); }
 body[data-v="51"] .art{ height:18mm; border-top:1.8mm solid #0E2444; }
 body[data-v="51"] .hd{ border-bottom:1.4mm solid #0E2444; }
 body[data-v="51"] .num{
@@ -2003,7 +2040,7 @@ body[data-v="52"]{
   font-family:'Cormorant Garamond',Georgia,serif;
 }
 body[data-v="52"] .face{ padding:5mm 5mm calc(var(--safe) + 20mm); background:#FCFCFA; }
-body[data-v="52"] .back .face{ padding-bottom:calc(var(--safe) + 22mm); background:var(--ink); }
+body[data-v="52"] .back .face{ padding-bottom:calc(var(--safe) + 20mm); background:var(--ink); }
 body[data-v="52"] .art{ height:20mm; border-top:.4mm solid #C8473A; }
 body[data-v="52"] .hd{ border-bottom:.3mm solid #22384A; }
 body[data-v="52"] .num{
@@ -2034,7 +2071,7 @@ body[data-v="53"]{
   font-family:'IBM Plex Mono',monospace;
 }
 body[data-v="53"] .face{ padding:4.6mm 4.6mm calc(var(--safe) + 18mm); background:#F6F1E7; }
-body[data-v="53"] .back .face{ padding-bottom:calc(var(--safe) + 22mm); background:var(--ink); }
+body[data-v="53"] .back .face{ padding-bottom:calc(var(--safe) + 18mm); background:var(--ink); }
 body[data-v="53"] .art{ height:18mm; border-top:1.2mm solid #E0452F; mix-blend-mode:multiply; }
 body[data-v="53"] .hd{ border-bottom:.8mm solid #1B2A4A; }
 body[data-v="53"] .num{
@@ -2072,7 +2109,7 @@ body[data-v="54"]{
   font-family:'Fredoka',Verdana,sans-serif;
 }
 body[data-v="54"] .face{ padding:5mm 5mm calc(var(--safe) + 20mm); background:#FBFAF7; }
-body[data-v="54"] .back .face{ padding-bottom:calc(var(--safe) + 22mm); background:var(--ink); }
+body[data-v="54"] .back .face{ padding-bottom:calc(var(--safe) + 20mm); background:var(--ink); }
 body[data-v="54"] .art{ height:20mm; border-top:.5mm solid #D6453A; }
 body[data-v="54"] .hd{ border-bottom:.4mm solid #1F3347; }
 body[data-v="54"] .num{
@@ -2103,7 +2140,7 @@ body[data-v="55"]{
   font-family:'Barlow Condensed','Arial Narrow',sans-serif;
 }
 body[data-v="55"] .face{ padding:4.4mm 4.4mm calc(var(--safe) + 18mm); }
-body[data-v="55"] .back .face{ padding-bottom:calc(var(--safe) + 22mm); }
+body[data-v="55"] .back .face{ padding-bottom:calc(var(--safe) + 18mm); }
 body[data-v="55"] .art{ height:18mm; border-top:2.2mm solid #141414; }
 body[data-v="55"] .hd{ border-bottom:1.6mm solid #141414; }
 body[data-v="55"] .num{
@@ -2134,7 +2171,7 @@ body[data-v="56"]{
   font-family:'Shippori Mincho',Georgia,serif;
 }
 body[data-v="56"] .face{ padding:5mm 5mm calc(var(--safe) + 20mm); background:#FAF6EC; }
-body[data-v="56"] .back .face{ padding-bottom:calc(var(--safe) + 22mm); background:var(--ink); }
+body[data-v="56"] .back .face{ padding-bottom:calc(var(--safe) + 20mm); background:var(--ink); }
 body[data-v="56"] .art{ height:20mm; border-top:.4mm solid #9C4A2A; }
 body[data-v="56"] .hd{ border-bottom:.3mm solid #2B1E14; }
 body[data-v="56"] .num{
@@ -2165,7 +2202,7 @@ body[data-v="57"]{
   font-family:'Oswald','Arial Narrow',sans-serif;
 }
 body[data-v="57"] .face{ padding:4.4mm 4.4mm calc(var(--safe) + 18mm); }
-body[data-v="57"] .back .face{ padding-bottom:calc(var(--safe) + 22mm); }
+body[data-v="57"] .back .face{ padding-bottom:calc(var(--safe) + 18mm); }
 body[data-v="57"] .art{ height:18mm; border-top:1.8mm solid #111111; }
 body[data-v="57"] .hd{ border-bottom:1.4mm solid #111111; }
 body[data-v="57"] .num{
@@ -2205,10 +2242,10 @@ body[data-v="58"] .num{
 }
 body[data-v="58"] .num .tot{
   display:inline; margin-top:0; margin-left:1.6mm;
-  font-family:'Zen Kaku Gothic New',sans-serif; font-weight:700; color:#A37C14;
+  font-family:'Zen Kaku Gothic New',sans-serif; font-weight:700; color:#86650F;
 }
 body[data-v="58"] .tag{ color:#1F3A6E; font-weight:700; letter-spacing:.2em; }
-body[data-v="58"] .tag .lv{ color:#A37C14; }
+body[data-v="58"] .tag .lv{ color:#86650F; }
 body[data-v="58"] .q{ font-weight:700; font-size:calc(9.2pt*var(--fit)); line-height:1.24; }
 body[data-v="58"] .opts{ flex:1 0 auto; gap:calc(1.2mm*var(--fit)); }
 body[data-v="58"] .opt{
@@ -2218,7 +2255,7 @@ body[data-v="58"] .opt{
 }
 body[data-v="58"] .opt .k{ background:#1F3A6E; border-radius:0; }
 body[data-v="58"] .ft{ border-top:.5mm solid #14213D; color:#14213D; font-weight:700; }
-body[data-v="58"] .ft .ch{ color:#A37C14; }
+body[data-v="58"] .ft .ch{ color:#86650F; }
 body[data-v="58"] .plate{ background:#1F3A6E; }
 body[data-v="58"] .ex{ border-left-color:#C9A227; }
 
@@ -2229,14 +2266,14 @@ body[data-v="58"] .back .face{ background:#FFFFFF; color:#14213D; }
 body[data-v="58"] .back .art{ border-top-color:#14213D; opacity:1; }
 body[data-v="58"] .back .hd{ border-bottom-color:#14213D; }
 body[data-v="58"] .back .num{ color:#1F3A6E; }
-body[data-v="58"] .back .num .tot{ color:#A37C14; }
+body[data-v="58"] .back .num .tot{ color:#86650F; }
 body[data-v="58"] .back .tag{ color:#1F3A6E; }
-body[data-v="58"] .back .tag .lv{ color:#A37C14; }
+body[data-v="58"] .back .tag .lv{ color:#86650F; }
 body[data-v="58"] .back .ft{ border-top-color:#14213D; color:#14213D; }
-body[data-v="58"] .back .ft .ch{ color:#A37C14; }
+body[data-v="58"] .back .ft .ch{ color:#86650F; }
 body[data-v="58"] .plate{ background:#1F3A6E; color:#FFFFFF; }
 body[data-v="58"] .ex{ background:rgba(20,33,61,.05); color:#14213D; border-left-color:#C9A227; }
-body[data-v="58"] .exl{ color:#A37C14; }
+body[data-v="58"] .exl{ color:#86650F; }
 /* ---------- Regelkarte in den Bildrichtungen 51-58 -----------------------
    Diese Richtungen belegen am unteren Kartenrand 18-20 mm mit dem
    Grafikband. Die Spielanleitung passt dadurch nicht mehr auf die Karte;
@@ -2253,9 +2290,6 @@ body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[d
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules li{ margin-bottom:calc(.5mm * var(--fit)); }
 body:is([data-v="51"],[data-v="52"],[data-v="53"],[data-v="54"],[data-v="55"],[data-v="56"],[data-v="57"],[data-v="58"]) .rules .sc{ margin-bottom:calc(.6mm * var(--fit)); }
 
-
-body[data-v="58"] .card.rules .face{ padding-bottom:calc(var(--safe) + 18mm); }
-body[data-v="58"] .card.rules .art{ height:18mm; }
 /* ---------- 58: Anleitungskarte ------------------------------------------
    Das Grafikband belegt unten 18 mm, auf der Vorder- und der Rueckseite.
    Auf dem Band liegt nichts: die Anleitung endet darueber. */
@@ -2264,7 +2298,7 @@ body[data-v="58"] .card.rules .art{ height:18mm; }
 body[data-v="58"] .optimg .oi{ border:.5mm solid #14213D; border-radius:0; }
 body[data-v="58"] .optimg .oi .k{ background:#1F3A6E; border-radius:0; }
 body[data-v="58"] .card.rules h3{
-  font-size:calc(5.2pt * var(--fit)); line-height:1.1; letter-spacing:.18em; color:#A37C14;
+  font-size:calc(5.2pt * var(--fit)); line-height:1.1; letter-spacing:.18em; color:#86650F;
   margin:calc(1.5mm * var(--fit)) 0 calc(.7mm * var(--fit));
   padding-bottom:calc(.4mm * var(--fit)); border-bottom:.3mm solid #14213D;
 }
@@ -2282,3 +2316,563 @@ body[data-v="58"] .card.rules .areas div span{
 }
 
 
+
+/* ---------- 31-40: Fuss wieder unten verankern ---------------------------
+   Die Richtungen 31-40 setzen margin-top:2.2mm und heben damit margin-top:auto
+   auf: der Fuss steht dann direkt hinter dem Inhalt statt am unteren Rand und
+   wandert zwischen Vorder- und Rueckseite (Regel 5 in AGENTS.md). */
+body[data-v="31"] .ft, body[data-v="32"] .ft, body[data-v="33"] .ft, body[data-v="34"] .ft,
+body[data-v="35"] .ft, body[data-v="36"] .ft, body[data-v="37"] .ft, body[data-v="38"] .ft,
+body[data-v="39"] .ft, body[data-v="40"] .ft{ margin-top:auto; }
+
+/* ---------- 58: dunkleres Gold fuer Text ----------------------------------
+   #A37C14 erreicht auf Weiss nur 3,85:1, #86650F erreicht 5,4:1 (AA).
+   Die Schrittnummer und die fetten Worter der Anleitungskarte erben sonst
+   das alte Gold ueber --red. */
+body[data-v="58"] .card.rules b{ color:#86650F; }
+body[data-v="58"] .card.rules .steps li span{ background:#86650F; }
+
+/* ---------- Kontrastkorrekturen (automatisch erzeugt) ----------
+   Text und Flaechen, die unter 4,5:1 (grosse Schrift 3:1) lagen, behalten ihren
+   Farbton und werden nur so weit aufgehellt oder abgedunkelt, dass die Grenze
+   erreicht wird. Gemessen an den gerenderten Pixeln unter den Glyphen und erzeugt
+   mit tools/contrast-check.mjs; nach Aenderungen an einer Richtung neu erzeugen. */
+body:not([data-v]) .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body:not([data-v]) .card.back:not(.rules) .face .ex .exl{ color:#E85349; }
+body:not([data-v]) .card.back.rules .face .rb div:nth-child(2){ color:#757575; }
+body[data-v="1"] .card.back:not(.rules) .face .ex .exl{ color:#EA645A; }
+body[data-v="1"] .card.rules:not(.back) .face h3:nth-child(3){ color:#8E908D; }
+body[data-v="1"] .card.rules:not(.back) .face h3:nth-child(5){ color:#848684; }
+body[data-v="1"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#E64A3E; }
+body[data-v="1"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#E74C40; }
+body[data-v="1"] .card.rules:not(.back) .face h3:nth-child(8){ color:#7F817E; }
+body[data-v="1"] .card.back.rules .face .rb .rbsub{ color:#878987; }
+body[data-v="2"] .card:not(.back):not(.rules) .face .hd .tag{ color:#C3C6F6; }
+body[data-v="2"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#C9C9C9; }
+body[data-v="2"] .card:not(.back):not(.rules) .face .ft .ch{ background-color:#DC3109; }
+body[data-v="2"] .card.back:not(.rules) .face .hd .tag{ color:#C3C6F6; }
+body[data-v="2"] .card.back:not(.rules) .face .hd .tag .lv{ color:#C9C9C9; }
+body[data-v="2"] .card.back:not(.rules) .face .ex{ color:#656D65; }
+body[data-v="2"] .card.back:not(.rules) .face .ex .exl{ color:#D0271B; }
+body[data-v="2"] .card.back:not(.rules) .face .ft .ch{ background-color:#DC3109; }
+body[data-v="2"] .card.rules:not(.back) .face .modes b{ color:#D0271B; }
+body[data-v="3"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#646664; }
+body[data-v="3"] .card:not(.back):not(.rules) .face .hd .tag{ color:#A95437; }
+body[data-v="3"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(1) .k{ color:#A04F34; }
+body[data-v="3"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(2) .k{ color:#A15034; }
+body[data-v="3"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(3) .k{ color:#A25034; }
+body[data-v="3"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(4) .k{ color:#A35134; }
+body[data-v="3"] .card:not(.back):not(.rules) .face .ft .ch{ color:#536E52; }
+body[data-v="3"] .card:not(.back):not(.rules) .face .ft span{ color:#6E6754; }
+body[data-v="3"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#516C50; }
+body[data-v="3"] .card.back:not(.rules) .face .hd .tag{ color:#A95437; }
+body[data-v="3"] .card.back:not(.rules) .face .hd .tag .lv{ color:#567355; }
+body[data-v="3"] .card.back:not(.rules) .face .plate .lbl{ color:#FDFCF8; opacity:1; }
+body[data-v="3"] .card.back:not(.rules) .face .plate .ans{ color:#FDFCF8; }
+body[data-v="3"] .card.back:not(.rules) .face .plate .ans .kk{ color:#FDFCF8; }
+body[data-v="3"] .card.back:not(.rules) .face .ex{ color:#626A61; }
+body[data-v="3"] .card.back:not(.rules) .face .ex .exl{ color:#C7261A; }
+body[data-v="3"] .card.back:not(.rules) .face .ft .ch{ color:#536E52; }
+body[data-v="3"] .card.back:not(.rules) .face .ft span{ color:#6E6754; }
+body[data-v="3"] .card.rules:not(.back) .face .hd .tag{ color:#A55135; }
+body[data-v="3"] .card.rules:not(.back) .face h3:nth-child(3){ color:#646664; }
+body[data-v="3"] .card.rules:not(.back) .face h3:nth-child(5){ color:#656765; }
+body[data-v="3"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#C62519; }
+body[data-v="3"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#C7261A; }
+body[data-v="3"] .card.rules:not(.back) .face h3:nth-child(8){ color:#656765; }
+body[data-v="3"] .card.back.rules .face .rb .rbsub{ color:#666866; }
+body[data-v="4"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#7C7E7B; }
+body[data-v="4"] .card.back:not(.rules) .face .hd .tag .lv{ color:#807D77; }
+body[data-v="4"] .card.back:not(.rules) .face .ex{ color:#353A35; }
+body[data-v="4"] .card.back:not(.rules) .face .ex .exl{ color:#70150E; }
+body[data-v="4"] .card.rules:not(.back) .face .hd .tag .lv{ color:#7C7E7B; }
+body[data-v="4"] .card.back.rules .face .rb .rbsub{ color:#343534; }
+body[data-v="4"] .card.rules:not(.back) .face h3{ color:#343534; }
+body[data-v="4"] .card.rules:not(.back) .face .modes b{ color:#6A140E; }
+body[data-v="5"] .card:not(.back):not(.rules) .face .ft .ch{ color:#FFB2B7; }
+body[data-v="5"] .card.back:not(.rules) .face .plate .ans .kk{ background-color:#EB0010; }
+body[data-v="5"] .card.back:not(.rules) .face .ex .exl{ color:#E8594E; }
+body[data-v="5"] .card.back:not(.rules) .face .ft .ch{ color:#FFB4B9; }
+body[data-v="5"] .card.rules:not(.back) .face h3:nth-child(3){ color:#787A78; }
+body[data-v="5"] .card.rules:not(.back) .face h3:nth-child(5){ color:#787A78; }
+body[data-v="5"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#E43629; }
+body[data-v="5"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#E8554A; }
+body[data-v="5"] .card.rules:not(.back) .face h3:nth-child(8){ color:#7C7E7B; }
+body[data-v="5"] .card.back.rules .face .rb .rbsub{ color:#848684; }
+body[data-v="5"] .card:not(.back):not(.rules) .face .opts .opt .k{ background-color:#EB0010; }
+body[data-v="6"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#1A7A77; }
+body[data-v="6"] .card:not(.back):not(.rules) .face .hd .tag{ color:#166865; }
+body[data-v="6"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#5B5D5B; }
+body[data-v="6"] .card:not(.back):not(.rules) .face .ft .ch{ color:#B4251B; }
+body[data-v="6"] .card:not(.back):not(.rules) .face .ft span{ color:#1A7A77; }
+body[data-v="6"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#1A7A77; }
+body[data-v="6"] .card.back:not(.rules) .face .hd .tag{ color:#166764; }
+body[data-v="6"] .card.back:not(.rules) .face .hd .tag .lv{ color:#725742; }
+body[data-v="6"] .card.back:not(.rules) .face .plate .ans .kk{ background-color:#DE3023; }
+body[data-v="6"] .card.back:not(.rules) .face .ex{ color:#596059; }
+body[data-v="6"] .card.back:not(.rules) .face .ex .exl{ color:#D3281B; }
+body[data-v="6"] .card.back:not(.rules) .face .ft .ch{ color:#B4251B; }
+body[data-v="6"] .card.back:not(.rules) .face .ft span{ color:#1A7A77; }
+body[data-v="6"] .card.rules:not(.back) .face .hd .tag{ color:#166764; }
+body[data-v="6"] .card.rules:not(.back) .face .hd .tag .lv{ color:#5B5D5B; }
+body[data-v="6"] .card.back.rules .face .rb .rbsub{ color:#5D5E5C; }
+body[data-v="6"] .card:not(.back):not(.rules) .face .opts .opt .k{ background-color:#DE3023; }
+body[data-v="6"] .card.back:not(.rules) .face .plate .lbl{ background-color:#176B68; }
+body[data-v="6"] .card.back:not(.rules) .face .plate .ans{ background-color:#176B68; }
+body[data-v="6"] .card.rules:not(.back) .face .modes b{ color:#D3281B; }
+body[data-v="7"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#969896; }
+body[data-v="7"] .card.back:not(.rules) .face .ex .exl{ color:#EE837B; }
+body[data-v="7"] .card.rules:not(.back) .face .hd .tag .lv{ color:#969896; }
+body[data-v="7"] .card.back.rules .face .rb .rbsub{ color:#969896; }
+body[data-v="7"] .card.rules:not(.back) .face h3{ color:#969896; }
+body[data-v="7"] .card.rules:not(.back) .face .modes b{ color:#EC7269; }
+body[data-v="8"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#726E64; }
+body[data-v="8"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#585958; }
+body[data-v="8"] .card:not(.back):not(.rules) .face .ft span{ color:#6F6B62; }
+body[data-v="8"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#726E64; }
+body[data-v="8"] .card.back:not(.rules) .face .hd .tag .lv{ color:#545A54; }
+body[data-v="8"] .card.back:not(.rules) .face .plate .ans .kk{ color:#D95B52; }
+body[data-v="8"] .card.back:not(.rules) .face .ex{ color:#656D65; }
+body[data-v="8"] .card.back:not(.rules) .face .ex .exl{ color:#D1271B; }
+body[data-v="8"] .card.back:not(.rules) .face .ft span{ color:#6F6B62; }
+body[data-v="8"] .card.rules:not(.back) .face .hd .tag .lv{ color:#585958; }
+body[data-v="8"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#D2281B; }
+body[data-v="8"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#D1271B; }
+body[data-v="9"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(1) .k{ color:#CB0000; }
+body[data-v="9"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(2) .k{ color:#C60000; }
+body[data-v="9"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(3) .k{ color:#CB0000; }
+body[data-v="9"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(4) .k{ color:#CA0000; }
+body[data-v="9"] .card:not(.back):not(.rules) .face .ft .ch{ color:#CB261A; }
+body[data-v="9"] .card.back:not(.rules) .face .ex{ color:#596059; }
+body[data-v="9"] .card.back:not(.rules) .face .ex .exl{ color:#C7261A; }
+body[data-v="9"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#D0271B; }
+body[data-v="9"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#D1271B; }
+body[data-v="9"] .card.rules:not(.back) .face h3:nth-child(8){ color:#656765; }
+body[data-v="9"] .card.back.rules .face .rb .rbsub{ color:#606260; }
+body[data-v="9"] .card.back:not(.rules) .face .plate .lbl{ background-color:#B80000; }
+body[data-v="9"] .card.back:not(.rules) .face .plate .ans{ background-color:#B80000; }
+body[data-v="10"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#4A52A4; }
+body[data-v="10"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#4A52A4; }
+body[data-v="10"] .card:not(.back):not(.rules) .face .ft .ch{ color:#B9412C; }
+body[data-v="10"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#4A52A4; }
+body[data-v="10"] .card.back:not(.rules) .face .hd .tag .lv{ color:#4A52A4; }
+body[data-v="10"] .card.back:not(.rules) .face .ex{ color:#656D65; }
+body[data-v="10"] .card.back:not(.rules) .face .ex .exl{ color:#CF271B; }
+body[data-v="10"] .card.back:not(.rules) .face .ft .ch{ color:#B9412C; }
+body[data-v="10"] .card.rules:not(.back) .face .hd .tag .lv{ color:#4A52A4; }
+body[data-v="10"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#D0271B; }
+body[data-v="10"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#CF271B; }
+body[data-v="10"] .card:not(.back):not(.rules) .face .opts .opt .k{ background-color:#4A52A4; }
+body[data-v="11"] .card:not(.back):not(.rules) .face .hd .hd-l .num{ color:#EF000D; }
+body[data-v="11"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#247E77; }
+body[data-v="11"] .card:not(.back):not(.rules) .face .hd .tag{ color:#7A4FF7; }
+body[data-v="11"] .card:not(.back):not(.rules) .face .ft .ch{ color:#E4000B; }
+body[data-v="11"] .card.back:not(.rules) .face .hd .hd-l .num{ color:#EF000D; }
+body[data-v="11"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#247E77; }
+body[data-v="11"] .card.back:not(.rules) .face .hd .tag{ color:#7A4FF7; }
+body[data-v="11"] .card.back:not(.rules) .face .plate .ans .kk{ background-color:#EB000C; }
+body[data-v="11"] .card.back:not(.rules) .face .ex{ color:#303430; }
+body[data-v="11"] .card.back:not(.rules) .face .ex .exl{ color:#7351D3; }
+body[data-v="11"] .card.back:not(.rules) .face .ft .ch{ color:#E4000B; }
+body[data-v="11"] .card.rules:not(.back) .face .hd .hd-l .num{ color:#EF000D; }
+body[data-v="11"] .card.rules:not(.back) .face .hd .tag{ color:#7A4FF7; }
+body[data-v="12"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#BA9A40; }
+body[data-v="12"] .card.back:not(.rules) .face .hd .tag .lv{ color:#BB9B41; }
+body[data-v="12"] .card.rules:not(.back) .face .hd .tag .lv{ color:#BB9B41; }
+body[data-v="12"] .card.rules:not(.back) .face h3:nth-child(3){ color:#989A98; }
+body[data-v="12"] .card.rules:not(.back) .face h3:nth-child(5){ color:#8E908E; }
+body[data-v="12"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#EA6359; }
+body[data-v="12"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#EA6258; }
+body[data-v="12"] .card.rules:not(.back) .face h3:nth-child(8){ color:#8F918F; }
+body[data-v="12"] .card.back.rules .face .rb .rbsub{ color:#8F918F; }
+body[data-v="13"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#249143; }
+body[data-v="13"] .card:not(.back):not(.rules) .face .hd .tag{ color:#249143; }
+body[data-v="13"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#7C7F7C; }
+body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(1) .k{ color:#249143; }
+body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(2) .k{ color:#228B40; }
+body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(3) .k{ color:#249143; }
+body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(4) .k{ color:#228B40; }
+body[data-v="13"] .card:not(.back):not(.rules) .face .ft span{ color:#249143; }
+body[data-v="13"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#249143; }
+body[data-v="13"] .card.back:not(.rules) .face .hd .tag{ color:#249143; }
+body[data-v="13"] .card.back:not(.rules) .face .plate .lbl{ color:#2EBB56; }
+body[data-v="13"] .card.back:not(.rules) .face .ft span{ color:#249143; }
+body[data-v="13"] .card.rules:not(.back) .face .hd .tag{ color:#249143; }
+body[data-v="13"] .card.rules:not(.back) .face .hd .tag .lv{ color:#7C7F7C; }
+body[data-v="13"] .card.back.rules .face .rb .rbsub{ color:#7C7F7C; }
+body[data-v="13"] .card.rules:not(.back) .face h3{ color:#7C7F7C; }
+body[data-v="13"] .card.rules:not(.back) .face .modes b{ color:#E54236; }
+body[data-v="14"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#806A6B; }
+body[data-v="14"] .card:not(.back):not(.rules) .face .hd .tag{ color:#5E60A0; }
+body[data-v="14"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#535452; }
+body[data-v="14"] .card:not(.back):not(.rules) .face .ft .ch{ color:#B14C51; }
+body[data-v="14"] .card:not(.back):not(.rules) .face .ft span{ color:#7D6868; }
+body[data-v="14"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#806A6B; }
+body[data-v="14"] .card.back:not(.rules) .face .hd .tag{ color:#5E5F9F; }
+body[data-v="14"] .card.back:not(.rules) .face .hd .tag .lv{ color:#706262; }
+body[data-v="14"] .card.back:not(.rules) .face .ex .exl{ color:#A7484D; }
+body[data-v="14"] .card.back:not(.rules) .face .ft .ch{ color:#B14C51; }
+body[data-v="14"] .card.back:not(.rules) .face .ft span{ color:#7D6868; }
+body[data-v="14"] .card.rules:not(.back) .face .hd .tag{ color:#5E60A0; }
+body[data-v="14"] .card.rules:not(.back) .face .hd .tag .lv{ color:#656765; }
+body[data-v="14"] .card:not(.back):not(.rules) .face .opts .opt .k{ color:#FFFEFE; }
+body[data-v="14"] .card.rules:not(.back) .face .modes b{ color:#D5281B; }
+body[data-v="15"] .card:not(.back):not(.rules) .face .ft .ch{ color:#CF301C; }
+body[data-v="15"] .card.back:not(.rules) .face .ex .exl{ color:#BB2B19; }
+body[data-v="15"] .card.back:not(.rules) .face .ft .ch{ color:#CF301C; }
+body[data-v="15"] .card:not(.back):not(.rules) .face .opts .opt .k{ background-color:#CF301C; }
+body[data-v="15"] .card.back:not(.rules) .face .plate .lbl{ background-color:#B22918; }
+body[data-v="15"] .card.back:not(.rules) .face .plate .ans{ background-color:#B22918; }
+body[data-v="15"] .card.rules:not(.back) .face .modes b{ color:#D3281B; }
+body[data-v="16"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#858784; }
+body[data-v="16"] .card:not(.back):not(.rules) .face .ft .ch{ color:#070000; }
+body[data-v="16"] .card:not(.back):not(.rules) .face .ft span{ color:#00011D; }
+body[data-v="16"] .card.back:not(.rules) .face .plate .ans .kk{ background-color:#EA001B; }
+body[data-v="16"] .card.back:not(.rules) .face .ft .ch{ color:#070000; }
+body[data-v="16"] .card.back:not(.rules) .face .ft span{ color:#000013; }
+body[data-v="16"] .card.rules:not(.back) .face .hd .tag .lv{ color:#858784; }
+body[data-v="16"] .card.rules:not(.back) .face h3:nth-child(3){ color:#8F918F; }
+body[data-v="16"] .card.rules:not(.back) .face h3:nth-child(5){ color:#9C9E9C; }
+body[data-v="16"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#EE867E; }
+body[data-v="16"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#EF8D85; }
+body[data-v="16"] .card.rules:not(.back) .face h3:nth-child(8){ color:#ADAFAD; }
+body[data-v="16"] .card.back.rules .face .rb .rbsub{ color:#BABBBA; }
+body[data-v="17"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#526D51; }
+body[data-v="17"] .card:not(.back):not(.rules) .face .hd .tag{ color:#944930; }
+body[data-v="17"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#5D5F5D; }
+body[data-v="17"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(2) .k{ color:#87582A; }
+body[data-v="17"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(3) .k{ color:#825529; }
+body[data-v="17"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(4) .k{ color:#805328; }
+body[data-v="17"] .card:not(.back):not(.rules) .face .ft .ch{ color:#805328; }
+body[data-v="17"] .card:not(.back):not(.rules) .face .ft span{ color:#71644D; }
+body[data-v="17"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#526D51; }
+body[data-v="17"] .card.back:not(.rules) .face .hd .tag{ color:#954930; }
+body[data-v="17"] .card.back:not(.rules) .face .hd .tag .lv{ color:#695C47; }
+body[data-v="17"] .card.back:not(.rules) .face .plate .lbl{ color:#FCFBF6; }
+body[data-v="17"] .card.back:not(.rules) .face .ex .exl{ color:#7A5026; }
+body[data-v="17"] .card.back:not(.rules) .face .ft .ch{ color:#805328; }
+body[data-v="17"] .card.back:not(.rules) .face .ft span{ color:#71644D; }
+body[data-v="17"] .card.rules:not(.back) .face .hd .tag{ color:#954930; }
+body[data-v="17"] .card.rules:not(.back) .face .hd .tag .lv{ color:#5E5F5D; }
+body[data-v="17"] .card.rules:not(.back) .face h3:nth-child(3){ color:#646664; }
+body[data-v="17"] .card.rules:not(.back) .face h3:nth-child(5){ color:#626462; }
+body[data-v="17"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#BF2418; }
+body[data-v="17"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#BE2418; }
+body[data-v="17"] .card.rules:not(.back) .face h3:nth-child(8){ color:#606160; }
+body[data-v="17"] .card.back.rules .face .rb .rbsub{ color:#5E5F5D; }
+body[data-v="18"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#5B5FB5; }
+body[data-v="18"] .card:not(.back):not(.rules) .face .hd .tag{ color:#5B5FB5; }
+body[data-v="18"] .card:not(.back):not(.rules) .face .ft span{ color:#5B5FB5; }
+body[data-v="18"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#5B5FB5; }
+body[data-v="18"] .card.back:not(.rules) .face .hd .tag{ color:#5B5FB5; }
+body[data-v="18"] .card.back:not(.rules) .face .hd .tag .lv{ color:#5B5FB5; }
+body[data-v="18"] .card.back:not(.rules) .face .ft span{ color:#5B5FB5; }
+body[data-v="18"] .card.rules:not(.back) .face .hd .tag{ color:#5B5FB5; }
+body[data-v="18"] .card.back.rules .face .rb .rbsub{ color:#626462; }
+body[data-v="19"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#5B5D5B; }
+body[data-v="19"] .card:not(.back):not(.rules) .face .ft .ch{ color:#B42217; }
+body[data-v="19"] .card.rules:not(.back) .face .hd .tag .lv{ color:#5B5D5B; }
+body[data-v="20"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#7A4FF7; }
+body[data-v="20"] .card:not(.back):not(.rules) .face .hd .tag{ color:#7042F7; }
+body[data-v="20"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#686967; }
+body[data-v="20"] .card:not(.back):not(.rules) .face .ft .ch{ color:#6C48D1; }
+body[data-v="20"] .card:not(.back):not(.rules) .face .ft span{ color:#574D70; }
+body[data-v="20"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#7A4FF7; }
+body[data-v="20"] .card.back:not(.rules) .face .hd .tag{ color:#7042F7; }
+body[data-v="20"] .card.back:not(.rules) .face .plate .lbl{ color:#FAF9FF; opacity:1; }
+body[data-v="20"] .card.back:not(.rules) .face .plate .ans{ color:#FAF9FF; }
+body[data-v="20"] .card.back:not(.rules) .face .ex .exl{ color:#7A5AD5; }
+body[data-v="20"] .card.back:not(.rules) .face .ft .ch{ color:#6945D0; }
+body[data-v="20"] .card.back:not(.rules) .face .ft span{ color:#574D70; }
+body[data-v="20"] .card.rules:not(.back) .face .hd .tag{ color:#7042F7; }
+body[data-v="20"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#CC261A; }
+body[data-v="20"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#CA261A; }
+body[data-v="20"] .card.rules:not(.back) .face h3:nth-child(8){ color:#656765; }
+body[data-v="20"] .card.back.rules .face .rb .rbsub{ color:#545553; }
+body[data-v="21"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="22"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#F4AFAA; }
+body[data-v="22"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#939593; }
+body[data-v="22"] .card:not(.back):not(.rules) .face .ft .ch{ color:#EB6E65; }
+body[data-v="22"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#F4AFAA; }
+body[data-v="22"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="22"] .card.back:not(.rules) .face .ft .ch{ color:#EB6E65; }
+body[data-v="22"] .card.rules:not(.back) .face .hd .tag .lv{ color:#939593; }
+body[data-v="22"] .card.back.rules .face .rb .rbsub{ color:#939593; }
+body[data-v="22"] .card.rules:not(.back) .face h3{ color:#939593; }
+body[data-v="22"] .card.rules:not(.back) .face .modes b{ color:#EB6E65; }
+body[data-v="23"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#FFEA85; opacity:1; }
+body[data-v="23"] .card:not(.back):not(.rules) .face .hd .tag{ color:#FFEA85; }
+body[data-v="23"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#E9EAE9; }
+body[data-v="23"] .card:not(.back):not(.rules) .face .ft .ch{ color:#FFEA85; }
+body[data-v="23"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#FFEA85; opacity:1; }
+body[data-v="23"] .card.back:not(.rules) .face .hd .tag{ color:#FFEA85; }
+body[data-v="23"] .card.back:not(.rules) .face .hd .tag .lv{ color:#E7E9FB; }
+body[data-v="23"] .card.back:not(.rules) .face .ft .ch{ color:#FFEA85; }
+body[data-v="23"] .card.rules:not(.back) .face .hd .tag{ color:#FFEA85; }
+body[data-v="23"] .card.rules:not(.back) .face .hd .tag .lv{ color:#E9EAE9; }
+body[data-v="23"] .card.back.rules .face .rb .rbsub{ color:#E9EAE9; }
+body[data-v="23"] .card.rules:not(.back) .face h3{ color:#E9EAE9; }
+body[data-v="23"] .card.rules:not(.back) .face .modes b{ color:#FBE5E3; }
+body[data-v="24"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#FFFFFF; opacity:1; }
+body[data-v="24"] .card.back:not(.rules) .face .hd .tag .lv{ color:#FFFFFF; opacity:1; }
+body[data-v="24"] .card.rules:not(.back) .face .hd .tag .lv{ color:#FFFFFF; opacity:1; }
+body[data-v="25"] .card:not(.back):not(.rules) .face .hd .hd-l .num{ color:#5B5B5B; }
+body[data-v="25"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#00023F; }
+body[data-v="25"] .card:not(.back):not(.rules) .face .hd .tag{ color:#424242; }
+body[data-v="25"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#414241; }
+body[data-v="25"] .card:not(.back):not(.rules) .face .ft .ch{ color:#424242; }
+body[data-v="25"] .card.back:not(.rules) .face .hd .hd-l .num{ color:#5B5B5B; }
+body[data-v="25"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#00023F; }
+body[data-v="25"] .card.back:not(.rules) .face .hd .tag{ color:#424242; }
+body[data-v="25"] .card.back:not(.rules) .face .ft .ch{ color:#424242; }
+body[data-v="25"] .card.rules:not(.back) .face .hd .hd-l .num{ color:#5B5B5B; }
+body[data-v="25"] .card.rules:not(.back) .face .hd .tag{ color:#424242; }
+body[data-v="25"] .card.rules:not(.back) .face .hd .tag .lv{ color:#414241; }
+body[data-v="25"] .card.back.rules .face .rb .rbsub{ color:#414241; }
+body[data-v="25"] .card.rules:not(.back) .face h3{ color:#414241; }
+body[data-v="25"] .card.rules:not(.back) .face .modes b{ color:#821811; }
+body[data-v="26"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#3B3B4B; }
+body[data-v="26"] .card:not(.back):not(.rules) .face .ft span{ color:#6E6F8C; }
+body[data-v="26"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#3B3B4B; }
+body[data-v="26"] .card.back:not(.rules) .face .plate .lbl{ color:#F7FAF6; opacity:1; }
+body[data-v="26"] .card.back:not(.rules) .face .ft span{ color:#6E6F8C; }
+body[data-v="27"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#F19891; }
+body[data-v="27"] .card:not(.back):not(.rules) .face .hd .tag{ color:#E75045; }
+body[data-v="27"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#838583; }
+body[data-v="27"] .card:not(.back):not(.rules) .face .ft .ch{ color:#E75045; }
+body[data-v="27"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#F19992; }
+body[data-v="27"] .card.back:not(.rules) .face .hd .tag{ color:#E75045; }
+body[data-v="27"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="27"] .card.back:not(.rules) .face .ft .ch{ color:#E75045; }
+body[data-v="27"] .card.rules:not(.back) .face .hd .tag{ color:#EE867E; }
+body[data-v="27"] .card.rules:not(.back) .face .hd .tag .lv{ color:#A3A4A3; }
+body[data-v="27"] .card.back.rules .face .rb .rbsub{ color:#A3A4A3; }
+body[data-v="27"] .card.rules:not(.back) .face h3{ color:#838583; }
+body[data-v="27"] .card.rules:not(.back) .face .modes b{ color:#E75045; }
+body[data-v="28"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#831911; }
+body[data-v="28"] .card:not(.back):not(.rules) .face .hd .tag{ color:#D2281B; }
+body[data-v="28"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#831911; }
+body[data-v="28"] .card.back:not(.rules) .face .hd .tag{ color:#D2281B; }
+body[data-v="28"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="28"] .card.rules:not(.back) .face .hd .tag{ color:#CE271A; }
+body[data-v="30"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#FFF6C7; }
+body[data-v="30"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#D5D6D5; }
+body[data-v="30"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#FFF6CB; }
+body[data-v="30"] .card.rules:not(.back) .face .hd .tag .lv{ color:#BBBDBB; }
+body[data-v="30"] .card.rules:not(.back) .face h3:nth-child(3){ color:#BEC0BE; }
+body[data-v="30"] .card.rules:not(.back) .face h3:nth-child(5){ color:#CECFCE; }
+body[data-v="30"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#F7C8C5; }
+body[data-v="30"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#F8CECA; }
+body[data-v="30"] .card.rules:not(.back) .face h3:nth-child(8){ color:#D9DAD9; }
+body[data-v="30"] .card.back.rules .face .rb .rbsub{ color:#E2E2E2; }
+body[data-v="31"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="31"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="31"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="31"] .card.back:not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="32"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="32"] .card:not(.back):not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="32"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="32"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="32"] .card.back:not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="33"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="33"] .card:not(.back):not(.rules) .face .ft .ch{ color:#BB2318; }
+body[data-v="33"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="33"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="33"] .card.back:not(.rules) .face .ft .ch{ color:#BA2318; }
+body[data-v="34"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="34"] .card:not(.back):not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="34"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="34"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="35"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="35"] .card:not(.back):not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="35"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="35"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="35"] .card.back:not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="36"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="36"] .card:not(.back):not(.rules) .face .ft .ch{ color:#C12419; }
+body[data-v="36"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="36"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="36"] .card.back:not(.rules) .face .ft .ch{ color:#C02419; }
+body[data-v="37"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="37"] .card:not(.back):not(.rules) .face .ft .ch{ color:#A31F15; }
+body[data-v="37"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="37"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="37"] .card.back:not(.rules) .face .ft .ch{ color:#A31F15; }
+body[data-v="38"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="38"] .card:not(.back):not(.rules) .face .hd .tag{ color:#D3281B; }
+body[data-v="38"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="38"] .card.back:not(.rules) .face .hd .tag{ color:#D3281B; }
+body[data-v="38"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="38"] .card.rules:not(.back) .face .hd .tag{ color:#D3281B; }
+body[data-v="39"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="39"] .card:not(.back):not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="39"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="39"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="39"] .card.back:not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="40"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="40"] .card:not(.back):not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="40"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#951C13; }
+body[data-v="40"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="40"] .card.back:not(.rules) .face .ft span{ color:#000ECC; }
+body[data-v="41"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#BB2318; }
+body[data-v="41"] .card:not(.back):not(.rules) .face .hd .tag{ color:#C7261A; }
+body[data-v="41"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#666782; }
+body[data-v="41"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#BB2318; }
+body[data-v="41"] .card.back:not(.rules) .face .hd .tag{ color:#C7261A; }
+body[data-v="41"] .card.back:not(.rules) .face .hd .tag .lv{ color:#666782; }
+body[data-v="41"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="41"] .card.rules:not(.back) .face .hd .tag{ color:#C12419; }
+body[data-v="41"] .card.rules:not(.back) .face .hd .tag .lv{ color:#62637D; }
+body[data-v="41"] .card.rules:not(.back) .face h3:nth-child(3){ color:#626462; }
+body[data-v="41"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#D1271B; }
+body[data-v="41"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#D3281B; }
+body[data-v="42"] .card:not(.back):not(.rules) .face .ft .ch{ color:#F0948E; }
+body[data-v="42"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="42"] .card.back:not(.rules) .face .ft .ch{ color:#F0948E; }
+body[data-v="42"] .card.rules:not(.back) .face h3:nth-child(3){ color:#C5C6C5; }
+body[data-v="42"] .card.rules:not(.back) .face h3:nth-child(5){ color:#B4B5B4; }
+body[data-v="42"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#F19891; }
+body[data-v="42"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#F0948E; }
+body[data-v="42"] .card.rules:not(.back) .face h3:nth-child(8){ color:#ACADAC; }
+body[data-v="42"] .card.back.rules .face .rb .rbsub{ color:#ACADAC; }
+body[data-v="43"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#6C6D89; }
+body[data-v="43"] .card.back:not(.rules) .face .hd .tag .lv{ color:#6C6D89; }
+body[data-v="43"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="43"] .card.rules:not(.back) .face .hd .tag .lv{ color:#6A6B87; }
+body[data-v="44"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#71728F; }
+body[data-v="44"] .card.back:not(.rules) .face .hd .tag .lv{ color:#71728F; }
+body[data-v="44"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="44"] .card.rules:not(.back) .face .hd .tag .lv{ color:#71728F; }
+body[data-v="45"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#FFEA85; }
+body[data-v="45"] .card:not(.back):not(.rules) .face .hd .tag{ color:#D2281B; }
+body[data-v="45"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#6B6C88; }
+body[data-v="45"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#FFEA85; }
+body[data-v="45"] .card.back:not(.rules) .face .hd .tag{ color:#D2281B; }
+body[data-v="45"] .card.back:not(.rules) .face .hd .tag .lv{ color:#6C6D89; }
+body[data-v="45"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="45"] .card.rules:not(.back) .face .hd .tag{ color:#CE271A; }
+body[data-v="45"] .card.rules:not(.back) .face .hd .tag .lv{ color:#696A85; }
+body[data-v="46"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#C7261A; }
+body[data-v="46"] .card:not(.back):not(.rules) .face .hd .tag{ color:#D0271B; }
+body[data-v="46"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#6A6B87; }
+body[data-v="46"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#C7261A; }
+body[data-v="46"] .card.back:not(.rules) .face .hd .tag{ color:#D1271B; }
+body[data-v="46"] .card.back:not(.rules) .face .hd .tag .lv{ color:#6B6C88; }
+body[data-v="46"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="46"] .card.rules:not(.back) .face .hd .tag{ color:#CC261A; }
+body[data-v="46"] .card.rules:not(.back) .face .hd .tag .lv{ color:#686984; }
+body[data-v="47"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#D2281B; }
+body[data-v="47"] .card:not(.back):not(.rules) .face .hd .tag{ color:#B32217; }
+body[data-v="47"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#5A5B73; }
+body[data-v="47"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#D2281B; }
+body[data-v="47"] .card.back:not(.rules) .face .hd .tag{ color:#B32217; }
+body[data-v="47"] .card.back:not(.rules) .face .hd .tag .lv{ color:#5A5B73; }
+body[data-v="47"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="47"] .card.rules:not(.back) .face .hd .tag{ color:#B12117; }
+body[data-v="47"] .card.rules:not(.back) .face .hd .tag .lv{ color:#595A72; }
+body[data-v="48"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#CD271A; }
+body[data-v="48"] .card:not(.back):not(.rules) .face .hd .tag{ color:#D5281B; }
+body[data-v="48"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#6C6D89; }
+body[data-v="48"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#CE271A; }
+body[data-v="48"] .card.back:not(.rules) .face .hd .tag{ color:#D5281B; }
+body[data-v="48"] .card.back:not(.rules) .face .hd .tag .lv{ color:#6C6D89; }
+body[data-v="48"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="48"] .card.rules:not(.back) .face .hd .tag{ color:#D1271B; }
+body[data-v="48"] .card.rules:not(.back) .face .hd .tag .lv{ color:#6A6B87; }
+body[data-v="48"] .card.rules:not(.back) .face h3:nth-child(3){ color:#646664; }
+body[data-v="49"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#C02419; }
+body[data-v="49"] .card:not(.back):not(.rules) .face .hd .tag{ color:#C9261A; }
+body[data-v="49"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#666782; }
+body[data-v="49"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#C02419; }
+body[data-v="49"] .card.back:not(.rules) .face .hd .tag{ color:#C9261A; }
+body[data-v="49"] .card.back:not(.rules) .face .hd .tag .lv{ color:#666782; }
+body[data-v="49"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="49"] .card.rules:not(.back) .face .hd .tag{ color:#C52519; }
+body[data-v="49"] .card.rules:not(.back) .face .hd .tag .lv{ color:#64657F; }
+body[data-v="49"] .card.rules:not(.back) .face h3:nth-child(3){ color:#646664; }
+body[data-v="49"] .card.rules:not(.back) .face .modes:nth-child(6) b{ color:#D0271B; }
+body[data-v="49"] .card.rules:not(.back) .face .modes:nth-child(7) b{ color:#D2281B; }
+body[data-v="50"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#CB261A; }
+body[data-v="50"] .card:not(.back):not(.rules) .face .hd .tag{ color:#D2281B; }
+body[data-v="50"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#6B6C88; }
+body[data-v="50"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#CB261A; }
+body[data-v="50"] .card.back:not(.rules) .face .hd .tag{ color:#D2281B; }
+body[data-v="50"] .card.back:not(.rules) .face .hd .tag .lv{ color:#6C6D89; }
+body[data-v="50"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="50"] .card.rules:not(.back) .face .hd .tag{ color:#CE271A; }
+body[data-v="50"] .card.rules:not(.back) .face .hd .tag .lv{ color:#696A85; }
+body[data-v="51"] .card.back:not(.rules) .face .hd .hd-l .num{ color:#515DF3; }
+body[data-v="51"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#7D84E4; }
+body[data-v="51"] .card.back:not(.rules) .face .hd .tag{ color:#7D84E4; }
+body[data-v="51"] .card.back:not(.rules) .face .hd .tag .lv{ color:#8B8D8B; }
+body[data-v="51"] .card.back:not(.rules) .face .ex .exl{ color:#868EF7; }
+body[data-v="51"] .card.back:not(.rules) .face .ft .ch{ color:#7982F6; }
+body[data-v="51"] .card.back:not(.rules) .face .ft span{ color:#7D84E4; }
+body[data-v="51"] .card.back.rules .face .rb div:nth-child(2){ color:#757575; }
+body[data-v="52"] .card.back:not(.rules) .face .hd .hd-l .num{ color:#777CC0; }
+body[data-v="52"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#DC8A82; }
+body[data-v="52"] .card.back:not(.rules) .face .hd .tag{ color:#DC8A82; }
+body[data-v="52"] .card.back:not(.rules) .face .hd .tag .lv{ color:#9EA09E; }
+body[data-v="52"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="52"] .card.back:not(.rules) .face .ex .exl{ color:#E19B94; }
+body[data-v="52"] .card.back:not(.rules) .face .ft .ch{ color:#DC8A82; }
+body[data-v="52"] .card.back:not(.rules) .face .ft span{ color:#989CD0; }
+body[data-v="52"] .card.back.rules .face .rb .rbsub{ color:#9EA09E; }
+body[data-v="53"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#CB341E; }
+body[data-v="53"] .card:not(.back):not(.rules) .face .hd .tag{ color:#CB341E; }
+body[data-v="53"] .card:not(.back):not(.rules) .face .ft .ch{ color:#CB341E; }
+body[data-v="53"] .card.back:not(.rules) .face .hd .hd-l .num{ color:#636AE0; }
+body[data-v="53"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#E76F5E; }
+body[data-v="53"] .card.back:not(.rules) .face .hd .tag{ color:#E76F5E; }
+body[data-v="53"] .card.back:not(.rules) .face .hd .tag .lv{ color:#929392; }
+body[data-v="53"] .card.back:not(.rules) .face .ex .exl{ color:#EA8071; }
+body[data-v="53"] .card.back:not(.rules) .face .ft .ch{ color:#E76F5E; }
+body[data-v="53"] .card.back:not(.rules) .face .ft span{ color:#8A8DD4; }
+body[data-v="53"] .card.rules:not(.back) .face .hd .tag{ color:#CB341E; }
+body[data-v="53"] .card.back.rules .face .rb .rbsub{ color:#929492; }
+body[data-v="53"] .card.back:not(.rules) .face .plate .lbl{ background-color:#AF2C1A; }
+body[data-v="53"] .card.back:not(.rules) .face .plate .ans{ background-color:#AF2C1A; }
+body[data-v="53"] .card.back:not(.rules) .face .plate .ans .kk{ background-color:#AF2C1A; }
+body[data-v="53"] .card.rules:not(.back) .face .steps li span{ background-color:#CB341E; }
+body[data-v="53"] .card.rules:not(.back) .face .modes b{ color:#CB341E; }
+body[data-v="54"] .card:not(.back):not(.rules) .face .hd .hd-l .num .tot{ color:#D3382C; }
+body[data-v="54"] .card:not(.back):not(.rules) .face .hd .tag{ color:#D3382C; }
+body[data-v="54"] .card:not(.back):not(.rules) .face .ft .ch{ color:#D3382C; }
+body[data-v="54"] .card.back:not(.rules) .face .hd .hd-l .num{ color:#6F75C6; }
+body[data-v="54"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#E37E76; }
+body[data-v="54"] .card.back:not(.rules) .face .hd .tag{ color:#E37E76; }
+body[data-v="54"] .card.back:not(.rules) .face .hd .tag .lv{ color:#999B99; }
+body[data-v="54"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="54"] .card.back:not(.rules) .face .ex .exl{ color:#E7908A; }
+body[data-v="54"] .card.back:not(.rules) .face .ft .ch{ color:#E37E76; }
+body[data-v="54"] .card.back:not(.rules) .face .ft span{ color:#9296CF; }
+body[data-v="54"] .card.rules:not(.back) .face .hd .tag{ color:#D3382C; }
+body[data-v="54"] .card.back.rules .face .rb .rbsub{ color:#999B99; }
+body[data-v="54"] .card.rules:not(.back) .face .steps li span{ background-color:#D43E32; }
+body[data-v="54"] .card.rules:not(.back) .face .modes b{ color:#D3382C; }
+body[data-v="55"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#6D73E9; }
+body[data-v="55"] .card.back:not(.rules) .face .hd .tag{ color:#6D73E9; }
+body[data-v="55"] .card.back:not(.rules) .face .ex .exl{ color:#DD5F5F; }
+body[data-v="55"] .card.back:not(.rules) .face .ft .ch{ color:#DA5050; }
+body[data-v="55"] .card.back:not(.rules) .face .ft span{ color:#7F7F7F; }
+body[data-v="55"] .card.back.rules .face .rb div:nth-child(2){ color:#757575; }
+body[data-v="56"] .card.back:not(.rules) .face .hd .hd-l .num{ color:#906443; }
+body[data-v="56"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#CE6F4A; }
+body[data-v="56"] .card.back:not(.rules) .face .hd .tag{ color:#CE6F4A; }
+body[data-v="56"] .card.back:not(.rules) .face .ex .exl{ color:#D37D5C; }
+body[data-v="56"] .card.back:not(.rules) .face .ft .ch{ color:#CE6F4A; }
+body[data-v="56"] .card.back:not(.rules) .face .ft span{ color:#B17E57; }
+body[data-v="56"] .card.back.rules .face .rb .rbsub{ color:#888A87; }
+body[data-v="57"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#7E7E7E; }
+body[data-v="57"] .card.back:not(.rules) .face .hd .tag{ color:#7E7E7E; }
+body[data-v="57"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFFFF; opacity:1; }
+body[data-v="57"] .card.back:not(.rules) .face .ex .exl{ color:#E6564B; }
+body[data-v="57"] .card.back:not(.rules) .face .ft .ch{ color:#E34337; }
+body[data-v="57"] .card.back:not(.rules) .face .ft span{ color:#7E7E7E; }
+body[data-v="57"] .card.back.rules .face .rb div:nth-child(2){ color:#757575; }
+body[data-v="1"] .card.rules:not(.back) .face h3:nth-child(8){ color:#818481; }
+body[data-v="6"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFCF3; }
+body[data-v="9"] .card.back:not(.rules) .face .plate .lbl{ color:#F9FBF9; }
+body[data-v="15"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFAE4; }
+body[data-v="27"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#A3A4A3; }
+body[data-v="53"] .card.back:not(.rules) .face .plate .lbl{ color:#FBF9F4; }

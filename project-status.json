@@ -2,7 +2,10 @@
   "project": "Grundkenntnistest Zuerich - Kartenspiel",
   "stage": "05. Go-Live",
   "version": "1.1.1",
-  "updated": "2026-12-09",
-  "state": "Release v1.1.1: Hintergrundtexte pro Karte von Hand zugeordnet (alle 350 Karten passend), Bildfragen zeigen die Original-Abbildungen, Anleitungskarte ohne Minikarten und ohne Fusszeile, README ohne Einschraenkungs-Kapitel.",
-  "open": []
+  "updated": "2026-12-10",
+  "state": "Unreleased: Revision vom 2026-12-10 umgesetzt und geprueft. Quiz-App in play/, Textkorrekturen in src/explain.js, Kontraste aller 59 Richtungen gemessen und korrigiert (tools/contrast-check.mjs, erzeugter Block am Ende von src/variants.css), Ausrichtung von Kopf- und Fusszeile, die Kartenseite baut den Satz einmal auf, das Quiz laedt die naechste Karte vor, Werkzeuge, CI und Dokumentation. Beide Druck-PDFs V58 sind neu erzeugt und mit tools/pdfchk.py geprueft. Der Stand vor der Revision liegt als Referenz in _OLD/.",
+  "open": [
+    "Der Umzug von print/Grundkenntnistest-Zuerich-Karten-V28.pdf nach print/archive/ ist absichtlich nicht committet; drei Dokumentstellen (README.md, README.de.md, MODULES.md) nennen noch den alten Pfad",
+    "src/assets/art/ (6 Dateien, 13,4 MB) ist nicht referenziert und bleibt auf Entscheidung behalten"
+  ]
 }

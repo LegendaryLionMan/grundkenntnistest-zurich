@@ -47,6 +47,7 @@ Kartenspiel zum Lernen - ohne App, ohne Konto, einfach ausdrucken.
 - Fuenf Bereiche: Demokratie, Sozialstaat, Geschichte, Geografie, Kultur
 - Drei Ebenen: Bund (274), Kanton (56), Gemeinde (20)
 - Filterbar nach Bereich und Ebene, direkt im Browser
+- **Quiz-App** in `play/` - dieselben 350 Fragen als Multiple Choice, ohne Konto, ohne Speichern
 - **Bildfragen** (Karten 55, 110, 289) zeigen die Original-Abbildungen aus dem
   amtlichen PDF als Antwortoptionen
 
@@ -122,6 +123,7 @@ sie wird mit `tools/print-pdf.mjs` erzeugt.
 │   ├── fonts.css           # @font-face, erzeugt von tools/fetch_fonts.py
 │   ├── data/               # 350 Fragen, 8 Dateien nach Bereich
 │   └── assets/             # Schriften, KI-Grafiken, banners/ und source/-Bilder
+├── play/                   # Quiz-App: dieselben Daten, Multiple Choice, Sitzung nur im Speicher
 ├── 00. Requirements/       # Anforderungen
 ├── 01. Planning/           # offene Ideen
 ├── 02. Implementation/     # Modulkarte
@@ -133,6 +135,7 @@ sie wird mit `tools/print-pdf.mjs` erzeugt.
 ├── print/                  # Druck-PDFs (Design 58, 702 Seiten)
 │   └── archive/            # aelterer Build, 696 Seiten
 ├── source/                 # amtliche Originaldokumente
+├── _OLD/                  # Stand vor der Revision vom 10.12.2026, nur als Referenz
 ├── .github/                # Vorlagen, CI und Projekt-Skills
 ├── AGENTS.md               # Leitlinien fuer KI-Agenten
 ├── CLAUDE.md / GEMINI.md   # Verweise auf AGENTS.md
@@ -146,8 +149,8 @@ sie wird mit `tools/print-pdf.mjs` erzeugt.
 
 | Datei | Seiten | Stand | Status |
 | :--- | :--- | :--- | :--- |
-| `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | 702 | 09.12.2026 | **aktuell**, Design 58, verkleinert fuer das Repository |
-| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 09.12.2026 | aktuell, volle Aufloesung, nur lokal |
+| `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | 702 | 10.12.2026 | **aktuell**, Design 58, verkleinert fuer das Repository |
+| `print/Grundkenntnistest-Zuerich-Karten-V58.pdf` | 702 | 10.12.2026 | aktuell, volle Aufloesung, nur lokal |
 | `print/Grundkenntnistest-Zuerich-Karten-V28.pdf` | 702 | 11.10.2026 | veraltet, Design 28 ohne Kartenbanner |
 | `print/archive/Grundkenntnistest-Zuerich-Karten-v28-696-seiten-veraltet.pdf` | 696 | 06.10.2026 | veraltet, 3 Karten fehlen |
 
@@ -269,12 +272,15 @@ chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 | `shot.mjs` | Seite laden, PNG- und PDF-Export (`Page.printToPDF`, `preferCSSPageSize`) |
 | `print-pdf.mjs` | erzeugt die Druck-PDF und wartet vorher auf Schriften und alle Banner |
 | `variants.mjs` | rendert dieselbe Karte in allen Designrichtungen |
-| `check-align.mjs` | prueft, ob Kopf- und Fusszeile auf Vorder- und Rueckseite gleich hoch sitzen |
+| `check-align.mjs` | prueft, ob Kopf- und Fusszeile auf Vorder- und Rueckseite gleich hoch sitzen (`VL` fuer mehrere Richtungen, `N=350` fuer den ganzen Satz) |
+| `contrast-check.mjs` | misst die Textkontraste aller Textelemente einer Richtung an den gerenderten Pixeln gegen WCAG AA, meldet unsichtbare Zeichen und schreibt bei Bedarf Korrekturregeln |
 | `probe.mjs` | Diagnose: misst, ob der Autofit eine Karte korrekt schrumpft |
 | `sheet.py` | baut Vergleichsboegen aus Varianten-PNGs (Pillow) |
-| `pdfchk.py` | prueft Seitenzahl, Format und Kartennummern einer fertigen PDF |
+| `pdfchk.py` | prueft Seitenzahl, Format und Kartennummern einer fertigen PDF (Exit-Code 1 bei Abweichungen) |
 | `pdf-small.py` | schreibt die verkleinerte Kopie der Druck-PDF fuer das Repository |
-| `check-cards.mjs` | prueft, ob eine Kartenflaeche ueber den Satzspiegel hinauslaeuft |
+| `check-cards.mjs` | prueft, ob eine Kartenflaeche oder ein innerer Kasten ueber den Satzspiegel hinauslaeuft (`N=350` fuer den ganzen Satz) |
+| `check-content.mjs` | prueft ohne Browser, dass jede Karte einen gueltigen Hintergrundtext und ein vorhandenes Banner hat |
+| `build-pages.py` | erzeugt `play/pages.js` aus dem Original-Fragenkatalog |
 | `dumptext.py` | gibt den Text einzelner PDF-Seiten aus |
 | `fetch_fonts.py` | laedt die Schriften von Google Fonts nach `assets/fonts/` |
 

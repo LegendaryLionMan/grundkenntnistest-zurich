@@ -25,13 +25,25 @@ Frage vorlesen, umdrehen und pruefen; eine richtige Antwort gibt einen Punkt.
 Jede Karte zeigt oben links die Kartennummer und oben rechts den Abschnitt
 (z. B. 1.1) mit der Ebene (BUND, KANTON oder GEMEINDE).
 
+## Quiz
+
+`play/index.html` per Doppelklick oeffnen. Die Quiz-App stellt dieselben 350 Fragen
+als Multiple Choice: Kapitel und Anzahl waehlen, antworten, Karte wenden, weiter.
+Die Runde lebt nur im Speicher; es gibt kein Konto und keine Speicherung.
+
+| Taste | Wirkung |
+| :--- | :--- |
+| `1`-`4` | Antwort waehlen |
+| `Enter` | weiter zur naechsten Karte |
+| Karte antippen | nach dem Antworten zwischen Frage und Antwort wenden |
+
 ## Drucken
 
 Die fertige PDF liegt in `print/`:
 
 | Datei | Zweck |
 | :--- | :--- |
-| `Grundkenntnistest-Zuerich-Karten-V58.pdf` | Drucken, volle Aufloesung, 233 MB |
+| `Grundkenntnistest-Zuerich-Karten-V58.pdf` | Drucken, volle Aufloesung, 234 MB |
 | `Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` | Blaettern am Bildschirm, 20 MB |
 
 Die grosse PDF ist nicht im Repository. Sie wird mit `tools/print-pdf.mjs` neu

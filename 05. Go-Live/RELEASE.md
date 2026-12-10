@@ -58,6 +58,6 @@ Release ohne Hinweise entsteht.
 
 ## 5. Druck-PDF anhaengen
 
-Die Druck-PDF in voller Aufloesung (233 MB) liegt nicht im Repository. Sie wird von
+Die Druck-PDF in voller Aufloesung (234 MB) liegt nicht im Repository. Sie wird von
 Hand an das Release angehaengt, damit sie heruntergeladen werden kann, ohne das
 Repository zu belasten.

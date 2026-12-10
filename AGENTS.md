@@ -48,6 +48,7 @@ ohne Abhaengigkeiten, ohne Framework.
 | `src/variants.css` | 58 Designrichtungen, gekapselt ueber `body[data-v="N"]` |
 | `src/fonts.css` | `@font-face`, **generiert** von `tools/fetch_fonts.py` |
 | `src/banners.js` | Zuordnung Karte -> Banner, **generiert** von `tools/build-banner-map.mjs` |
+| `play/` | Quiz-App: dieselben Daten, Multiple Choice, Sitzung nur im Speicher |
 | `00. Requirements/` bis `05. Go-Live/` | Projektdokumente, siehe `04. Documentation/STRUCTURE-POLICY.md` |
 
 ## Designrichtungen
@@ -88,6 +89,26 @@ Alle `tools/*.mjs` brauchen einen **Chrome mit Remote-Debugging auf Port 9222**
 
 Nach dem Erzeugen einer neuen Druck-PDF immer `tools/pdfchk.py` laufen lassen
 (Seitenzahl 702, Format 69,5 x 94,9 mm, Kartennummern 1-350 ohne Luecken).
+Der Exit-Code ist 1, wenn etwas abweicht.
+
+`tools/check-content.mjs` prueft ohne Browser, dass jede Karte einen gueltigen
+Hintergrundtext und eine vorhandene Banner-Datei hat.
+
+`tools/contrast-check.mjs` misst die Textkontraste je Richtung gegen WCAG AA und
+schreibt im Modus `fix` Korrekturregeln, die von Hand an `src/variants.css`
+angehaengt werden. Gemessen wird an den gerenderten Pixeln unter den Glyphen, also
+auch ueber Verlaeufe, Muster und Pseudo-Elemente hinweg; unsichtbare Zeichen werden
+gemeldet. Erfasst wird jedes Element mit eigenem Text auf allen vier Kartenseiten.
+Text in Pseudo-Elementen und Text mit Inline-Farbwert wird nur gemeldet, nie
+automatisch korrigiert: fuer beides muss die Quelle angepasst werden (CSS bzw.
+`src/deck.js`).
+
+## Quiz-App
+
+`play/` ist eine zweite Oberflaeche auf denselben Daten: `play/index.html` laedt
+`src/data/*.js`, `src/explain.js` und `src/banners.js`. Regeln: deutsche
+Oberflaeche, kein Ton, Sitzung nur im Speicher, kein Login, keine Abhaengigkeiten.
+`play/pages.js` wird von `tools/build-pages.py` erzeugt.
 
 Die Druck-PDF in voller Aufloesung ist rund 234 MB gross und liegt nur lokal. Im
 Repository steht `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`,

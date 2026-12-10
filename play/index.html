@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grundkenntnistest Zürich – Quiz</title>
+<meta name="description" content="Quiz zu den 350 Fragen des kantonalen Grundkenntnistests im Einbürgerungsverfahren des Kantons Zürich.">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="cross">✚</span>
+    <div class="brand-t">
+      <h1>Grundkenntnistest Zürich</h1>
+      <p>Quiz · <span id="deckSize">…</span> Fragen</p>
+    </div>
+  </div>
+  <div class="progress" id="progressWrap" hidden>
+    <div class="bar"><i id="bar"></i></div>
+    <span class="counter" id="counter">0 / 0</span>
+  </div>
+</header>
+
+<main>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+  <!-- ================= START ================= -->
+  <section class="screen" id="screen-start">
+    <h2>Wähle deine Kapitel</h2>
+    <div class="chapters" id="chapters"></div>
+    <div class="row">
+      <button class="ghost" id="btnAll">Alle auswählen</button>
+      <button class="ghost" id="btnNone">Keine</button>
+    </div>
+
+    <h2>Anzahl Fragen</h2>
+    <div class="counts" id="counts">
+      <button type="button" class="count" data-count="10" aria-pressed="false">10</button>
+      <button type="button" class="count" data-count="20" aria-pressed="false">20</button>
+      <button type="button" class="count" data-count="30" aria-pressed="false">30</button>
+      <button type="button" class="count" data-count="50" aria-pressed="false">50</button>
+      <button type="button" class="count sel" data-count="0" aria-pressed="true">Alle</button>
+    </div>
+
+    <button class="primary big" id="btnStart">Quiz starten</button>
+    <p class="hint" id="startHint"></p>
+  </section>
+
+  <!-- ================= PLAY ================= -->
+  <section class="screen" id="screen-play" hidden>
+    <div class="quitrow">
+      <button type="button" class="ghost small" id="btnQuit">Runde beenden</button>
+    </div>
+    <div class="cardwrap">
+      <div class="card" id="card">
+        <div class="face front" id="front"></div>
+        <div class="face back" id="back"></div>
+      </div>
+    </div>
+    <button type="button" class="fliphint" id="flipHint" hidden>Karte antippen, um die Frage nochmals zu sehen</button>
+    <button class="primary big" id="btnNext" hidden>Weiter</button>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="screen" id="screen-result" hidden>
+    <h2 id="resultHeading" tabindex="-1">Resultat</h2>
+    <div class="score" id="score"></div>
+    <div class="row">
+      <button class="primary big" id="btnRetry">Fehler wiederholen</button>
+      <button class="ghost big" id="btnNew">Neue Runde</button>
+    </div>
+    <h3>Richtig / Falsch pro Seite</h3>
+    <table class="stats" id="stats"></table>
+    <p class="hint">Seiten im Original-Fragenkatalog (PDF)</p>
+  </section>
+</main>
+
+<footer class="foot">Privates Lernmaterial · Fragen gemäss kantonalem Grundkenntnistest · Kein offizielles Angebot</footer>
+
+<!-- Kartendaten, dieselben Dateien wie das Kartenspiel -->
+<script src="../src/data/00-core.js"></script>
+<script src="../src/data/01-demokratie-bund.js"></script>
+<script src="../src/data/02-demokratie-kanton.js"></script>
+<script src="../src/data/04-sozialstaat-bund-a.js"></script>
+<script src="../src/data/05-sozialstaat-bund-b.js"></script>
+<script src="../src/data/08-geschichte-bund-b-kanton.js"></script>
+<script src="../src/data/09-geografie-bund.js"></script>
+<script src="../src/data/11-kultur-bund.js"></script>
+<script src="../src/explain.js"></script>
+<script src="../src/banners.js"></script>
+<script src="pages.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

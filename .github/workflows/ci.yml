@@ -27,6 +27,12 @@ jobs:
 
       - name: Syntax der Skripte pruefen
         run: |
-          for f in src/deck.js src/explain.js src/banners.js src/data/*.js tools/*.mjs; do
-            node --check "$f"
+          for f in src/deck.js src/explain.js src/banners.js src/data/*.js tools/*.mjs play/*.js; do
+            if [ -f "$f" ]; then node --check "$f"; fi
           done
+
+      - name: Hintergrundtexte und Banner pruefen
+        run: node tools/check-content.mjs
+
+      - name: Druck-PDF pruefen
+        run: python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf pdfchk.txt

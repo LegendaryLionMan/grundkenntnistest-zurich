@@ -1,0 +1,314 @@
+/* ==========================================================================
+   Grundkenntnistest Zürich – Quiz
+   Die Spielkarte traegt das Design der gedruckten Karten (Design 58:
+   Marineblau, Gold, weiss, ein Banner pro Karte). Ohne Abhaengigkeiten.
+   ========================================================================== */
+
+@font-face{ font-family:'Poppins'; src:url('../src/assets/fonts/Poppins-600.woff2') format('woff2'); font-weight:600; font-display:swap; }
+@font-face{ font-family:'Poppins'; src:url('../src/assets/fonts/Poppins-800.woff2') format('woff2'); font-weight:800; font-display:swap; }
+@font-face{ font-family:'Zen Kaku Gothic New'; src:url('../src/assets/fonts/ZenKakuGothicNew-500.woff2') format('woff2'); font-weight:500; font-display:swap; }
+@font-face{ font-family:'Zen Kaku Gothic New'; src:url('../src/assets/fonts/ZenKakuGothicNew-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
+
+:root{
+  --navy:#14213D; --blue:#1F3A6E; --gold:#86650F; --gold-2:#C9A227;
+  --green:#2E7D32; --red:#C62828;
+  --paper:#FFFFFF; --bg:#F1EEE7; --ink:#1B1B1F; --muted:#68686F;
+  --line:rgba(20,33,61,.16);
+  --sans:'Zen Kaku Gothic New',Verdana,sans-serif;
+  --disp:'Poppins',Verdana,sans-serif;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+[hidden]{ display:none !important; }
+html,body{ height:100%; }
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--bg);
+  display:flex; flex-direction:column; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+}
+button{ font-family:inherit; }
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+/* ---------- Kopfzeile ---------- */
+.top{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; row-gap:8px; flex-wrap:wrap;
+  padding:14px 20px; background:var(--navy); color:#fff;
+  position:sticky; top:0; z-index:10;
+}
+.brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+.brand-t{ min-width:0; }
+.cross{ color:var(--gold-2); font-size:26px; line-height:1; font-weight:700; }
+.brand h1{ font-family:var(--disp); font-weight:800; font-size:17px; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.brand p{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-2); margin-top:2px; }
+
+/* Auf schmalen Bildschirmen rueckt der Fortschritt in eine eigene Zeile, statt den Titel zu ueberdecken. */
+.progress{ display:flex; align-items:center; gap:12px; flex:1 1 300px; max-width:300px; }
+.bar{ flex:1; height:8px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; }
+.bar i{ display:block; height:100%; width:0; background:var(--gold-2); border-radius:99px; transition:width .4s ease; }
+.counter{ font-family:var(--disp); font-weight:600; font-size:13px; white-space:nowrap; }
+
+/* ---------- Bildschirme ---------- */
+main{ flex:1; width:100%; max-width:520px; margin:0 auto; padding:26px 18px 40px; }
+.screen{ animation:rise .35s ease both; }
+.screen[hidden]{ display:none; }
+@keyframes rise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+
+h2{ font-family:var(--disp); font-weight:800; font-size:21px; letter-spacing:-.01em; margin:18px 0 12px; color:var(--navy); }
+h2:first-child{ margin-top:0; }
+h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:22px 0 8px; }
+.hint{ margin-top:12px; color:var(--muted); font-size:14px; text-align:center; }
+.row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+/* ---------- Kapitelwahl ---------- */
+.chapters{ display:flex; flex-direction:column; gap:10px; }
+.chapter{
+  display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px;
+  padding:14px 16px; background:var(--paper); border:2px solid var(--line); border-radius:14px;
+  cursor:pointer; transition:border-color .15s, transform .12s, box-shadow .15s;
+}
+.chapter:hover{ border-color:var(--blue); box-shadow:0 6px 18px rgba(20,33,61,.08); }
+.chapter:has(input:checked){ border-color:var(--navy); box-shadow:0 6px 18px rgba(20,33,61,.12); }
+.chapter input{ width:22px; height:22px; accent-color:var(--navy); }
+.chapter b{ font-family:var(--disp); font-weight:600; font-size:15px; color:var(--navy); }
+.chapter small{ display:block; font-size:12px; color:var(--muted); margin-top:3px; }
+.chapter .n{ font-family:var(--disp); font-weight:800; font-size:15px; color:var(--gold); }
+
+/* ---------- Anzahl ---------- */
+.counts{ display:flex; gap:8px; flex-wrap:wrap; }
+.count{
+  flex:1 1 70px; padding:12px 8px; border:2px solid var(--line); border-radius:12px;
+  background:var(--paper); font-family:var(--disp); font-weight:600; font-size:15px;
+  color:var(--navy); cursor:pointer; transition:all .15s;
+}
+.count:hover{ border-color:var(--blue); }
+.count.sel{ background:var(--navy); border-color:var(--navy); color:#fff; }
+
+/* ---------- Knoepfe ---------- */
+.primary, .ghost{
+  border:none; border-radius:14px; padding:14px 22px; cursor:pointer;
+  font-family:var(--disp); font-weight:600; font-size:16px;
+  transition:transform .12s, box-shadow .15s, background .15s;
+}
+.primary{ background:var(--navy); color:#fff; box-shadow:0 8px 22px rgba(20,33,61,.22); }
+.primary:hover{ background:var(--blue); }
+.ghost{ background:var(--paper); color:var(--navy); border:2px solid var(--line); }
+.ghost:hover{ border-color:var(--navy); }
+.primary:active, .ghost:active{ transform:scale(.97); }
+.big{ width:100%; margin-top:22px; padding:17px 22px; font-size:17px; }
+.small{ padding:8px 14px; font-size:13px; }
+/* Gesperrte Knoepfe sehen gesperrt aus: ohne Kapitel kein Start, ohne Fehler kein Wiederholen. */
+.primary:disabled, .ghost:disabled, .count:disabled{
+  opacity:.45; cursor:not-allowed; box-shadow:none; transform:none;
+}
+.primary:disabled:hover{ background:var(--navy); }
+.ghost:disabled:hover{ border-color:var(--line); }
+.quitrow{ display:flex; justify-content:flex-end; margin-bottom:10px; }
+.row .big{ width:auto; flex:1 1 200px; margin-top:0; }
+/* Der Weiter-Knopf bleibt am unteren Rand sichtbar, solange die Karte laenger als der Bildschirm ist. */
+#btnNext{ position:sticky; bottom:8px; z-index:2; }
+:focus-visible{ outline:3px solid var(--gold-2); outline-offset:2px; }
+
+/* ---------- Karte (Wende-Animation) ----------
+   Die Karte dreht sich um die senkrechte Achse; waehrend sie kantensteht
+   (90 Grad) wird die Seite gewechselt. Bewusst nur eine Flaeche sichtbar,
+   damit kein 3D-Layer-Raster Artefakte hinterlaesst.
+   Die Karte selbst ist die Druckkarte in Bildschirmgroesse: Kopf mit Nummer
+   und Abschnitt, Frage, Antworten, Fusszeile und unten das Banner der Karte. */
+.cardwrap{ perspective:1600px; container-type:inline-size; }
+.cardwrap.enter{ animation:rise .3s ease both; }
+.card{
+  /* Eine Einheit fuer die ganze Karte: die Schriftgroesse der Antworten
+     (im Druck 7.2 pt auf 63.5 mm Kartenbreite). Alles andere leitet sich im
+     Verhaeltnis der Druckkarte ab; die Untergrenze haelt die Schrift lesbar. */
+  --u:clamp(15px, 4cqw, 19.5px);
+  --radius:clamp(13px, 4.7cqw, 23px);
+  border-radius:var(--radius);
+  transition:transform .28s ease-in-out;
+}
+.face{
+  position:relative;
+  background:var(--paper); color:var(--navy);
+  border-radius:var(--radius);
+  /* 4.4 mm Rand; unten 5 mm Abstand + 18 mm Banner (von 63.5 mm Kartenbreite) */
+  padding:6.9% 6.9% 36.25%;
+  overflow:hidden;
+  box-shadow:0 14px 34px rgba(20,33,61,.14);
+}
+.back{ display:none; }
+.card.turnable{ cursor:pointer; }
+.card.turnable:focus-visible{ outline:3px solid var(--gold-2); outline-offset:4px; border-radius:var(--radius); }
+.fliphint{
+  display:block; width:100%; margin-top:12px; padding:8px; border:0; background:none;
+  font-family:inherit; font-size:13px; color:var(--muted); text-align:center; cursor:pointer;
+}
+.fliphint:hover{ color:var(--navy); text-decoration:underline; }
+.screen h2[tabindex]:focus{ outline:none; }
+
+/* Kopf: Kartennummer und Abschnitt */
+.hd{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  border-bottom:clamp(5px, 2.2cqw, 10px) solid var(--navy);
+  padding-bottom:3.5%; margin-bottom:4.7%;
+}
+.hd-l{ display:flex; align-items:baseline; }
+.num{
+  font-family:var(--disp); font-weight:800; font-size:calc(var(--u) * 2.78);
+  line-height:.82; letter-spacing:-.02em; color:var(--blue);
+}
+.num .tot{
+  font-family:var(--sans); font-weight:700; font-size:calc(var(--u) * 1.39);
+  letter-spacing:0; color:var(--gold); margin-left:.32em;
+}
+.tag{
+  font-size:calc(var(--u) * .89); font-weight:700; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--blue); text-align:right; line-height:1.2;
+}
+.tag .lv{ display:block; color:var(--gold); letter-spacing:.14em; margin-top:.3em; }
+
+.qtext{
+  font-size:calc(var(--u) * 1.28); font-weight:700; line-height:1.24;
+  letter-spacing:-.005em; color:var(--navy); margin-bottom:5%;
+}
+
+/* Antwortoptionen */
+.opts{ list-style:none; display:flex; flex-direction:column; gap:calc(var(--u) * .47); }
+.opt{
+  display:flex; gap:3.5%; align-items:center; text-align:left; width:100%; min-height:44px;
+  padding:2.4% 3.1%; border:1.5px solid var(--navy); border-radius:0; background:var(--paper);
+  font-size:var(--u); line-height:1.26; color:var(--navy);
+  cursor:pointer; transition:background .15s, border-color .15s;
+}
+@media (hover:hover){ .opt:hover{ background:#F1F4FA; } }
+.opt:active{ background:#E7ECF5; }
+/* Nach dem Antworten sind die Optionen gesperrt (echtes disabled: sie sind nicht
+   mehr fokussierbar und melden sich als nicht verfuegbar). Die Karte bleibt
+   trotzdem wendbar: gesperrte Optionen lassen den Klick an die Karte durch. */
+.opt:disabled, .oi:disabled{ cursor:default; pointer-events:none; }
+.opt .k, .oi .k{
+  flex:0 0 auto; width:calc(var(--u) * 1.65); height:calc(var(--u) * 1.65);
+  display:flex; align-items:center; justify-content:center;
+  background:var(--blue); color:#fff; border-radius:0;
+  font-family:var(--sans); font-weight:700; font-size:calc(var(--u) * .9); letter-spacing:0;
+}
+
+/* Nach dem Antworten: richtige und gewaehlte Option auf der Vorderseite markieren. */
+.opt.right, .oi.right{ border-color:var(--green); background:rgba(46,125,50,.10); }
+.opt.right .k, .oi.right .k{ background:var(--green); }
+.opt.wrong, .oi.wrong{ border-color:var(--red); background:rgba(198,40,40,.08); }
+.opt.wrong .k, .oi.wrong .k{ background:var(--red); }
+
+/* Bildfragen: 2x2-Kacheln */
+.optimg{ display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--u) * .47); }
+.oi{
+  position:relative; aspect-ratio:4/3; border:1.5px solid var(--navy); border-radius:0;
+  background:#fff; cursor:pointer; overflow:hidden; padding:calc(var(--u) * .6);
+  display:flex; align-items:center; justify-content:center;
+  transition:border-color .15s, background .15s;
+}
+.oi img{ max-width:100%; max-height:100%; object-fit:contain; }
+.oi .k{ position:absolute; left:calc(var(--u) * .4); top:calc(var(--u) * .4); }
+
+/* Fusszeile und Banner: auf beiden Seiten gleich, das Banner immer deckend. */
+.ft{
+  margin-top:5.5%; padding-top:3.8%;
+  border-top:1.5px solid var(--navy);
+  display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap;
+  font-size:calc(var(--u) * .78); font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--navy);
+}
+.ft .ch{ color:var(--gold); }
+.art{
+  position:absolute; left:0; right:0; bottom:0; aspect-ratio:63.5 / 18;
+  border-top:clamp(4px, 2.8cqw, 12px) solid var(--navy);
+  background-repeat:no-repeat; background-size:cover; background-position:center;
+}
+
+/* ---------- Antwortseite ---------- */
+.badge{
+  display:inline-block; margin-bottom:3.2%; padding:.5em .95em;
+  font-family:var(--sans); font-weight:700; font-size:calc(var(--u) * .89);
+  letter-spacing:.2em; text-transform:uppercase; color:#fff;
+}
+.badge.ok{ background:var(--green); }
+.badge.bad{ background:var(--red); }
+.plate{ background:var(--blue); color:#fff; padding:5% 4.7% 5.4%; }
+.plate .lbl{
+  font-size:calc(var(--u) * .8); font-weight:700; letter-spacing:.2em; text-transform:uppercase;
+  opacity:.85; margin-bottom:2.2%;
+}
+.plate .ans{ font-size:calc(var(--u) * 1.53); font-weight:700; line-height:1.2; letter-spacing:-.01em; }
+.plate .ans .kk, .ex .kk2{
+  display:inline-block; font-size:1em; font-weight:700; line-height:1.15;
+  border:1.5px solid rgba(255,255,255,.7); padding:0 .35em; margin-right:.45em;
+}
+/* Antwortbilder (Bildfragen) bleiben auf beiden Bloecken gleich gross. */
+.plate .ans img, .ex .ans img{
+  display:block; margin-top:calc(var(--u) * .6); padding:6px;
+  max-height:calc(var(--u) * 7.5); max-width:100%; object-fit:contain; background:#fff;
+}
+.ex{
+  margin-top:5.4%; padding:3.5% 3.8%;
+  border-left:clamp(3px, 1.1cqw, 5px) solid var(--gold-2); background:rgba(20,33,61,.05);
+  font-size:var(--u); line-height:1.42; color:var(--navy);
+}
+.exl{
+  display:block; font-size:calc(var(--u) * .75); font-weight:700; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--gold); margin-bottom:.5em;
+}
+.ex.yours{ border-left-color:var(--red); background:rgba(198,40,40,.06); }
+.ex.yours .exl{ color:var(--red); }
+.ex .ans.wrong{ font-size:var(--u); font-weight:700; line-height:1.35; }
+.ex .kk2{ border-color:var(--red); color:var(--red); }
+
+/* ---------- Resultat ---------- */
+.score{
+  font-family:var(--disp); font-weight:800; font-size:19px; color:var(--navy);
+  background:var(--paper); border-radius:14px; padding:18px 20px;
+  display:flex; gap:22px; box-shadow:0 10px 26px rgba(20,33,61,.10);
+}
+.score .num{ font-size:34px; line-height:1; }
+.score .ok{ color:var(--green); }
+.score .bad{ color:var(--red); }
+.stats{ width:100%; border-collapse:collapse; background:var(--paper); border-radius:14px; overflow:hidden; }
+.stats th, .stats td{ padding:11px 14px; text-align:left; font-size:14.5px; border-bottom:1px solid var(--line); }
+.stats th{ font-family:var(--disp); font-weight:600; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+/* Kapitelname darf umbrechen, die Zahlenspalten bleiben schmal und rechtsbuendig. */
+.stats th:nth-child(n+2), .stats td:nth-child(n+2){ text-align:right; white-space:nowrap; width:1%; }
+.stats td:first-child{ text-wrap:balance; }
+.stats td:nth-child(2){ color:var(--green); font-weight:700; }
+.stats td:nth-child(3){ color:var(--red); font-weight:700; }
+.stats tr:last-child td{ border-bottom:none; }
+.stats td.zero{ color:var(--muted); font-weight:400; }
+.stats td small{ display:block; color:var(--muted); font-size:12px; font-weight:400; margin-top:2px; }
+@media (max-width:420px){
+  .stats th, .stats td{ padding:11px 10px; }
+  .stats th{ letter-spacing:.06em; }
+}
+
+.foot{
+  text-align:center; padding:16px 20px 22px; color:var(--muted); font-size:11.5px;
+  letter-spacing:.05em;
+}
+
+/* ---------- Schmale und niedrige Bildschirme ---------- */
+@media (max-width:720px){
+  /* Der Fortschritt darf schrumpfen, damit er auch im Querformat neben dem Titel Platz hat. */
+  .progress{ flex-basis:200px; }
+}
+@media (max-height:480px){
+  /* Im Querformat zaehlt jede Zeile: Knopf und Hinweis kompakter. */
+  #btnNext{ padding:11px 18px; font-size:15px; }
+  .fliphint{ margin-top:8px; font-size:12px; }
+}
+
+/* ---------- Tablet / Desktop ---------- */
+@media (min-width:600px){
+  .top{ padding:18px 28px; }
+  .brand h1{ font-size:20px; }
+  main{ max-width:560px; padding:36px 24px 56px; }
+}
+
+/* ---------- Weniger Bewegung ---------- */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation:none !important; transition:none !important; }
+}

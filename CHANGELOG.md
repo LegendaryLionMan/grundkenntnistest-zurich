@@ -6,6 +6,84 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Quiz-App** in `play/`: dieselben 350 Fragen als Multiple-Choice-Quiz im Browser
+  (deutsche Oberflaeche, kein Konto, Sitzung nur im Speicher). Dokumentiert in
+  README, Handbuch und Modulkarte.
+- `tools/check-content.mjs`: prueft ohne Browser, dass jede Karte einen gueltigen
+  Hintergrundtext und eine vorhandene Banner-Datei hat; laeuft in der CI.
+- `tools/build-pages.py`: erzeugt `play/pages.js` aus dem Original-Fragenkatalog.
+- `_OLD/`: Stand der 25 geaenderten Dateien vor dieser Revision (Commit `efa6a58`),
+  darunter die vorherige verkleinerte Druck-PDF. Nur als Referenz, siehe `_OLD/INFO.md`.
+
+### Changed
+- **Druck-PDFs V58 neu erzeugt:** `print/Grundkenntnistest-Zuerich-Karten-V58.pdf`
+  (233,8 MB) und `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (19,9 MB),
+  je 702 Seiten, 69,5 x 94,9 mm, mit `tools/pdfchk.py` geprueft.
+- **Kontrastmessung:** `tools/contrast-check.mjs` erfasst jetzt jedes Element mit
+  eigenem Text auf allen vier Kartenseiten (vorher nur das erste Element einer
+  festen Selektorliste) und meldet Text in Pseudo-Elementen sowie Text mit
+  Inline-Farbwert, ohne ihn automatisch zu korrigieren.
+- **Richtung 30:** Anleitungskarte und ihre Rueckseite bleiben im dunklen Teil des
+  Verlaufs; der helle Anteil trug weder weisse noch gelbe Schrift (4,15:1).
+- **Richtung 16:** die Anleitungskarte endet in einem dunkleren Magenta, damit die
+  weisse Schrift der Bereiche die Grenze erreicht (vorher 3,94:1).
+- **Richtung 19:** das Warnband ist auf der Anleitungskarte schmaler, damit die
+  zweite Spalte der Bereiche nicht in die Streifen laeuft.
+- **Rueckseite der Anleitungskarte:** die Zeile «Kanton Zürich …» hat ihren
+  Farbwert als Klasse `.rbsub` in `src/style.css` statt im Inline-Stil von
+  `src/deck.js`; nur so greifen die Kontrastkorrekturen.
+- **Hintergrundtexte korrigiert:** Text 85 (Karte 321) «Der Sage nach» statt
+  «Der Sagesage nach»; Text 105 (Karte 269) «Monte-Rosa-Massiv» statt
+  «Monte-Massa-Verbund»; Text 106 (Karte 273) beschreibt den Foehn als warmen,
+  trockenen Fallwind auf der Alpennordseite.
+- **Hintergrundtext 58 ergaenzt** (Karten 139, 145, 147, 175, 239): nennt neben
+  dem ordentlichen Rentenalter 65 die Uebergangsregelung fuer Frauen (2026:
+  Referenzalter 64 Jahre und 6 Monate, Jahrgang 1962). Die Antwort auf Karte 175
+  bleibt woertlich wie im Original-PDF; Quellen in `04. Documentation/SOURCES.md`.
+- **Kartenseite:** der ganze Satz wird beim Laden einmal aufgebaut. Ein Wechsel
+  des Filters haengt die fertigen Karten nur noch um und nummeriert sie neu, ohne
+  sie erneut zu rendern oder anzupassen (gemessen 45 bis 204 ms pro Wechsel).
+- **Quiz:** laedt beim Anzeigen einer Karte bereits das Banner und die
+  Antwortbilder der naechsten Karte, damit beim Klick auf «Weiter» nichts
+  nachgeladen werden muss.
+- **Kontraste:** `--grey-60` ist dunkler (5,3:1 auf Weiss), neu `--grey-70` fuer
+  Text auf dunklem Grund; das Gold der Richtung 58 ist fuer Text dunkler
+  (`#86650F`, 5,4:1). Die Quiz-App nutzt dasselbe dunklere Gold.
+- **Ausrichtung (Regel 5):** die Fusszeile steht in allen 59 Richtungen auf Vorder-
+  und Rueckseite gleich hoch (Grunddesign, 31-40, 51-57).
+- **Autofit:** prueft jetzt auch waagerechten Ueberlauf, damit lange Woerter nicht
+  mehr am Kartenrand abgeschnitten werden.
+- **Kopfleiste:** bleibt auf Telefonen und im Querformat nicht mehr kleben.
+- `tools/pdfchk.py` prueft ohne Argument die verkleinerte PDF im Repository, zaehlt
+  Vorder- und Rueckseite getrennt und endet mit Exit-Code 1 bei Abweichungen.
+- `tools/check-cards.mjs` prueft mit `N=350` den ganzen Satz, misst auch die inneren
+  Kaesten und die Breite und wartet auf die angeforderte Richtung.
+- Die CI prueft zusaetzlich `play/*.js`, die Hintergrundtexte und Banner sowie die
+  Druck-PDF.
+
+### Fixed
+- **Kontraste:** Text, der vorher gar nicht gemessen wurde (Antwortoptionen B-D,
+  zweite Modi-Zeile, Bereiche 2-5, Rueckseite der Anleitungskarte), wird jetzt
+  geprueft. Die Korrekturregeln stehen als erzeugter Block am Ende von
+  `src/variants.css` und werden mit `tools/contrast-check.mjs` neu erzeugt.
+- **Richtung 14:** das Siegelzeichen auf der Karte erreichte nur 4,42:1.
+- **Quiz:** schnelles Antworten per Zifferntaste und Enter innerhalb der Wendezeit
+  zeigte auf der naechsten Karte einen fokussierten «Weiter»-Knopf; der Zeitgeber
+  ist jetzt an Karte und Runde gebunden.
+- **Quiz:** gesperrte Knoepfe sehen gesperrt aus; Optionen sind nach dem Antworten
+  wirklich gesperrt, die Karte bleibt trotzdem wendbar; das Wenden hat einen
+  eigenen Knopf statt einer Rolle auf der Karte; der Fokus geht auf das Resultat;
+  die Anzahl-Knoepfe melden `aria-pressed`; Zifferntasten mit Strg/Alt/Cmd werden
+  nicht mehr abgefangen; «Runde beenden» fuehrt zurueck zur Auswahl.
+- **Kartenseite:** der Hinweis nennt wieder 58 Designrichtungen und den Standard 58;
+  «Beschnitt zeigen» heisst jetzt «Beschnittlinie zeigen», und der Hinweis erklaert,
+  dass der Beschnitt immer gedruckt wird; die Seite hat eine Beschreibung und einen
+  `<noscript>`-Hinweis.
+- `src/fonts.css` enthaelt Oswald nur noch einmal; `tools/fetch_fonts.py` schreibt
+  nach `src/` statt ins Repository-Root.
+- `.minimax/` steht in `.gitignore`.
+
 ### Removed
 - Fuenf unbenutzte Hintergrundtexte aus `src/explain.js`; die Texte aller 350 Karten bleiben unveraendert.
 
@@ -65,7 +143,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Skill `.github/skills/generate-card-banners`.
 - **Verkleinerte Druck-PDF fuer das Repository:**
   `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf` (19,9 MB, 702 Seiten),
-  erzeugt von `tools/pdf-small.py`. Die Druck-PDF in voller Aufloesung (233 MB)
+  erzeugt von `tools/pdf-small.py`. Die Druck-PDF in voller Aufloesung (234 MB)
   bleibt lokal, weil GitHub keine Dateien ueber 100 MB annimmt.
 - **Release-Prozess:** `.github/workflows/release.yml` erzeugt aus einem Tag
   `vX.Y.Z` ein GitHub-Release mit den Hinweisen aus dem passenden CHANGELOG-Abschnitt

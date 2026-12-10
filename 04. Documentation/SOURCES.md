@@ -57,6 +57,31 @@ Kartenrueckseiten (`src/explain.js`).
 | Antwortbilder der Bildfragen (Karten 55, 110, 289) | aus `grundkenntnistest-fragen.pdf` (`src/assets/source/`) | Kanton Zuerich |
 | Ersatztexte der Bildfragen in `src/data/*.js` | **eigene** Beschreibung, im Original stehen nur Bilder; werden nicht angezeigt | dieses Projekt |
 
+### 2.1 Eigene Saetze mit Quellenangabe
+
+Vier Hintergrundtexte enthalten eigene Saetze (nicht aus der Lernbroschuere).
+Sie wurden am 10.12.2026 sachlich korrigiert oder ergaenzt:
+
+| Text | Karte | Satz | Beleg |
+| :--- | :--- | :--- | :--- |
+| 85 | 321 | «Der Sage nach trafen sich dort drei Männer aus Uri, Schwyz und Unterwalden.» | Rütli-Schwur, HLS |
+| 105 | 269 | «Die höchste Bergspitze der Schweiz ist die Dufourspitze im Monte-Rosa-Massiv.» | Wikipedia, Brockhaus, HLS |
+| 106 | 273 | «Der Föhn ist ein trockener und warmer Südwind, der auf der Alpennordseite als Fallwind auftritt.» | DWD, MeteoSchweiz |
+| 58 | 175 (auch 139, 145, 147, 239) | «Das ordentliche Rentenalter ist 65 Jahre (für Frauen gilt 2026 ein Referenzalter von 64 Jahren und 6 Monaten).» | BSV, fedlex (AHVG), ahv-iv.ch |
+
+- https://de.wikipedia.org/wiki/Dufourspitze
+- https://brockhaus.de/ecs/enzy/article/dufourspitze
+- https://hls-dhs-dss.ch/de/articles/008784/2005-11-07/
+- https://www.dwd.de/DE/service/lexikon/begriffe/F/Foehn.html
+- https://www.meteoschweiz.admin.ch/wetter/wetter-und-klima-von-a-bis-z/foehn.html
+- https://www.bsv.admin.ch/de/ahv-21
+- https://www.fedlex.admin.ch/eli/oc/2023/92/de
+- https://www.ahv-iv.ch/p/3.01.d
+
+Der Zusatz zu Text 58 steht nur im Hintergrundtext. Die Antwort auf Karte 175
+(«65 Jahre bei Frauen und Männern») bleibt woertlich wie im
+`grundkenntnistest-fragen.pdf`.
+
 ---
 
 ## 3. Schriften (`src/assets/fonts/`)

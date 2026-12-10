@@ -62,6 +62,12 @@ Die Anleitungskarte mit der Nummer 00 braucht den Autofit nicht: ihr Text ist
 so gesetzt, dass er bei Faktor 1 in den Satzspiegel passt. Die beiden Minikarten
 liegen auf dem Grafikband am unteren Kartenrand.
 
+Der ganze Satz wird beim Laden einmal aufgebaut (`build()`). Ein Filterwechsel
+haengt die fertigen Karten nur noch um und nummeriert sie neu (`render()`); der
+Faktor `--fit` bleibt an den Kaesten stehen, ein Wechsel rechnet also keinen
+Autofit. Nach dem Laden der Schriften laeuft der Autofit einmal ueber alle
+Karten, damit die Zeilenhoehen mit den richtigen Schriften gemessen werden.
+
 ## Designrichtungen
 
 - Standard ist 58 (Mosaik), gesetzt als `data-v` in `src/index.html`.

@@ -2,7 +2,8 @@
 """Laedt Google-Fonts (woff2, latin) lokal nach assets/fonts/."""
 import os, re, urllib.request, hashlib
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Die Schriften liegen unter src/ (src/fonts.css, src/assets/fonts).
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
 OUT = os.path.join(ROOT, "assets", "fonts")
 os.makedirs(OUT, exist_ok=True)
 
@@ -25,7 +26,6 @@ FAMILIES = [
     "Zen+Kaku+Gothic+New:wght@500;700",
     "Special+Elite",
     "Courier+Prime:wght@400;700",
-    "Oswald:wght@500;700",
     "Barlow+Condensed:wght@500;600",
 ]
 
