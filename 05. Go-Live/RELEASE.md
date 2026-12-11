@@ -13,8 +13,10 @@ The project follows [Semantic Versioning](https://semver.org/):
 | **Minor** `1.x.0` | new design direction, new tools, new documents |
 | **Major** `x.0.0` | change to the card set, the print geometry or the data format |
 
-The version lives in two places: as `## [vX.Y.Z] - YYYY-MM-DD` in the
-[CHANGELOG](../CHANGELOG.md) and as `version` in `project-status.json`.
+The version lives in three places, and all three must carry the same number: as
+`## [vX.Y.Z] - YYYY-MM-DD` in the [CHANGELOG](../CHANGELOG.md), as `version` in
+`project-status.json` and as `Version X.Y.Z` in the info panel of `play/index.html`
+(next to the link to the GitHub release).
 
 ## 1. Check
 
@@ -48,13 +50,14 @@ stays out of the repository.
 
 - [ ] rename `[Unreleased]` in the CHANGELOG to `## [vX.Y.Z] - YYYY-MM-DD`
 - [ ] update `version` and `updated` in `project-status.json`
+- [ ] write the same version into the info panel of `play/index.html` and rebuild the web versions
 - [ ] commit and push
 
 ## 5. Trigger the release
 
 ```powershell
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 The workflow `.github/workflows/release.yml` then creates the GitHub release:

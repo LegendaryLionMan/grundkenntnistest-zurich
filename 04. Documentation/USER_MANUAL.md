@@ -68,9 +68,10 @@ There are three ways to use it:
 The online version and the single file show the same quiz with the same banners at
 800 px. Neither contains a PDF.
 
-The ⓘ icon at the top right, visible on every screen, opens a panel with the disclaimer, the
-print PDF, the official source documents, the GitHub repository and profile, the
-single-file version, the keyboard shortcuts and the licence note. It closes with the ✕,
+The ⓘ icon at the top right, visible on every screen, opens a panel with the version of the
+program and its GitHub release, the disclaimer, the print PDF, the official source documents
+with their editions, the GitHub repository and profile, the single-file version, the
+keyboard shortcuts and the licence note. It closes with the ✕,
 with the Escape key or by tapping outside the panel.
 
 ## Printing

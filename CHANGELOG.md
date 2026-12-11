@@ -6,7 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.2.0] - 2026-12-11
+
 ### Added
+- **Version in the info panel:** the ⓘ panel shows the version of the program
+  (`Version 1.2.0`) with a link to the GitHub release, and names the editions of the
+  original documents (question catalogue: PDF of 15.05.2025, 78 pages, 350 questions;
+  study brochure: December 2024 edition, 76 pages). The version is the same in the
+  CHANGELOG, in `project-status.json`, in the panel and in the GitHub release.
 - **Quiz app** in `play/`: the same 350 questions as a multiple-choice quiz in the
   browser (German interface, no account, session only in memory). Documented in the
   README, the manual and the module card.
@@ -57,6 +64,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Fail illustration:** `play/assets/tell-fail.jpg` now shows Wilhelm Tell with the arrow
   stuck in the wall next to the untouched apple, in the style of the pass illustration
   (1024 px, part of the single file and of the site folder).
+- **GitHub Actions:** the workflows use the current versions (`actions/checkout@v7`,
+  `actions/setup-python@v7`, `actions/configure-pages@v6`,
+  `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`), which run on Node 24
+  instead of the deprecated Node 20; the CI checks the card data on Python 3.14. The
+  tools also run with PyMuPDF 2.2 and Pillow 13 (card check 350/350, `Deviations: 0`,
+  print PDF check ok).
 - **Quiz play screen:** the button beside «Weiter» is now called «Zwischenstand», the
   screen it opens.
 - **Quiz start screen:** the summary of the selection («20 Fragen in Reihenfolge aus
