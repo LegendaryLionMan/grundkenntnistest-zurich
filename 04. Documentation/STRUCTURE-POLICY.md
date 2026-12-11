@@ -17,7 +17,7 @@ go-live. The code still lives in `src/` and `tools/`.
 | `AGENTS.md` | binding guidelines for AI agents |
 | `CLAUDE.md`, `GEMINI.md` | references to `AGENTS.md`, no rules of their own |
 | `README.md` | entry point, in English |
-| `web/` | web banner set (800 px) for the web versions of the quiz |
+| `web/` | web images for the web versions of the quiz: banner set (800 px) and start card (1200 px) |
 | `download/` | the quiz as one self-contained file |
 | `CHANGELOG.md` | changes according to Keep a Changelog |
 | `project-status.json` | current state and open items |

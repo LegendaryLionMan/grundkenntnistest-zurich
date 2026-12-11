@@ -73,15 +73,15 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 .chapter small{ display:block; font-size:12px; color:var(--muted); margin-top:3px; }
 .chapter .n{ font-family:var(--disp); font-weight:800; font-size:15px; color:var(--gold); }
 
-/* ---------- Anzahl ---------- */
-.counts{ display:flex; gap:8px; flex-wrap:wrap; }
-.count{
+/* ---------- Anzahl und Reihenfolge ---------- */
+.counts, .modes{ display:flex; gap:8px; flex-wrap:wrap; }
+.count, .mode{
   flex:1 1 70px; padding:12px 8px; border:2px solid var(--line); border-radius:12px;
   background:var(--paper); font-family:var(--disp); font-weight:600; font-size:15px;
   color:var(--navy); cursor:pointer; transition:all .15s;
 }
-.count:hover{ border-color:var(--blue); }
-.count.sel{ background:var(--navy); border-color:var(--navy); color:#fff; }
+.count:hover, .mode:hover{ border-color:var(--blue); }
+.count.sel, .mode.sel{ background:var(--navy); border-color:var(--navy); color:#fff; }
 
 /* ---------- Knoepfe ---------- */
 .primary, .ghost{
@@ -93,6 +93,9 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 .primary:hover{ background:var(--blue); }
 .ghost{ background:var(--paper); color:var(--navy); border:2px solid var(--line); }
 .ghost:hover{ border-color:var(--navy); }
+/* "Alle auswählen" und "Keine" sind hervorgehoben, solange ihr Zustand zutrifft. */
+.ghost.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
+.ghost.on:hover{ background:var(--blue); border-color:var(--blue); }
 .primary:active, .ghost:active{ transform:scale(.97); }
 .big{ width:100%; margin-top:22px; padding:17px 22px; font-size:17px; }
 .small{ padding:8px 14px; font-size:13px; }
@@ -289,8 +292,57 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
   text-align:center; padding:16px 20px 22px; color:var(--muted); font-size:11.5px;
   letter-spacing:.05em;
 }
-.foot a{ display:inline-block; margin-top:8px; color:var(--blue); text-decoration:underline; text-underline-offset:2px; }
-.foot a:hover{ color:var(--navy); }
+
+/* ---------- Startkarte ----------
+   Die Rueckseite der Anleitungskarte (Druckkarte 00) als Begruessung: liegt drei
+   Sekunden ueber der Seite und blendet dann aus. Alle Masse leiten sich aus der
+   Kartenbreite ab (--w), damit die Karte in jedem Format wie im Druck sitzt. */
+.splash{
+  position:fixed; inset:0; z-index:100;
+  display:flex; align-items:center; justify-content:center;
+  padding:24px; background:var(--bg);
+  transition:opacity .6s ease;
+}
+.splash.out{ opacity:0; pointer-events:none; }
+/* Sicherheitsnetz: bleibt das Skript stehen, blendet die Karte trotzdem aus. */
+.splash:not(.js){ animation:splash-out 3.6s ease forwards; }
+@keyframes splash-out{ 0%,83%{ opacity:1; } 100%{ opacity:0; visibility:hidden; } }
+@media (prefers-reduced-motion: reduce){ .splash:not(.js){ animation:none; display:none; } }.splash-card{
+  --w:min(86vw, 340px);
+  width:var(--w); aspect-ratio:63.5 / 88.9;
+  border-radius:calc(var(--w) * .07);
+  background:var(--paper); overflow:hidden;
+  box-shadow:0 14px 34px rgba(20,33,61,.14);
+}
+@supports (height:100dvh){
+  /* Die Karte muss auch im Querformat ganz auf den Bildschirm passen. */
+  .splash-card{ --w:min(86vw, 340px, calc((100dvh - 48px) * .714)); }
+}
+.splash-face{ position:relative; height:100%; }
+/* Block aus Kreuz, Titel, Linie und Untertitel: mittig ueber dem Banner. */
+.splash-rb{
+  position:absolute; left:6.9%; right:6.9%; top:0; bottom:22.5%;
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+}
+.splash-cross{
+  width:22%; aspect-ratio:1; margin-bottom:9.4%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--gold); color:#fff; font-size:calc(var(--w) * .122); font-weight:700; line-height:1;
+}
+.splash-title{
+  font-size:calc(var(--w) * .0722); font-weight:700; line-height:1.1;
+  letter-spacing:-.02em; color:var(--navy);
+}
+.splash-rule{ width:41%; height:calc(var(--w) * .022); margin:6.3% 0 4.7%; background:var(--gold); }
+.splash-sub{
+  font-size:calc(var(--w) * .0322); line-height:1.45; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--muted);
+}
+.splash-art{
+  position:absolute; left:0; right:0; bottom:0; aspect-ratio:63.5 / 18;
+  border-top:calc(var(--w) * .022) solid var(--navy);
+  background-repeat:no-repeat; background-size:cover; background-position:center;
+}
 
 /* ---------- Mehr erfahren ---------- */
 .info{

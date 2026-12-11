@@ -9,9 +9,10 @@ The single file inlines everything: stylesheet, scripts, fonts and all banners
 as data URIs, so it works offline from a double click. The site folder holds
 the same quiz with real files. Neither output contains a PDF.
 
-Input is the committed web banner set (web/banners/*.webp, written by
-tools/make-web-banners.py), so no image library is needed here and both
-outputs use exactly the same images. Standard library only.
+Input is the committed web banner set (web/banners/*.webp) and the start card
+image (web/splash.webp), both written by tools/make-web-banners.py, so no image
+library is needed here and both outputs use exactly the same images. Standard
+library only.
 """
 import argparse
 import base64
@@ -32,6 +33,10 @@ SCRIPT_RE = re.compile(r'<script src="([^"]+)"></script>')
 LINK_RE = re.compile(r'<link rel="stylesheet" href="([^"]+)">')
 FONT_RE = re.compile(r"url\('([^']+\.woff2)'\)")
 BANNER_RE = re.compile(r'"(assets/banners/[^"]+)"')
+
+# Mosaic band of the quiz start card (play/game.js resolves it through the map).
+SPLASH_SRC = "assets/explore/mosaik/explore-mosaik-querschnitt.jpg"
+SPLASH_WEB = os.path.join(ROOT, "web", "splash.webp")
 
 
 def read(path):
@@ -81,18 +86,26 @@ def asset_map(resolve):
         assets["../src/" + path] = resolve("banner", path)
     for name in source_images():
         assets["../src/assets/source/" + name] = resolve("source", name)
+    if not os.path.exists(SPLASH_WEB):
+        raise SystemExit("missing %s (run tools/make-web-banners.py --splash)"
+                         % os.path.relpath(SPLASH_WEB, ROOT))
+    assets["../src/" + SPLASH_SRC] = resolve("splash", SPLASH_SRC)
     return assets
 
 
 def download_resolver(kind, name):
     if kind == "banner":
         return data_uri(os.path.join(WEB_BANNERS, web_name(name)), "image/webp")
+    if kind == "splash":
+        return data_uri(SPLASH_WEB, "image/webp")
     return data_uri(os.path.join(SRC, "assets", "source", name), "image/png")
 
 
 def site_resolver(kind, name):
     if kind == "banner":
         return "assets/banners/" + web_name(name)
+    if kind == "splash":
+        return "assets/splash.webp"
     return "assets/source/" + name
 
 
@@ -154,6 +167,7 @@ def build_site(assets):
     for name in source_images():
         copy(os.path.join(SRC, "assets", "source", name),
              os.path.join(SITE, "assets", "source", name))
+    copy(SPLASH_WEB, os.path.join(SITE, "assets", "splash.webp"))
 
     total = 0
     for folder, _, files in os.walk(SITE):

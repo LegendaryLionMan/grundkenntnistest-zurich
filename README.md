@@ -103,12 +103,15 @@ The single file and the online version show the same quiz with the same banners 
 800 px wide (`web/banners/`, 20.8 MB). Neither contains a PDF; the print PDF is a
 separate download from the repository.
 
-Choose chapters and number of questions, answer with a tap or the keys `1`-`4`, turn the
-card to see the answer and the background text. The round lives in memory only: no
-account, nothing stored.
+Choose the number of questions, random or sequential order and the chapters, answer with
+a tap or the keys `1`-`4`, turn the card to see the answer and the background text. The
+round lives in memory only: no account, nothing stored.
 
-Both web versions are built by `tools/build-quiz.py` from `play/`, `src/` and
-`web/banners/`. After changing the quiz, run it again and commit `download/`.
+Every time the quiz opens, the back of the instruction card is shown for three seconds
+and then fades into the selection menu.
+
+Both web versions are built by `tools/build-quiz.py` from `play/`, `src/`, `web/banners/`
+and `web/splash.webp`. After changing the quiz, run it again and commit `download/`.
 
 ---
 
@@ -150,7 +153,7 @@ because GitHub does not accept files over 100 MB; it is produced with `tools/pri
 │   └── assets/             # fonts, AI artwork, banners/ and source/ images
 ├── play/                   # quiz app: same data, multiple choice, session in memory only
 ├── web/banners/            # web banner set, 800 px WebP (generated, committed)
-├── download/               # the quiz as one self-contained file (generated, committed)
+├── web/splash.webp         # mosaic band of the quiz start card (generated, committed)├── download/               # the quiz as one self-contained file (generated, committed)
 ├── 00. Requirements/       # requirements
 ├── 01. Planning/           # open ideas
 ├── 02. Implementation/     # module map

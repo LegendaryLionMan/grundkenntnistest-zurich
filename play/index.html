@@ -10,6 +10,21 @@
 </head>
 <body>
 
+<!-- ================= STARTKARTE ================= -->
+<div class="splash" id="splash" role="img" aria-label="Grundkenntnistest Zürich – Kanton Zürich, Einbürgerungsverfahren, 350 Fragen">
+  <div class="splash-card">
+    <div class="splash-face">
+      <div class="splash-rb">
+        <div class="splash-cross">✚</div>
+        <div class="splash-title">Grundkenntnistest<br>Zürich</div>
+        <div class="splash-rule"></div>
+        <div class="splash-sub">Kanton Zürich<br>Einbürgerungsverfahren · <span id="splashCount">350</span> Fragen</div>
+      </div>
+      <div class="splash-art" id="splashArt"></div>
+    </div>
+  </div>
+</div>
+
 <header class="top">
   <div class="brand">
     <span class="cross">✚</span>
@@ -35,13 +50,6 @@
   <p class="sr-only" id="live" aria-live="polite"></p>
   <!-- ================= START ================= -->
   <section class="screen" id="screen-start">
-    <h2>Wähle deine Kapitel</h2>
-    <div class="chapters" id="chapters"></div>
-    <div class="row">
-      <button class="ghost" id="btnAll">Alle auswählen</button>
-      <button class="ghost" id="btnNone">Keine</button>
-    </div>
-
     <h2>Anzahl Fragen</h2>
     <div class="counts" id="counts">
       <button type="button" class="count" data-count="10" aria-pressed="false">10</button>
@@ -49,6 +57,19 @@
       <button type="button" class="count" data-count="30" aria-pressed="false">30</button>
       <button type="button" class="count" data-count="50" aria-pressed="false">50</button>
       <button type="button" class="count sel" data-count="0" aria-pressed="true">Alle</button>
+    </div>
+
+    <h2>Reihenfolge</h2>
+    <div class="modes" id="modes">
+      <button type="button" class="mode sel" data-mode="random" aria-pressed="true">Zufällig</button>
+      <button type="button" class="mode" data-mode="seq" aria-pressed="false">Sequenziell</button>
+    </div>
+
+    <h2>Wähle deine Kapitel</h2>
+    <div class="chapters" id="chapters"></div>
+    <div class="row">
+      <button type="button" class="ghost" id="btnAll" aria-pressed="false">Alle auswählen</button>
+      <button type="button" class="ghost" id="btnNone" aria-pressed="false">Keine</button>
     </div>
 
     <button class="primary big" id="btnStart">Quiz starten</button>
@@ -84,8 +105,8 @@
   </section>
 </main>
 
-<footer class="foot">Privates Lernmaterial · Fragen gemäss kantonalem Grundkenntnistest · Kein offizielles Angebot<br>
-<a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/raw/main/print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf">Druck-PDF im Repository (20 MB)</a></footer>
+<!-- Nur auf dem Startbildschirm sichtbar; der Link zum Druck-PDF steht im Info-Fenster. -->
+<footer class="foot" id="foot">Privates Lernmaterial · Fragen gemäss kantonalem Grundkenntnistest · Kein offizielles Angebot</footer>
 
 <!-- ================= MEHR ERFAHREN ================= -->
 <dialog class="sheet" id="infoDialog" aria-labelledby="infoTitle">

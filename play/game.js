@@ -40,6 +40,9 @@
     return (map && map[path]) || path;
   }
 
+  /* Mosaikband der Startkarte (im Druck die Rueckseite der Anleitungskarte). */
+  var SPLASH_ART = '../src/assets/explore/mosaik/explore-mosaik-querschnitt.jpg';
+
   function imgSrc(card, i) {
     var n = card.id < 10 ? '00' + card.id : (card.id < 100 ? '0' + card.id : '' + card.id);
     return asset('../src/assets/source/q' + n + '_' + LETTERS[i] + '.png');
@@ -102,12 +105,15 @@
   var card = $('card'), front = $('front'), back = $('back');
   var btnNext = $('btnNext'), bar = $('bar'), counter = $('counter'), progressWrap = $('progressWrap');
   var btnInfo = $('btnInfo'), infoDialog = $('infoDialog');
+  var footEl = $('foot'), splash = $('splash');
 
   function show(name) {
     Object.keys(screens).forEach(function (k) { screens[k].hidden = (k !== name); });
     progressWrap.hidden = (name !== 'play');
     /* Das Info-Zeichen gehoert zum Startbildschirm; im Spiel und im Resultat stoert es die Leiste. */
     btnInfo.hidden = (name !== 'start');
+    /* Der Hinweis im Fuss gehoert zum Startbildschirm; im Spiel und im Resultat stoert er. */
+    footEl.hidden = (name !== 'start');
     window.scrollTo(0, 0);
   }
 
@@ -164,27 +170,49 @@
     return b ? parseInt(b.getAttribute('data-count'), 10) : 0;
   }
 
+  /* 'random' (Standard) oder 'seq': der Reihe nach, wie die Karten im Satz stehen. */
+  function selectedMode() {
+    var b = document.querySelector('.mode.sel');
+    return b ? b.getAttribute('data-mode') : 'random';
+  }
+
+  function mark(btn, on) {
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
   function updateHint() {
     var sel = selectedChapters();
     var pool = CARDS.filter(function (c) { return sel.indexOf(c.section.charAt(0)) !== -1; });
     var count = selectedCount();
+    var seq = selectedMode() === 'seq';
     var n = count > 0 ? Math.min(count, pool.length) : pool.length;
     $('startHint').textContent = pool.length === 0
       ? 'Bitte mindestens ein Kapitel auswählen.'
-      : (count > 0 ? n + ' zufällige Fragen' : 'Alle ' + n + ' Fragen') + ' aus ' + sel.length + ' Kapiteln';
+      : (count > 0 ? n + (seq ? ' Fragen in Reihenfolge' : ' zufällige Fragen') : 'Alle ' + n + ' Fragen') +
+        ' aus ' + sel.length + (sel.length === 1 ? ' Kapitel' : ' Kapiteln');
     $('btnStart').disabled = pool.length === 0;
+    /* "Alle auswählen" ist hervorgehoben, solange alle Kapitel markiert sind, "Keine", solange keines markiert ist. */
+    var total = document.querySelectorAll('#chapters input').length;
+    mark($('btnAll'), sel.length === total);
+    mark($('btnNone'), sel.length === 0);
   }
 
-  $('counts').addEventListener('click', function (e) {
-    var b = e.target.closest('.count'); if (!b) return;
-    document.querySelectorAll('.count').forEach(function (x) {
-      x.classList.remove('sel');
-      x.setAttribute('aria-pressed', 'false');
+  /* Auswahl aus einer Knopfgruppe: genau einer ist aktiv (Anzahl, Reihenfolge). */
+  function pick(wrap, cls) {
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('.' + cls); if (!b) return;
+      wrap.querySelectorAll('.' + cls).forEach(function (x) {
+        x.classList.remove('sel');
+        x.setAttribute('aria-pressed', 'false');
+      });
+      b.classList.add('sel');
+      b.setAttribute('aria-pressed', 'true');
+      updateHint();
     });
-    b.classList.add('sel');
-    b.setAttribute('aria-pressed', 'true');
-    updateHint();
-  });
+  }
+  pick($('counts'), 'count');
+  pick($('modes'), 'mode');
   $('btnAll').addEventListener('click', function () {
     document.querySelectorAll('#chapters input').forEach(function (i) { i.checked = true; }); updateHint();
   });
@@ -203,7 +231,9 @@
     var pool = CARDS.filter(function (c) { return sel.indexOf(c.section.charAt(0)) !== -1; });
     if (!pool.length) return;
     var count = selectedCount();
-    startRound(count > 0 ? shuffle(pool).slice(0, count) : shuffle(pool));
+    /* Sequenziell: die ersten N Karten der gewaehlten Kapitel in Satzreihenfolge, sonst gemischt. */
+    var list = selectedMode() === 'seq' ? pool.slice() : shuffle(pool);
+    startRound(count > 0 ? list.slice(0, count) : list);
   });
 
   /* ---------- Karte ---------- */
@@ -442,6 +472,8 @@
 
   /* ---------- Tastatur: 1-4 antworten, Enter weiter ---------- */
   document.addEventListener('keydown', function (e) {
+    /* Solange die Startkarte liegt, gehoeren die Tasten ihr: kein Start hinter der Karte. */
+    if (splash && !splash.hidden) return;
     /* Solange das Info-Fenster offen ist, gehoeren die Tasten dem Fenster. */
     if (infoDialog.open) {
       /* Ohne showModal() schliesst Esc nicht von selbst. */
@@ -465,9 +497,34 @@
     }
   });
 
+  /* ---------- Startkarte ---------- */
+  /* Beim Oeffnen liegt die Rueckseite der Anleitungskarte da, bleibt drei Sekunden
+     und blendet dann zum Auswahlmenue aus. Nichts wird gespeichert: die Karte
+     erscheint bei jedem Oeffnen. */
+  var SPLASH_MS = 3000, SPLASH_FADE_MS = 600;
+  function regions() {
+    return document.querySelectorAll('body > header, body > main, body > footer');
+  }
+  function hideSplash() {
+    if (!splash || splash.hidden) return;
+    var fade = prefersReduced() ? 0 : SPLASH_FADE_MS;
+    if (fade) splash.classList.add('out');
+    window.setTimeout(function () { splash.hidden = true; }, fade);
+    regions().forEach(function (el) { el.inert = false; });
+  }
+
   /* ---------- Start ---------- */
   $('deckSize').textContent = CARDS.length;
   buildChapters();
   updateHint();
   show('start');
+  if (splash) {
+    $('splashCount').textContent = CARDS.length;
+    $('splashArt').style.backgroundImage = 'url(' + asset(SPLASH_ART) + ')';
+    /* Hinter der Karte ist die Seite gesperrt: kein Klick, kein Fokus, kein Start. */
+    regions().forEach(function (el) { el.inert = true; });
+    window.setTimeout(hideSplash, SPLASH_MS);
+    /* Erst danach gilt die Karte als vom Skript uebernommen (siehe game.css). */
+    splash.classList.add('js');
+  }
 })();

@@ -24,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `tools/build-quiz.py`: builds the single file and the `site/` folder from
   `play/`, `src/` and `web/banners/`; standard library only.
 - `tools/make-web-banners.py`: converts the print banners into the web set (Pillow).
+- `web/splash.webp`: the mosaic band of the quiz start card (1200 px wide), written by
+  `tools/make-web-banners.py --splash`.
 - **Info panel in the quiz:** the ⓘ icon at the top right of the start screen opens a
   panel with the disclaimer, the reduced print PDF, the official source documents
   (question catalogue of the canton, topic page, study brochure of the city), the
@@ -31,6 +33,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   the licence note. It is part of every web version of the quiz.
 
 ### Changed
+- **Quiz start screen:** the number of questions and the new order block (random or
+  sequential) are above the chapter list. "Alle auswählen" is highlighted while all
+  chapters are selected, "Keine" while none is. The footer notice appears on the start
+  screen only, and the link to the print PDF only in the info panel.
+- **Start card:** every time the quiz opens, the back of the instruction card is shown
+  for three seconds and then fades into the selection menu. Nothing is stored.
 - **Print PDF in full resolution:** it is no longer published; the downloads in the
   README and in the releases point to the reduced PDF.
 - **Print PDFs V58 regenerated:** `print/Grundkenntnistest-Zuerich-Karten-V58.pdf`
