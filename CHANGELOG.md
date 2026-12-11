@@ -24,6 +24,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `tools/build-quiz.py`: builds the single file and the `site/` folder from
   `play/`, `src/` and `web/banners/`; standard library only.
 - `tools/make-web-banners.py`: converts the print banners into the web set (Pillow).
+- **Info panel in the quiz:** the ⓘ icon at the top right of the start screen opens a
+  panel with the disclaimer, the reduced print PDF, the official source documents
+  (question catalogue of the canton, topic page, study brochure of the city), the
+  GitHub repository and profile, the single-file version, the keyboard shortcuts and
+  the licence note. It is part of every web version of the quiz.
 
 ### Changed
 - **Print PDF in full resolution:** it is no longer published; the downloads in the

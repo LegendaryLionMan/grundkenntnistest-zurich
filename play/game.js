@@ -101,12 +101,30 @@
   var screens = { start: $('screen-start'), play: $('screen-play'), result: $('screen-result') };
   var card = $('card'), front = $('front'), back = $('back');
   var btnNext = $('btnNext'), bar = $('bar'), counter = $('counter'), progressWrap = $('progressWrap');
+  var btnInfo = $('btnInfo'), infoDialog = $('infoDialog');
 
   function show(name) {
     Object.keys(screens).forEach(function (k) { screens[k].hidden = (k !== name); });
     progressWrap.hidden = (name !== 'play');
+    /* Das Info-Zeichen gehoert zum Startbildschirm; im Spiel und im Resultat stoert es die Leiste. */
+    btnInfo.hidden = (name !== 'start');
     window.scrollTo(0, 0);
   }
+
+  /* ---------- Mehr erfahren ---------- */
+  function closeInfo() {
+    if (typeof infoDialog.close === 'function') infoDialog.close();
+    else infoDialog.removeAttribute('open');
+  }
+  btnInfo.addEventListener('click', function () {
+    if (typeof infoDialog.showModal === 'function') infoDialog.showModal();
+    else infoDialog.setAttribute('open', '');
+  });
+  $('infoClose').addEventListener('click', closeInfo);
+  /* Klick auf den abgedunkelten Hintergrund schliesst das Fenster, Klicks im Inhalt nicht. */
+  infoDialog.addEventListener('click', function (e) {
+    if (e.target === infoDialog) closeInfo();
+  });
 
   /* Fortschritt zaehlt die beantworteten Karten, nicht die Position: auf der
      ersten Karte steht die Leiste sonst bei 0 Prozent. */
@@ -424,6 +442,12 @@
 
   /* ---------- Tastatur: 1-4 antworten, Enter weiter ---------- */
   document.addEventListener('keydown', function (e) {
+    /* Solange das Info-Fenster offen ist, gehoeren die Tasten dem Fenster. */
+    if (infoDialog.open) {
+      /* Ohne showModal() schliesst Esc nicht von selbst. */
+      if (e.key === 'Escape' && typeof infoDialog.showModal !== 'function') closeInfo();
+      return;
+    }
     if (!screens.play.hidden) {
       /* Tastenkuerzel des Browsers (Strg/Cmd/Alt + Ziffer) nicht abfangen. */
       if (e.ctrlKey || e.altKey || e.metaKey) return;

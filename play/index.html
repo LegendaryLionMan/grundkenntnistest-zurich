@@ -22,6 +22,13 @@
     <div class="bar"><i id="bar"></i></div>
     <span class="counter" id="counter">0 / 0</span>
   </div>
+  <button type="button" class="info" id="btnInfo" aria-label="Mehr über dieses Quiz" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 11v6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="12" cy="7.4" r="1.35" fill="currentColor"/>
+    </svg>
+  </button>
 </header>
 
 <main>
@@ -79,6 +86,43 @@
 
 <footer class="foot">Privates Lernmaterial · Fragen gemäss kantonalem Grundkenntnistest · Kein offizielles Angebot<br>
 <a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/raw/main/print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf">Druck-PDF im Repository (20 MB)</a></footer>
+
+<!-- ================= MEHR ERFAHREN ================= -->
+<dialog class="sheet" id="infoDialog" aria-labelledby="infoTitle">
+  <div class="sheet-head">
+    <h2 id="infoTitle">Über dieses Quiz</h2>
+    <button type="button" class="sheet-close" id="infoClose" aria-label="Schliessen">✕</button>
+  </div>
+
+  <h3>Hinweis</h3>
+  <p>Privates Lernmaterial ohne Verbindung zum Kanton Zürich oder zur Stadt Zürich. Kein offizielles Angebot: massgeblich sind allein die offiziellen Vorgaben.</p>
+  <p>Die Fragen und Antworten sind wortgetreu aus dem offiziellen Fragenkatalog übernommen. Es gibt kein Konto und keine Speicherung; die Runde lebt nur im Speicher.</p>
+
+  <h3>Drucken</h3>
+  <ul>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/raw/main/print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf">Druck-PDF mit 702 Seiten (20 MB) im Repository</a></li>
+  </ul>
+
+  <h3>Originaldokumente</h3>
+  <ul>
+    <li><a href="https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/migration-integration/einbuergerung/gkt/grundkenntnistest_kanton_zuerich.pdf">Fragenkatalog des Kantons Zürich (PDF)</a></li>
+    <li><a href="https://www.zh.ch/de/migration-integration/einbuergerung/grundkenntnistest.html">Themenseite des Kantons Zürich</a></li>
+    <li><a href="https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2024/einbuergerung-lernbroschuere-grundkenntnistest/lernbroschuere-grundkenntnistest.pdf">Lernbroschüre der Stadt Zürich (PDF)</a></li>
+  </ul>
+
+  <h3>Projekt und Kontakt</h3>
+  <ul>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich">Quelltext und Karten auf GitHub</a></li>
+    <li><a href="https://github.com/LegendaryLionMan">LegendaryLionMan auf GitHub</a></li>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/blob/main/download/Grundkenntnistest-Zuerich-Quiz.html">Einzeldatei-Version (29 MB) im Repository</a></li>
+  </ul>
+
+  <h3>Bedienung</h3>
+  <p>Tasten 1–4 antworten. Nach dem Antworten: Enter geht weiter, Tippen auf die Karte wendet sie.</p>
+
+  <h3>Lizenz</h3>
+  <p>Der Code steht unter der MIT-Lizenz. Die amtlichen Dokumente und die daraus übernommenen Texte sind nicht Teil davon.</p>
+</dialog>
 
 <!-- Kartendaten, dieselben Dateien wie das Kartenspiel -->
 <script src="../src/data/00-core.js"></script>

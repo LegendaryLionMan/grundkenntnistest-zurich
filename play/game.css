@@ -292,6 +292,34 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 .foot a{ display:inline-block; margin-top:8px; color:var(--blue); text-decoration:underline; text-underline-offset:2px; }
 .foot a:hover{ color:var(--navy); }
 
+/* ---------- Mehr erfahren ---------- */
+.info{
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  width:44px; height:44px; padding:0; border:2px solid rgba(255,255,255,.4); border-radius:50%;
+  background:transparent; color:#fff; cursor:pointer; transition:background .15s, border-color .15s;
+}
+.info:hover{ background:rgba(255,255,255,.12); border-color:#fff; }
+.info svg{ width:22px; height:22px; }
+
+dialog.sheet{
+  width:min(520px, calc(100vw - 24px)); max-height:calc(100dvh - 32px); overflow:auto;
+  margin:auto; padding:22px 22px 20px; border:none; border-radius:18px;
+  background:var(--paper); color:var(--ink); box-shadow:0 24px 60px rgba(20,33,61,.35);
+}
+dialog.sheet::backdrop{ background:rgba(20,33,61,.55); }
+.sheet-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.sheet h2{ margin:0; font-size:19px; }
+.sheet h3{ margin:18px 0 6px; }
+.sheet p{ margin:0 0 8px; font-size:14px; line-height:1.5; }
+.sheet ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.sheet a{ color:var(--blue); font-size:14px; line-height:1.4; text-decoration:underline; text-underline-offset:2px; }
+.sheet a:hover{ color:var(--navy); }
+.sheet-close{
+  flex:none; width:36px; height:36px; padding:0; border:2px solid var(--line); border-radius:50%;
+  background:var(--paper); color:var(--navy); font-size:15px; line-height:1; cursor:pointer;
+}
+.sheet-close:hover{ border-color:var(--navy); }
+
 /* ---------- Schmale und niedrige Bildschirme ---------- */
 @media (max-width:720px){
   /* Der Fortschritt darf schrumpfen, damit er auch im Querformat neben dem Titel Platz hat. */

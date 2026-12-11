@@ -302,6 +302,34 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 .foot a{ display:inline-block; margin-top:8px; color:var(--blue); text-decoration:underline; text-underline-offset:2px; }
 .foot a:hover{ color:var(--navy); }
 
+/* ---------- Mehr erfahren ---------- */
+.info{
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  width:44px; height:44px; padding:0; border:2px solid rgba(255,255,255,.4); border-radius:50%;
+  background:transparent; color:#fff; cursor:pointer; transition:background .15s, border-color .15s;
+}
+.info:hover{ background:rgba(255,255,255,.12); border-color:#fff; }
+.info svg{ width:22px; height:22px; }
+
+dialog.sheet{
+  width:min(520px, calc(100vw - 24px)); max-height:calc(100dvh - 32px); overflow:auto;
+  margin:auto; padding:22px 22px 20px; border:none; border-radius:18px;
+  background:var(--paper); color:var(--ink); box-shadow:0 24px 60px rgba(20,33,61,.35);
+}
+dialog.sheet::backdrop{ background:rgba(20,33,61,.55); }
+.sheet-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.sheet h2{ margin:0; font-size:19px; }
+.sheet h3{ margin:18px 0 6px; }
+.sheet p{ margin:0 0 8px; font-size:14px; line-height:1.5; }
+.sheet ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.sheet a{ color:var(--blue); font-size:14px; line-height:1.4; text-decoration:underline; text-underline-offset:2px; }
+.sheet a:hover{ color:var(--navy); }
+.sheet-close{
+  flex:none; width:36px; height:36px; padding:0; border:2px solid var(--line); border-radius:50%;
+  background:var(--paper); color:var(--navy); font-size:15px; line-height:1; cursor:pointer;
+}
+.sheet-close:hover{ border-color:var(--navy); }
+
 /* ---------- Schmale und niedrige Bildschirme ---------- */
 @media (max-width:720px){
   /* Der Fortschritt darf schrumpfen, damit er auch im Querformat neben dem Titel Platz hat. */
@@ -340,6 +368,13 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
     <div class="bar"><i id="bar"></i></div>
     <span class="counter" id="counter">0 / 0</span>
   </div>
+  <button type="button" class="info" id="btnInfo" aria-label="Mehr über dieses Quiz" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 11v6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="12" cy="7.4" r="1.35" fill="currentColor"/>
+    </svg>
+  </button>
 </header>
 
 <main>
@@ -397,6 +432,43 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 
 <footer class="foot">Privates Lernmaterial · Fragen gemäss kantonalem Grundkenntnistest · Kein offizielles Angebot<br>
 <a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/raw/main/print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf">Druck-PDF im Repository (20 MB)</a></footer>
+
+<!-- ================= MEHR ERFAHREN ================= -->
+<dialog class="sheet" id="infoDialog" aria-labelledby="infoTitle">
+  <div class="sheet-head">
+    <h2 id="infoTitle">Über dieses Quiz</h2>
+    <button type="button" class="sheet-close" id="infoClose" aria-label="Schliessen">✕</button>
+  </div>
+
+  <h3>Hinweis</h3>
+  <p>Privates Lernmaterial ohne Verbindung zum Kanton Zürich oder zur Stadt Zürich. Kein offizielles Angebot: massgeblich sind allein die offiziellen Vorgaben.</p>
+  <p>Die Fragen und Antworten sind wortgetreu aus dem offiziellen Fragenkatalog übernommen. Es gibt kein Konto und keine Speicherung; die Runde lebt nur im Speicher.</p>
+
+  <h3>Drucken</h3>
+  <ul>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/raw/main/print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf">Druck-PDF mit 702 Seiten (20 MB) im Repository</a></li>
+  </ul>
+
+  <h3>Originaldokumente</h3>
+  <ul>
+    <li><a href="https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/migration-integration/einbuergerung/gkt/grundkenntnistest_kanton_zuerich.pdf">Fragenkatalog des Kantons Zürich (PDF)</a></li>
+    <li><a href="https://www.zh.ch/de/migration-integration/einbuergerung/grundkenntnistest.html">Themenseite des Kantons Zürich</a></li>
+    <li><a href="https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2024/einbuergerung-lernbroschuere-grundkenntnistest/lernbroschuere-grundkenntnistest.pdf">Lernbroschüre der Stadt Zürich (PDF)</a></li>
+  </ul>
+
+  <h3>Projekt und Kontakt</h3>
+  <ul>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich">Quelltext und Karten auf GitHub</a></li>
+    <li><a href="https://github.com/LegendaryLionMan">LegendaryLionMan auf GitHub</a></li>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/blob/main/download/Grundkenntnistest-Zuerich-Quiz.html">Einzeldatei-Version (29 MB) im Repository</a></li>
+  </ul>
+
+  <h3>Bedienung</h3>
+  <p>Tasten 1–4 antworten. Nach dem Antworten: Enter geht weiter, Tippen auf die Karte wendet sie.</p>
+
+  <h3>Lizenz</h3>
+  <p>Der Code steht unter der MIT-Lizenz. Die amtlichen Dokumente und die daraus übernommenen Texte sind nicht Teil davon.</p>
+</dialog>
 
 <!-- Kartendaten, dieselben Dateien wie das Kartenspiel -->
 <script>
@@ -1538,12 +1610,30 @@ window.PAGE_OF = [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6,
   var screens = { start: $('screen-start'), play: $('screen-play'), result: $('screen-result') };
   var card = $('card'), front = $('front'), back = $('back');
   var btnNext = $('btnNext'), bar = $('bar'), counter = $('counter'), progressWrap = $('progressWrap');
+  var btnInfo = $('btnInfo'), infoDialog = $('infoDialog');
 
   function show(name) {
     Object.keys(screens).forEach(function (k) { screens[k].hidden = (k !== name); });
     progressWrap.hidden = (name !== 'play');
+    /* Das Info-Zeichen gehoert zum Startbildschirm; im Spiel und im Resultat stoert es die Leiste. */
+    btnInfo.hidden = (name !== 'start');
     window.scrollTo(0, 0);
   }
+
+  /* ---------- Mehr erfahren ---------- */
+  function closeInfo() {
+    if (typeof infoDialog.close === 'function') infoDialog.close();
+    else infoDialog.removeAttribute('open');
+  }
+  btnInfo.addEventListener('click', function () {
+    if (typeof infoDialog.showModal === 'function') infoDialog.showModal();
+    else infoDialog.setAttribute('open', '');
+  });
+  $('infoClose').addEventListener('click', closeInfo);
+  /* Klick auf den abgedunkelten Hintergrund schliesst das Fenster, Klicks im Inhalt nicht. */
+  infoDialog.addEventListener('click', function (e) {
+    if (e.target === infoDialog) closeInfo();
+  });
 
   /* Fortschritt zaehlt die beantworteten Karten, nicht die Position: auf der
      ersten Karte steht die Leiste sonst bei 0 Prozent. */
@@ -1861,6 +1951,12 @@ window.PAGE_OF = [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6,
 
   /* ---------- Tastatur: 1-4 antworten, Enter weiter ---------- */
   document.addEventListener('keydown', function (e) {
+    /* Solange das Info-Fenster offen ist, gehoeren die Tasten dem Fenster. */
+    if (infoDialog.open) {
+      /* Ohne showModal() schliesst Esc nicht von selbst. */
+      if (e.key === 'Escape' && typeof infoDialog.showModal !== 'function') closeInfo();
+      return;
+    }
     if (!screens.play.hidden) {
       /* Tastenkuerzel des Browsers (Strg/Cmd/Alt + Ziffer) nicht abfangen. */
       if (e.ctrlKey || e.altKey || e.metaKey) return;
