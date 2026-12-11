@@ -26,16 +26,20 @@
 </div>
 
 <header class="top">
-  <div class="brand">
+  <div class="brand" id="brand">
     <span class="cross">✚</span>
     <div class="brand-t">
-      <h1>Grundkenntnistest Zürich</h1>
-      <p>Quiz · <span id="deckSize">…</span> Fragen</p>
+      <h1><a href="#" id="brandHome">Grundkenntnistest Zürich</a></h1>
+      <p>
+        <span>Quiz</span>
+        <!-- Die Fortschrittsleiste ist ein Knopf: sie oeffnet den Zwischenstand. -->
+        <button type="button" class="progress" id="progressWrap" hidden aria-label="Zwischenstand anzeigen">
+          <span class="bar"><i id="bar"></i></span>
+          <span class="counter"><span id="counter">0 / 0</span><span class="fr">Fragen</span></span>
+        </button>
+        <span id="deckWrap"><span class="dot">·</span> <span id="deckSize">…</span> Fragen</span>
+      </p>
     </div>
-  </div>
-  <div class="progress" id="progressWrap" hidden>
-    <div class="bar"><i id="bar"></i></div>
-    <span class="counter" id="counter">0 / 0</span>
   </div>
   <button type="button" class="info" id="btnInfo" aria-label="Mehr über dieses Quiz" aria-haspopup="dialog">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -50,19 +54,25 @@
   <p class="sr-only" id="live" aria-live="polite"></p>
   <!-- ================= START ================= -->
   <section class="screen" id="screen-start">
+    <!-- Erscheint nur, solange eine Runde offen ist: der Titel fuehrt hierher, ohne die Runde zu verlieren. -->
+    <button type="button" class="primary big stack resume" id="btnResume" hidden>
+      <span>Runde fortsetzen</span>
+      <small id="resumeInfo"></small>
+    </button>
     <h2>Anzahl Fragen</h2>
     <div class="counts" id="counts">
       <button type="button" class="count" data-count="10" aria-pressed="false">10</button>
       <button type="button" class="count" data-count="20" aria-pressed="false">20</button>
       <button type="button" class="count" data-count="30" aria-pressed="false">30</button>
-      <button type="button" class="count" data-count="50" aria-pressed="false">50</button>
       <button type="button" class="count sel" data-count="0" aria-pressed="true">Alle</button>
+      <!-- "Offiziell" ist eine Voreinstellung: 50 Fragen, zufaellig, alle Kapitel, 35 Bund / 10 Kanton / 5 Gemeinde. -->
+      <button type="button" class="count official" data-count="50" data-official="1" aria-pressed="false" title="50 Fragen: 35 Bund, 10 Kanton, 5 Gemeinde">Offiziell</button>
     </div>
 
     <h2>Reihenfolge</h2>
     <div class="modes" id="modes">
-      <button type="button" class="mode sel" data-mode="random" aria-pressed="true">Zufällig</button>
-      <button type="button" class="mode" data-mode="seq" aria-pressed="false">Sequenziell</button>
+      <button type="button" class="mode sel" data-mode="seq" aria-pressed="true">Sequenziell</button>
+      <button type="button" class="mode" data-mode="random" aria-pressed="false">Zufällig</button>
     </div>
 
     <h2>Wähle deine Kapitel</h2>
@@ -72,36 +82,54 @@
       <button type="button" class="ghost" id="btnNone" aria-pressed="false">Keine</button>
     </div>
 
-    <button class="primary big" id="btnStart">Quiz starten</button>
-    <p class="hint" id="startHint"></p>
+    <button class="primary big stack" id="btnStart">
+      <span>Quiz starten</span>
+      <small id="startHint"></small>
+    </button>
   </section>
 
   <!-- ================= PLAY ================= -->
   <section class="screen" id="screen-play" hidden>
-    <div class="quitrow">
-      <button type="button" class="ghost small" id="btnQuit">Runde beenden</button>
-    </div>
     <div class="cardwrap">
       <div class="card" id="card">
         <div class="face front" id="front"></div>
         <div class="face back" id="back"></div>
       </div>
     </div>
-    <button type="button" class="fliphint" id="flipHint" hidden>Karte antippen, um die Frage nochmals zu sehen</button>
-    <button class="primary big" id="btnNext" hidden>Weiter</button>
+    <!-- Wendeknopf ohne sichtbaren Text: er erscheint nur mit Tastaturfokus. -->
+    <button type="button" class="fliphint" id="flipHint" hidden>Karte wenden</button>
+    <!-- "Zwischenstand" links, "Weiter" rechts; die Zeile erscheint erst nach dem Antworten. -->
+    <div class="playrow" id="playRow" hidden>
+      <button type="button" class="ghost" id="btnQuit">Zwischenstand</button>
+      <button class="primary" id="btnNext">Weiter</button>
+    </div>
   </section>
 
   <!-- ================= RESULT ================= -->
   <section class="screen" id="screen-result" hidden>
     <h2 id="resultHeading" tabindex="-1">Resultat</h2>
-    <div class="score" id="score"></div>
-    <div class="row">
+    <!-- Nur nach einer Runde "Offiziell": Quadrat mit Wilhelm Tell, Prozentzahl und Urteil. -->
+    <div class="verdict" id="verdict" hidden>
+      <div class="v-art" id="verdictArt" role="img" aria-label="Wilhelm Tell"></div>
+      <div class="v-fx" id="verdictFx" aria-hidden="true"></div>
+      <div class="v-body">
+        <div class="v-pct"><b id="verdictPct">0</b><span>%</span></div>
+        <div class="v-label" id="verdictLabel"></div>
+        <div class="v-note" id="verdictNote"></div>
+      </div>
+    </div>
+    <!-- Anteil richtiger Antworten: immer sichtbar, unabhaengig von der Auswahl. -->
+    <p class="pctline" id="pctLine"></p>
+    <!-- Eine Balken statt drei Zahlen: richtig, falsch, offen und die Zahl der beantworteten Fragen. -->
+    <div class="chart" id="chart"></div>
+    <div class="row" id="resultRow">
+      <button class="primary big" id="btnResumeResult" hidden>Runde fortsetzen</button>
       <button class="primary big" id="btnRetry">Fehler wiederholen</button>
       <button class="ghost big" id="btnNew">Neue Runde</button>
     </div>
-    <h3>Richtig / Falsch pro Seite</h3>
+    <h3 id="statsHeading">Richtig / Falsch pro Abschnitt</h3>
     <table class="stats" id="stats"></table>
-    <p class="hint">Seiten im Original-Fragenkatalog (PDF)</p>
+    <p class="hint" id="statsHint">Abschnitte wie auf den Karten</p>
   </section>
 </main>
 

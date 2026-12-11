@@ -38,6 +38,10 @@ BANNER_RE = re.compile(r'"(assets/banners/[^"]+)"')
 SPLASH_SRC = "assets/explore/mosaik/explore-mosaik-querschnitt.jpg"
 SPLASH_WEB = os.path.join(ROOT, "web", "splash.webp")
 
+# Illustrations of the "Offiziell" verdict, stored with the quiz (play/assets/).
+PLAY_ASSETS = ["assets/tell-pass.jpg", "assets/tell-fail.jpg"]
+PLAY_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
 
 def read(path):
     with open(path, encoding="utf-8") as f:
@@ -90,6 +94,10 @@ def asset_map(resolve):
         raise SystemExit("missing %s (run tools/make-web-banners.py --splash)"
                          % os.path.relpath(SPLASH_WEB, ROOT))
     assets["../src/" + SPLASH_SRC] = resolve("splash", SPLASH_SRC)
+    for rel in PLAY_ASSETS:
+        if not os.path.exists(os.path.join(PLAY, rel)):
+            raise SystemExit("missing %s" % os.path.relpath(os.path.join(PLAY, rel), ROOT))
+        assets[rel] = resolve("play", rel)
     return assets
 
 
@@ -98,6 +106,8 @@ def download_resolver(kind, name):
         return data_uri(os.path.join(WEB_BANNERS, web_name(name)), "image/webp")
     if kind == "splash":
         return data_uri(SPLASH_WEB, "image/webp")
+    if kind == "play":
+        return data_uri(os.path.join(PLAY, name), PLAY_MIME[os.path.splitext(name)[1].lower()])
     return data_uri(os.path.join(SRC, "assets", "source", name), "image/png")
 
 
@@ -106,6 +116,8 @@ def site_resolver(kind, name):
         return "assets/banners/" + web_name(name)
     if kind == "splash":
         return "assets/splash.webp"
+    if kind == "play":
+        return name
     return "assets/source/" + name
 
 
@@ -168,6 +180,8 @@ def build_site(assets):
         copy(os.path.join(SRC, "assets", "source", name),
              os.path.join(SITE, "assets", "source", name))
     copy(SPLASH_WEB, os.path.join(SITE, "assets", "splash.webp"))
+    for rel in PLAY_ASSETS:
+        copy(os.path.join(PLAY, rel), os.path.join(SITE, rel.replace("/", os.sep)))
 
     total = 0
     for folder, _, files in os.walk(SITE):

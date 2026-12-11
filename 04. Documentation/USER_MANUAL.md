@@ -30,11 +30,32 @@ The quiz asks the same 350 questions as multiple choice: choose chapters and num
 questions, answer, turn the card, continue. The round lives in memory only; there is no
 account and nothing is stored.
 
+On the start screen the order is sequential by default; «Zufällig» shuffles the cards.
+«Offiziell» after «Alle» selects 50 questions the way the official test does: 35 from Bund,
+10 from Kanton and 5 from Gemeinde, each drawn at random. The summary of the selection
+stands inside the «Quiz starten» button.
+
+While «Offiziell» is selected, the other counts, both orders and the chapters are greyed
+out. A second click on «Offiziell» unlocks them and restores the selection made before.
+
+An «Offiziell» round shows no answer and has no interim result: the card stays on the
+question, the chosen option is only marked, and «Weiter» leads to the next card. The
+progress bar and the card do not open anything. Only the final result shows the verdict.
+
+Every result screen shows the share of correct answers. After an «Offiziell» round the
+final result adds a square with Wilhelm Tell: from 60 % the round is passed (confetti and
+fireworks), below that it is failed (rain). On the interim result «Neue Runde» stands
+before «Runde fortsetzen», on the final result «Fehler wiederholen» before «Neue Runde».
+«Fehler wiederholen» after an official round starts a normal round with answers and
+interim result, without the verdict square.
+
 | Key | Effect |
 | :--- | :--- |
 | `1`-`4` | choose an answer |
 | `Enter` | continue to the next card |
 | tap the card | after answering, flip between question and answer |
+| tap the title | back to the selection; the round stays open |
+| tap the progress bar | interim result, from there continue or start a new session |
 
 There are three ways to use it:
 
@@ -47,7 +68,7 @@ There are three ways to use it:
 The online version and the single file show the same quiz with the same banners at
 800 px. Neither contains a PDF.
 
-The ⓘ icon at the top right of the start screen opens a panel with the disclaimer, the
+The ⓘ icon at the top right, visible on every screen, opens a panel with the disclaimer, the
 print PDF, the official source documents, the GitHub repository and profile, the
 single-file version, the keyboard shortcuts and the licence note. It closes with the ✕,
 with the Escape key or by tapping outside the panel.

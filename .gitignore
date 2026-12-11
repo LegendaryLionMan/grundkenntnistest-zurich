@@ -32,6 +32,11 @@ node_modules/
 # Temporaere Render-Ausgaben
 *.tmp
 
+# Originale der generierten Tell-Illustrationen (die Kopien liegen in play/assets/)
+/tell-pass.jpg
+/tell-fail.jpg
+/tell-fail-*.jpg
+
 # Lokales Profil des Test-Browsers
 .chrome-profile/
 

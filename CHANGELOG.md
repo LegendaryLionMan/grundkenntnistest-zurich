@@ -31,8 +31,53 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   (question catalogue of the canton, topic page, study brochure of the city), the
   GitHub repository and profile, the single-file version, the keyboard shortcuts and
   the licence note. It is part of every web version of the quiz.
+- **«Offiziell» in the quiz start screen:** the new button after «Alle» puts the round
+  together like the official test: 50 questions, 35 from Bund, 10 from Kanton and 5 from
+  Gemeinde, each drawn at random. It also selects the random order and all chapters.
+- **Verdict after an official round:** on the final result screen a square with Wilhelm
+  Tell counts the share of correct answers up. From 60 % the round is «Bestanden» (confetti
+  and fireworks), below it «Nicht bestanden» (rain). It appears only when «Offiziell» was
+  chosen on the start screen; the two illustrations are in `play/assets/`.
+- **Percentage on the result screen:** the share of correct answers is shown on every
+  result screen, whatever was selected.
 
 ### Changed
+- **«Offiziell» locks the selection:** while «Offiziell» is selected, the other counts,
+  both orders, the chapters and «Alle auswählen» / «Keine» are greyed out and cannot be
+  clicked. A second click on «Offiziell» unlocks them and restores the selection made
+  before; «Neue Runde» unlocks them as well.
+- **Official round without feedback:** during an «Offiziell» round no answer is shown and
+  there is no interim result. The card stays on the question, the chosen option is only
+  marked, the progress bar does not open the interim result and the «Zwischenstand» button
+  is missing. Only the final result shows the verdict. «Fehler wiederholen» then starts a
+  normal round with answers and interim result, without the verdict square.
+- **Order of the buttons on the result screen:** the interim result shows «Neue Runde»
+  before «Runde fortsetzen», the final result «Fehler wiederholen» before «Neue Runde».
+  The buttons were reordered in the DOM, so that the tab order matches the visual order.
+- **Fail illustration:** `play/assets/tell-fail.jpg` now shows Wilhelm Tell with the arrow
+  stuck in the wall next to the untouched apple, in the style of the pass illustration
+  (1024 px, part of the single file and of the site folder).
+- **Quiz play screen:** the button beside «Weiter» is now called «Zwischenstand», the
+  screen it opens.
+- **Quiz start screen:** the summary of the selection («20 Fragen in Reihenfolge aus
+  5 Kapiteln») moved from below the button into «Quiz starten». «Sequenziell» is the
+  default order and stands left of «Zufällig»; the number 50 was removed.
+- **A round can be paused:** clicking the title returns to the selection without losing the round.
+  While a round is open the start screen shows «Runde fortsetzen» with the current position.
+  The progress bar in the header opens the interim result («Zwischenstand»), from there the round
+  can be continued or a new session started.
+- **Last card:** only «Resultat anzeigen» is shown; «Runde beenden» is hidden there.
+- **Result screen:** the three numbers are replaced by one bar (richtig, falsch, offen) and the
+  number of answered questions. The table lists the sections of the cards, one line each, and ends
+  with a row of totals.
+- **Quiz play screen:** «Runde beenden» no longer sits above the card. It stands in a row
+  under the card, to the left of «Weiter», both equally wide and 44 px high, and both
+  appear only after answering. The hint «Karte antippen …» is gone: the card still turns
+  on tap, and the turn button shows itself only when it has the keyboard focus.
+- **Quiz header:** the ⓘ icon stays visible on every screen. During a round the line under
+  the title reads «Quiz», then the progress bar, the counter and «Fragen» in the colour of
+  the counter; on the result screen the line shows the number of questions of the round.
+  Clicking the title returns to the selection.
 - **Quiz start screen:** the number of questions and the new order block (random or
   sequential) are above the chapter list. "Alle auswählen" is highlighted while all
   chapters are selected, "Keine" while none is. The footer notice appears on the start
@@ -93,6 +138,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   quiz interface and the print PDF stay German.
 
 ### Fixed
+- **Percentage on the result screen:** it is computed with whole numbers and rounded
+  down. 29 of 50 shows 58 %, not 57 % (29 / 50 * 100 is 57.999… in floating point).
 - **Contrasts:** text that previously was not measured at all (answer options B-D,
   second mode line, areas 2-5, back of the instruction card) is now checked. The
   correction rules stand as a generated block at the end of `src/variants.css` and

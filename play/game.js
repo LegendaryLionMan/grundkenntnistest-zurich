@@ -87,16 +87,14 @@
     return a;
   }
 
-  /* ---------- Sitzung (nur im Speicher, kein Login, kein Speichern) ---------- */
-  var session = {};          // id -> { right:bool, wrong:bool }
-  var state = { round: [], pos: 0, answered: false };
+  /* ---------- Runde (nur im Speicher, kein Login, kein Speichern) ---------- */
+  /* results: Antworten der laufenden Runde (id -> richtig/falsch), pick: gewaehlte Option der
+     aktuellen Karte, finished: true, sobald die letzte Karte beantwortet ist. */
+  var state = { round: [], pos: 0, answered: false, pick: null, finished: false, results: {}, official: false };
 
-  function touch(card, ok) {
-    var s = session[card.id] || (session[card.id] = { right: false, wrong: false });
-    if (ok) s.right = true; else s.wrong = true;
-  }
+  /* Die falsch beantworteten Karten der laufenden Runde. */
   function failedCards() {
-    return CARDS.filter(function (c) { return session[c.id] && !session[c.id].right; });
+    return state.round.filter(function (c) { return state.results[c.id] === false; });
   }
 
   /* ---------- DOM ---------- */
@@ -104,16 +102,20 @@
   var screens = { start: $('screen-start'), play: $('screen-play'), result: $('screen-result') };
   var card = $('card'), front = $('front'), back = $('back');
   var btnNext = $('btnNext'), bar = $('bar'), counter = $('counter'), progressWrap = $('progressWrap');
+  var playRow = $('playRow'), deckWrap = $('deckWrap'), btnQuit = $('btnQuit');
   var btnInfo = $('btnInfo'), infoDialog = $('infoDialog');
   var footEl = $('foot'), splash = $('splash');
 
   function show(name) {
     Object.keys(screens).forEach(function (k) { screens[k].hidden = (k !== name); });
+    /* Im Spiel zeigt die Zeile den Fortschritt, sonst die Zahl der Fragen. */
     progressWrap.hidden = (name !== 'play');
-    /* Das Info-Zeichen gehoert zum Startbildschirm; im Spiel und im Resultat stoert es die Leiste. */
-    btnInfo.hidden = (name !== 'start');
+    /* In einer offiziellen Runde gibt es keinen Zwischenstand: die Leiste ist nur Anzeige. */
+    progressWrap.disabled = state.official;
+    deckWrap.hidden = (name === 'play');
     /* Der Hinweis im Fuss gehoert zum Startbildschirm; im Spiel und im Resultat stoert er. */
     footEl.hidden = (name !== 'start');
+    updateResume();
     window.scrollTo(0, 0);
   }
 
@@ -170,15 +172,43 @@
     return b ? parseInt(b.getAttribute('data-count'), 10) : 0;
   }
 
-  /* 'random' (Standard) oder 'seq': der Reihe nach, wie die Karten im Satz stehen. */
+  /* 'seq' (Standard) oder 'random': der Reihe nach, wie die Karten im Satz stehen. */
   function selectedMode() {
     var b = document.querySelector('.mode.sel');
-    return b ? b.getAttribute('data-mode') : 'random';
+    return b ? b.getAttribute('data-mode') : 'seq';
   }
 
   function mark(btn, on) {
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  /* "Offiziell": 50 Fragen, davon 35 aus Bund, 10 aus Kanton und 5 aus Gemeinde, jeweils zufaellig. */
+  var OFFICIAL_COUNT = 50;
+  var OFFICIAL_MIX = [['BUND', 35], ['KANTON', 10], ['GEMEINDE', 5]];
+
+  function isOfficial() {
+    var b = document.querySelector('.count.sel');
+    return !!(b && b.hasAttribute('data-official'));
+  }
+
+  /* Stellt die Runde wie im offiziellen Test zusammen. Fehlen Karten (abgewaehlte Kapitel),
+     wird die Luecke mit den uebrigen Karten der Auswahl gefuellt. */
+  function officialList(pool) {
+    var list = [];
+    OFFICIAL_MIX.forEach(function (m) {
+      var group = shuffle(pool.filter(function (c) { return c.level === m[0]; }));
+      list = list.concat(group.slice(0, m[1]));
+    });
+    if (list.length < OFFICIAL_COUNT) {
+      var rest = shuffle(pool.filter(function (c) { return list.indexOf(c) === -1; }));
+      list = list.concat(rest.slice(0, OFFICIAL_COUNT - list.length));
+    }
+    return list;
+  }
+
+  function deckOrder(list) {
+    return list.slice().sort(function (a, b) { return a.id - b.id; });
   }
 
   function updateHint() {
@@ -187,10 +217,19 @@
     var count = selectedCount();
     var seq = selectedMode() === 'seq';
     var n = count > 0 ? Math.min(count, pool.length) : pool.length;
-    $('startHint').textContent = pool.length === 0
-      ? 'Bitte mindestens ein Kapitel auswählen.'
-      : (count > 0 ? n + (seq ? ' Fragen in Reihenfolge' : ' zufällige Fragen') : 'Alle ' + n + ' Fragen') +
+    var text;
+    if (pool.length === 0) {
+      text = 'Bitte mindestens ein Kapitel auswählen.';
+    } else if (isOfficial()) {
+      var mixed = officialList(pool);
+      text = mixed.length === OFFICIAL_COUNT
+        ? '50 Fragen wie im offiziellen Test: 35 Bund, 10 Kanton, 5 Gemeinde'
+        : mixed.length + ' Fragen (offizielle Mischung nicht möglich)';
+    } else {
+      text = (count > 0 ? n + (seq ? ' Fragen in Reihenfolge' : ' zufällige Fragen') : 'Alle ' + n + ' Fragen') +
         ' aus ' + sel.length + (sel.length === 1 ? ' Kapitel' : ' Kapiteln');
+    }
+    $('startHint').textContent = text;
     $('btnStart').disabled = pool.length === 0;
     /* "Alle auswählen" ist hervorgehoben, solange alle Kapitel markiert sind, "Keine", solange keines markiert ist. */
     var total = document.querySelectorAll('#chapters input').length;
@@ -199,19 +238,65 @@
   }
 
   /* Auswahl aus einer Knopfgruppe: genau einer ist aktiv (Anzahl, Reihenfolge). */
+  function select(wrap, cls, btn) {
+    wrap.querySelectorAll('.' + cls).forEach(function (x) {
+      x.classList.remove('sel');
+      x.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('sel');
+    btn.setAttribute('aria-pressed', 'true');
+  }
+
   function pick(wrap, cls) {
     wrap.addEventListener('click', function (e) {
       var b = e.target.closest('.' + cls); if (!b) return;
-      wrap.querySelectorAll('.' + cls).forEach(function (x) {
-        x.classList.remove('sel');
-        x.setAttribute('aria-pressed', 'false');
-      });
-      b.classList.add('sel');
-      b.setAttribute('aria-pressed', 'true');
+      select(wrap, cls, b);
       updateHint();
     });
   }
-  pick($('counts'), 'count');
+
+  /* "Offiziell" sperrt die uebrige Auswahl: 50 Fragen, zufaellige Reihenfolge und alle Kapitel
+     sind dann fest eingestellt. Ein zweiter Klick auf "Offiziell" hebt die Sperre auf und
+     stellt die Auswahl davor wieder her. */
+  var officialPrev = null;
+
+  function lockStart(off) {
+    document.querySelectorAll('#counts .count:not(.official), #modes .mode, #chapters input, #btnAll, #btnNone')
+      .forEach(function (el) { el.disabled = off; });
+  }
+
+  function setOfficial(on) {
+    if (on) {
+      if (!officialPrev) {
+        officialPrev = {
+          count: document.querySelector('#counts .count.sel'),
+          mode: document.querySelector('#modes .mode.sel'),
+          chapters: Array.prototype.map.call(document.querySelectorAll('#chapters input'), function (i) { return i.checked; })
+        };
+      }
+      select($('counts'), 'count', document.querySelector('.count.official'));
+      select($('modes'), 'mode', document.querySelector('.mode[data-mode=random]'));
+      document.querySelectorAll('#chapters input').forEach(function (i) { i.checked = true; });
+      lockStart(true);
+      return;
+    }
+    lockStart(false);
+    if (officialPrev) {
+      if (officialPrev.count) select($('counts'), 'count', officialPrev.count);
+      if (officialPrev.mode) select($('modes'), 'mode', officialPrev.mode);
+      document.querySelectorAll('#chapters input').forEach(function (i, n) { i.checked = officialPrev.chapters[n]; });
+    } else {
+      select($('counts'), 'count', document.querySelector('.count[data-count="0"]'));
+    }
+    officialPrev = null;
+  }
+
+  $('counts').addEventListener('click', function (e) {
+    var b = e.target.closest('.count'); if (!b) return;
+    if (b.hasAttribute('data-official')) { setOfficial(!isOfficial()); updateHint(); return; }
+    select($('counts'), 'count', b);
+    updateHint();
+  });
   pick($('modes'), 'mode');
   $('btnAll').addEventListener('click', function () {
     document.querySelectorAll('#chapters input').forEach(function (i) { i.checked = true; }); updateHint();
@@ -221,8 +306,10 @@
   });
 
   /* ---------- Runde starten ---------- */
-  function startRound(list) {
+  function startRound(list, official) {
     state.round = list; state.pos = 0; state.answered = false;
+    state.pick = null; state.finished = false; state.results = {};
+    state.official = !!official;
     show('play'); renderCard();
   }
 
@@ -231,9 +318,15 @@
     var pool = CARDS.filter(function (c) { return sel.indexOf(c.section.charAt(0)) !== -1; });
     if (!pool.length) return;
     var count = selectedCount();
+    if (isOfficial()) {
+      /* Offiziell: 35 Bund, 10 Kanton, 5 Gemeinde, jeweils zufaellig gezogen. */
+      var mixed = officialList(pool);
+      startRound(selectedMode() === 'seq' ? deckOrder(mixed) : shuffle(mixed), true);
+      return;
+    }
     /* Sequenziell: die ersten N Karten der gewaehlten Kapitel in Satzreihenfolge, sonst gemischt. */
     var list = selectedMode() === 'seq' ? pool.slice() : shuffle(pool);
-    startRound(count > 0 ? list.slice(0, count) : list);
+    startRound(count > 0 ? list.slice(0, count) : list, false);
   });
 
   /* ---------- Karte ---------- */
@@ -274,9 +367,13 @@
   function renderCard() {
     var c = state.round[state.pos];
     state.answered = false;
+    state.pick = null;
     back.innerHTML = '';
     $('live').textContent = '';
     btnNext.hidden = true;
+    /* In einer offiziellen Runde fuehrt kein Knopf zum Zwischenstand. */
+    btnQuit.hidden = state.official;
+    playRow.hidden = true;
     $('flipHint').hidden = true;
     face = 'front';
     card.classList.remove('turnable');
@@ -337,21 +434,32 @@
       if (b && front.contains(b)) answer(parseInt(b.getAttribute('data-i'), 10));
       return;
     }
+    /* Offiziell: es gibt keine Antwortseite, die Karte bleibt auf der Frage. */
+    if (state.official) return;
     toggleCard();
   });
   /* Die Karte selbst traegt keine Rolle mehr (sie enthaelt Knoepfe); das Wenden
      hat einen eigenen, fokussierbaren Knopf. */
   $('flipHint').addEventListener('click', function () {
-    if (state.answered) toggleCard();
+    if (state.answered && !state.official) toggleCard();
   });
 
   function toggleCard() {
     var to = (face === 'front') ? 'back' : 'front';
-    $('flipHint').textContent = (to === 'back')
-      ? 'Karte antippen, um die Frage nochmals zu sehen'
-      : 'Karte antippen, um die Antwort wieder zu sehen';
     $('live').textContent = (to === 'back') ? 'Antwort' : 'Frage';
     turnCard(to);
+  }
+
+  /* Zeigt die Knopfzeile unter der Karte: "Weiter" oder "Resultat anzeigen". */
+  function showNext() {
+    var last = (state.pos + 1 >= state.round.length);
+    playRow.hidden = false;
+    btnNext.hidden = false;
+    btnNext.textContent = last ? 'Resultat anzeigen' : 'Weiter';
+    /* Auf der letzten Karte gibt es nichts mehr zu beenden: nur noch das Resultat.
+       In einer offiziellen Runde gibt es gar keinen Zwischenstand. */
+    btnQuit.hidden = last || state.official;
+    btnNext.focus({ preventScroll: true });
   }
 
   function answer(i) {
@@ -359,7 +467,21 @@
     var c = state.round[state.pos];
     var ok = (i === c.correct);
     state.answered = true;
-    touch(c, ok);
+    state.pick = i;
+    state.results[c.id] = ok;
+
+    /* Offiziell: keine Rueckmeldung. Die gewaehlte Option wird nur markiert, die Karte
+       bleibt auf der Frage, und es geht direkt weiter. */
+    if (state.official) {
+      Array.prototype.forEach.call(front.querySelectorAll('[data-i]'), function (el) {
+        if (parseInt(el.getAttribute('data-i'), 10) === i) el.classList.add('chosen');
+        el.disabled = true;
+      });
+      $('live').textContent = 'Antwort gespeichert.';
+      updateProgress();
+      showNext();
+      return;
+    }
 
     var ansInner = function (idx) {
       return c.isImg
@@ -401,73 +523,239 @@
     var pos = state.pos;
     window.setTimeout(function () {
       if (tid !== turnId || !state.answered || state.pos !== pos) return;
-      btnNext.hidden = false;
-      btnNext.textContent = (state.pos + 1 >= state.round.length) ? 'Resultat anzeigen' : 'Weiter';
-      btnNext.focus({ preventScroll: true });
+      showNext();
     }, prefersReduced() ? 0 : 280);
   }
 
   btnNext.addEventListener('click', function () {
     if (!state.answered) return;
-    if (state.pos + 1 >= state.round.length) { renderResult(); return; }
+    if (state.pos + 1 >= state.round.length) { state.finished = true; renderResult(); return; }
     state.pos++; renderCard();
     window.scrollTo(0, 0);
   });
 
-  /* ---------- Resultat ---------- */
-  function renderResult() {
-    var touched = CARDS.filter(function (c) { return session[c.id]; });
-    var right = touched.filter(function (c) { return session[c.id].right; });
-    var wrong = touched.filter(function (c) { return !session[c.id].right; });
-
-    bar.style.width = '100%';
-    counter.textContent = state.round.length + ' / ' + state.round.length;
-    $('score').innerHTML =
-      '<span><span class="num ok">' + right.length + '</span><br>richtig</span>' +
-      '<span><span class="num bad">' + wrong.length + '</span><br>falsch</span>' +
-      '<span><span class="num">' + touched.length + '</span><br>beantwortet</span>';
-
-    /* Tabelle nach Seiten im Original-Fragenkatalog: nur die Zahlen, keine Fragenliste. */
-    var byPage = {};
-    touched.forEach(function (c) {
-      var g = byPage[c.page] || (byPage[c.page] = { right: 0, wrong: 0, sections: [] });
-      if (session[c.id].right) g.right++; else g.wrong++;
-      var s = c.section + ' · ' + c.level;
-      if (g.sections.indexOf(s) === -1) g.sections.push(s);
+  /* ---------- Resultat und Zwischenstand ---------- */
+  /* Zahlen der laufenden Runde: nur Karten, die in dieser Runde beantwortet wurden. */
+  function roundStats() {
+    var right = 0, wrong = 0;
+    state.round.forEach(function (c) {
+      var r = state.results[c.id];
+      if (r === true) right++; else if (r === false) wrong++;
     });
-    var rows = Object.keys(byPage).map(Number).sort(function (a, b) { return a - b; })
-      .map(function (p) {
-        var g = byPage[p];
-        return '<tr><td>S. ' + p + '<small>' + esc(g.sections.join(' / ')) + '</small></td>' +
+    var total = state.round.length;
+    return { total: total, right: right, wrong: wrong, touched: right + wrong, open: total - right - wrong };
+  }
+
+  function pct(n, total) { return total ? (n / total * 100) : 0; }
+
+  /* Anteil richtiger Antworten in ganzen Prozent, abgerundet. Mit ganzen Zahlen gerechnet:
+     29 / 50 * 100 ergibt in Gleitkomma 57.99999999999999 und wuerde 57 Prozent zeigen. */
+  function sharePct(right, total) { return total ? Math.floor(right * 100 / total) : 0; }
+
+  /* ---------- Urteil nach einer Runde "Offiziell" ---------- */
+  /* Ab 60 Prozent richtiger Antworten gilt die Runde als bestanden. */
+  var PASS_MARK = 60;
+  var TELL_ART = { pass: 'assets/tell-pass.jpg', fail: 'assets/tell-fail.jpg' };
+  var CONFETTI = ['#C9A227', '#FFFFFF', '#2E7D32', '#C62828', '#1F3A6E'];
+
+  /* Partikel fuer die Animation: Konfetti und Feuerwerk beim Bestehen, Regen beim Durchfallen. */
+  function fxHtml(kind) {
+    var html = '';
+    var i;
+    if (kind === 'pass') {
+      for (i = 0; i < 24; i++) {
+        html += '<i class="cf" style="left:' + (i * 4.2 + 2).toFixed(1) + '%;--x:' + ((i * 37) % 41 - 20) + 'px;--r:' +
+          ((i * 53) % 720) + 'deg;--d:' + (2.8 + (i % 5) * 0.35).toFixed(2) + 's;--t:' + ((i % 7) * 0.28).toFixed(2) +
+          's;background:' + CONFETTI[i % CONFETTI.length] + '"></i>';
+      }
+      [[26, 30], [72, 24], [50, 44]].forEach(function (b, n) {
+        for (var k = 0; k < 10; k++) {
+          var a = k / 10 * Math.PI * 2;
+          html += '<i class="fw" style="--cx:' + b[0] + '%;--cy:' + b[1] + '%;--dx:' + Math.round(Math.cos(a) * 62) +
+            'px;--dy:' + Math.round(Math.sin(a) * 62) + 'px;--t:' + (n * 0.55).toFixed(2) + 's;background:' +
+            CONFETTI[(k + n) % CONFETTI.length] + '"></i>';
+        }
+      });
+    } else {
+      for (i = 0; i < 22; i++) {
+        html += '<i class="rn" style="left:' + (i * 4.6 + 1).toFixed(1) + '%;--x:' + (-8 - (i % 4) * 3) + 'px;--d:' +
+          (0.95 + (i % 4) * 0.18).toFixed(2) + 's;--t:' + ((i % 6) * 0.17).toFixed(2) + 's"></i>';
+      }
+    }
+    return html;
+  }
+
+  /* Zaehlt die Prozentzahl hoch; ohne Bewegung steht sie sofort da. */
+  var countId = 0;
+  function countUp(el, to) {
+    countId++;
+    var mine = countId;
+    if (prefersReduced()) { el.textContent = to; return; }
+    var start = null, dur = 1400;
+    function step(ts) {
+      if (mine !== countId) return;
+      if (start === null) start = ts;
+      var k = Math.min(1, (ts - start) / dur);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) window.requestAnimationFrame(step); else el.textContent = to;
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  /* "Runde fortsetzen" erscheint im Startmenue, solange eine Runde offen ist. */
+  function updateResume() {
+    var open = state.round.length > 0 && !state.finished;
+    $('btnResume').hidden = !open;
+    if (!open) return;
+    var s = roundStats();
+    $('resumeInfo').textContent = 'Frage ' + (state.pos + 1) + ' von ' + s.total + ' · ' + s.touched + ' beantwortet';
+  }
+
+  /* Runde fortsetzen: die Karte wird neu aufgebaut; eine schon gegebene Antwort erscheint wieder. */
+  function resumeRound() {
+    var pick = state.pick;
+    show('play');
+    renderCard();
+    if (pick !== null) answer(pick);
+  }
+
+  function renderResult() {
+    var s = roundStats();
+    var failed = failedCards();
+
+    if (state.finished) {
+      bar.style.width = '100%';
+      counter.textContent = s.total + ' / ' + s.total;
+    }
+    /* Die Zeile zeigt die Zahl der Fragen dieser Runde. */
+    $('deckSize').textContent = s.total;
+    $('resultHeading').textContent = state.finished ? 'Resultat' : 'Zwischenstand';
+
+    /* Anteil richtiger Antworten: steht immer auf dem Resultat, unabhaengig von der Auswahl.
+       Abgerundet, damit nie 60 Prozent dastehen, wenn die Runde knapp darunter liegt. */
+    var share = sharePct(s.right, s.total);
+    $('pctLine').innerHTML = '<b>' + Math.floor(share) + ' %</b> der Fragen richtig';
+
+    /* Das Quadrat mit Wilhelm Tell erscheint nur nach einer Runde "Offiziell" und nur im Endresultat. */
+    var verdict = $('verdict');
+    var showVerdict = state.official && state.finished;
+    verdict.hidden = !showVerdict;
+    if (showVerdict) {
+      var passed = share >= PASS_MARK;
+      verdict.className = 'verdict ' + (passed ? 'pass' : 'fail');
+      $('verdictArt').style.backgroundImage = 'url(' + asset(TELL_ART[passed ? 'pass' : 'fail']) + ')';
+      $('verdictArt').setAttribute('aria-label', passed
+        ? 'Wilhelm Tell mit erhobener Armbrust' : 'Wilhelm Tell, der Pfeil steckt in der Mauer neben dem Apfel');
+      $('verdictFx').innerHTML = fxHtml(passed ? 'pass' : 'fail');
+      $('verdictLabel').textContent = passed ? 'Bestanden' : 'Nicht bestanden';
+      $('verdictNote').textContent = s.right + ' von ' + s.total + ' Fragen richtig · ' + PASS_MARK + ' % nötig';
+      countUp($('verdictPct'), Math.floor(share));
+    }
+
+    /* Eine Balken: richtig, falsch und offen, darunter die Zahlen. */
+    $('chart').innerHTML =
+      '<div class="track" role="img" aria-label="' + s.right + ' richtig, ' + s.wrong + ' falsch, ' +
+        s.open + ' offen von ' + s.total + ' Fragen">' +
+        '<i class="seg ok" style="width:' + pct(s.right, s.total) + '%"></i>' +
+        '<i class="seg bad" style="width:' + pct(s.wrong, s.total) + '%"></i>' +
+        '<i class="seg open" style="width:' + pct(s.open, s.total) + '%"></i>' +
+      '</div>' +
+      '<ul class="legend">' +
+        '<li><span class="dot ok"></span><b>' + s.right + '</b> richtig</li>' +
+        '<li><span class="dot bad"></span><b>' + s.wrong + '</b> falsch</li>' +
+        '<li><span class="dot open"></span><b>' + s.open + '</b> offen</li>' +
+      '</ul>' +
+      '<p class="sum"><b>' + s.touched + '</b> von <b>' + s.total + '</b> Fragen beantwortet</p>';
+
+    /* Tabelle nach Abschnitt: eine Zeile pro Abschnitt, am Schluss das Total. */
+    var groups = {};
+    state.round.forEach(function (c) {
+      var r = state.results[c.id];
+      if (r === undefined) return;
+      var key = c.section + ' ' + c.level;
+      var g = groups[key];
+      if (!g) {
+        var parts = c.section.split('.');
+        g = groups[key] = {
+          label: key, right: 0, wrong: 0,
+          sort: parseInt(parts[0], 10) * 100 + parseInt(parts[1] || '0', 10)
+        };
+      }
+      if (r) g.right++; else g.wrong++;
+    });
+    var rows = Object.keys(groups).map(function (k) { return groups[k]; })
+      .sort(function (a, b) { return a.sort - b.sort; })
+      .map(function (g) {
+        return '<tr><td>' + esc(g.label) + '</td>' +
           '<td' + (g.right ? '' : ' class="zero"') + '>' + g.right + '</td>' +
           '<td' + (g.wrong ? '' : ' class="zero"') + '>' + g.wrong + '</td></tr>';
       }).join('');
     $('stats').innerHTML =
-      '<tr><th>Seite</th><th>Richtig</th><th>Falsch</th></tr>' + rows;
+      '<tr><th>Abschnitt</th><th>Richtig</th><th>Falsch</th></tr>' + rows +
+      '<tr class="sum"><td>Total</td>' +
+      '<td' + (s.right ? '' : ' class="zero"') + '>' + s.right + '</td>' +
+      '<td' + (s.wrong ? '' : ' class="zero"') + '>' + s.wrong + '</td></tr>';
+
+    /* Reihenfolge der Knoepfe: im Zwischenstand "Neue Runde" links und "Runde fortsetzen" rechts,
+       im Endresultat "Fehler wiederholen" links und "Neue Runde" rechts. */
+    var row = $('resultRow');
+    if (state.finished) { row.appendChild($('btnRetry')); row.appendChild($('btnNew')); }
+    else { row.appendChild($('btnNew')); row.appendChild($('btnResumeResult')); }
 
     var retry = $('btnRetry');
-    retry.textContent = 'Fehler wiederholen (' + wrong.length + ')';
-    retry.disabled = wrong.length === 0;
+    retry.textContent = 'Fehler wiederholen (' + failed.length + ')';
+    retry.disabled = failed.length === 0;
+    /* Im Zwischenstand gibt es nur weiter oder neu: "Fehler wiederholen" wuerde die offenen Karten verwerfen. */
+    retry.hidden = !state.finished;
+    $('btnResumeResult').hidden = state.finished;
+    /* Ohne Antworten bleibt die Tabelle leer: dann nur der Hinweis. */
+    var empty = (s.touched === 0);
+    $('statsHeading').hidden = empty;
+    $('stats').hidden = empty;
+    $('statsHint').textContent = empty ? 'Noch keine Frage beantwortet.' : 'Abschnitte wie auf den Karten';
     show('result');
     $('resultHeading').focus({ preventScroll: true });
   }
 
   $('btnRetry').addEventListener('click', function () {
     var list = shuffle(failedCards());
-    if (list.length) startRound(list);
+    if (list.length) startRound(list, false);
   });
-  $('btnNew').addEventListener('click', function () {
-    session = {}; state.round = []; state.pos = 0;
+  /* Zurueck zur Auswahl. Mit keep bleibt die Runde offen und kann fortgesetzt werden. */
+  function toStart(keep) {
+    if (!keep) {
+      state.round = []; state.pos = 0; state.answered = false;
+      state.pick = null; state.finished = false; state.results = {};
+      state.official = false;
+      /* Nach einer offiziellen Runde ist die Auswahl wieder frei. */
+      if (isOfficial()) setOfficial(false);
+    }
+    $('deckSize').textContent = CARDS.length;
     show('start'); updateHint();
+  }
+
+  $('btnNew').addEventListener('click', function () { toStart(false); });
+  $('btnResume').addEventListener('click', resumeRound);
+  $('btnResumeResult').addEventListener('click', resumeRound);
+
+  /* Runde beenden: zeigt den Zwischenstand; die Runde laeuft weiter und kann fortgesetzt werden. */
+  btnQuit.addEventListener('click', function () {
+    if (state.official) return;
+    renderResult();
   });
 
-  /* Runde beenden: mit Antworten geht es zum Resultat, ohne Antworten zurueck zur Auswahl. */
-  $('btnQuit').addEventListener('click', function () {
-    var done = state.pos + (state.answered ? 1 : 0);
-    var touched = state.round.slice(0, done).some(function (c) { return !!session[c.id]; });
-    if (touched) { renderResult(); return; }
-    state.round = []; state.pos = 0; state.answered = false;
-    show('start'); updateHint();
+  /* Die Fortschrittsleiste oeffnet den Zwischenstand, ohne die Runde zu beenden.
+     In einer offiziellen Runde gibt es keinen Zwischenstand. */
+  progressWrap.addEventListener('click', function () {
+    if (screens.play.hidden || state.official) return;
+    renderResult();
+  });
+
+  /* Der Titel fuehrt zurueck zur Auswahl, ohne die Runde zu verlieren. */
+  $('brand').addEventListener('click', function (e) {
+    if (e.target.closest('#progressWrap')) return;
+    e.preventDefault();
+    toStart(true);
   });
 
   /* ---------- Tastatur: 1-4 antworten, Enter weiter ---------- */
@@ -487,7 +775,7 @@
         answer(parseInt(e.key, 10) - 1);
       } else if (state.answered && e.key === 'Enter') {
         /* Knopf mit Fokus klickt sich selbst. */
-        if (e.target === btnNext || e.target === $('flipHint') || e.target === $('btnQuit')) return;
+        if (e.target === btnNext || e.target === $('flipHint') || e.target === btnQuit || e.target === progressWrap) return;
         btnNext.click();
       }
     } else if (!screens.start.hidden && e.key === 'Enter') {

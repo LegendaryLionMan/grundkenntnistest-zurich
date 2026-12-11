@@ -35,17 +35,26 @@ button{ font-family:inherit; }
   padding:14px 20px; background:var(--navy); color:#fff;
   position:sticky; top:0; z-index:10;
 }
-.brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+.brand{ display:flex; align-items:center; gap:12px; min-width:0; cursor:pointer; }
 .brand-t{ min-width:0; }
 .cross{ color:var(--gold-2); font-size:26px; line-height:1; font-weight:700; }
 .brand h1{ font-family:var(--disp); font-weight:800; font-size:17px; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.brand p{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-2); margin-top:2px; }
+.brand h1 a{ color:inherit; text-decoration:none; }
+.brand h1 a:hover{ text-decoration:underline; text-underline-offset:3px; }
+.brand p{ display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-2); margin-top:2px; }
 
-/* Auf schmalen Bildschirmen rueckt der Fortschritt in eine eigene Zeile, statt den Titel zu ueberdecken. */
-.progress{ display:flex; align-items:center; gap:12px; flex:1 1 300px; max-width:300px; }
-.bar{ flex:1; height:8px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; }
+/* Der Fortschritt sitzt direkt hinter dem Wort "Quiz": Balken, Zaehler und dahinter das Wort
+   "Fragen" in der Farbe des Zaehlers. Die Zahl der Fragen steht nur ausserhalb des Spiels in der Zeile. */
+/* Die Leiste ist ein Knopf: sie oeffnet den Zwischenstand. */
+.progress{
+  display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0;
+  padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer;
+}
+.progress:hover .bar{ background:rgba(255,255,255,.32); }
+.bar{ flex:1 1 auto; min-width:48px; height:8px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; }
 .bar i{ display:block; height:100%; width:0; background:var(--gold-2); border-radius:99px; transition:width .4s ease; }
-.counter{ font-family:var(--disp); font-weight:600; font-size:13px; white-space:nowrap; }
+.counter{ display:flex; align-items:baseline; gap:.4em; font-family:var(--disp); font-weight:600; font-size:13px; white-space:nowrap; color:#fff; letter-spacing:0; text-transform:none; }
+.counter .fr{ font-family:var(--sans); font-weight:700; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#fff; }
 
 /* ---------- Bildschirme ---------- */
 main{ flex:1; width:100%; max-width:520px; margin:0 auto; padding:26px 18px 40px; }
@@ -68,6 +77,10 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 }
 .chapter:hover{ border-color:var(--blue); box-shadow:0 6px 18px rgba(20,33,61,.08); }
 .chapter:has(input:checked){ border-color:var(--navy); box-shadow:0 6px 18px rgba(20,33,61,.12); }
+/* "Offiziell": die uebrige Auswahl ist gesperrt und ausgegraut. */
+.chapter:has(input:disabled){ opacity:.5; cursor:not-allowed; border-color:var(--line); box-shadow:none; }
+.chapter:has(input:disabled) b{ color:var(--muted); }
+.progress:disabled{ cursor:default; }
 .chapter input{ width:22px; height:22px; accent-color:var(--navy); }
 .chapter b{ font-family:var(--disp); font-weight:600; font-size:15px; color:var(--navy); }
 .chapter small{ display:block; font-size:12px; color:var(--muted); margin-top:3px; }
@@ -82,6 +95,9 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 }
 .count:hover, .mode:hover{ border-color:var(--blue); }
 .count.sel, .mode.sel{ background:var(--navy); border-color:var(--navy); color:#fff; }
+/* "Offiziell" ist keine Zahl, sondern eine Voreinstellung: 50 Fragen, zufaellig, alle Kapitel. */
+.count.official{ flex:1 1 100%; border-color:var(--gold-2); color:var(--gold); }
+.count.official.sel{ background:var(--gold); border-color:var(--gold); color:#fff; }
 
 /* ---------- Knoepfe ---------- */
 .primary, .ghost{
@@ -98,17 +114,25 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 .ghost.on:hover{ background:var(--blue); border-color:var(--blue); }
 .primary:active, .ghost:active{ transform:scale(.97); }
 .big{ width:100%; margin-top:22px; padding:17px 22px; font-size:17px; }
+/* Hauptknoepfe mit Zusatzzeile: "Runde fortsetzen" und "Quiz starten" tragen ihre Angabe im Knopf. */
+.stack{ display:flex; flex-direction:column; align-items:center; gap:3px; }
+.stack small{ font-family:var(--sans); font-size:12.5px; font-weight:500; letter-spacing:.02em; line-height:1.35; text-align:center; opacity:.85; }
+/* "Runde fortsetzen" im Startmenue: Hauptaktion, solange eine Runde offen ist. */
+.resume{ margin-top:0; }
 .small{ padding:8px 14px; font-size:13px; }
 /* Gesperrte Knoepfe sehen gesperrt aus: ohne Kapitel kein Start, ohne Fehler kein Wiederholen. */
-.primary:disabled, .ghost:disabled, .count:disabled{
+.primary:disabled, .ghost:disabled, .count:disabled, .mode:disabled{
   opacity:.45; cursor:not-allowed; box-shadow:none; transform:none;
 }
 .primary:disabled:hover{ background:var(--navy); }
 .ghost:disabled:hover{ border-color:var(--line); }
-.quitrow{ display:flex; justify-content:flex-end; margin-bottom:10px; }
 .row .big{ width:auto; flex:1 1 200px; margin-top:0; }
-/* Der Weiter-Knopf bleibt am unteren Rand sichtbar, solange die Karte laenger als der Bildschirm ist. */
-#btnNext{ position:sticky; bottom:8px; z-index:2; }
+/* Unter der Karte: "Runde beenden" links, "Weiter" rechts. Beide gleich breit und gleich hoch, und beide
+   erst nach dem Antworten. Die Zeile bleibt am unteren Rand sichtbar, solange die Karte laenger als der Bildschirm ist. */
+.playrow{ display:flex; gap:10px; margin-top:16px; position:sticky; bottom:8px; z-index:2; }
+.playrow > button{ flex:1 1 0; min-width:0; min-height:44px; padding:8px 12px; font-size:15px; }
+/* Der Weiter-Knopf bekommt einen unsichtbaren Rahmen, damit beide Knoepfe gleich hoch sind. */
+.playrow > .primary{ border:2px solid transparent; }
 :focus-visible{ outline:3px solid var(--gold-2); outline-offset:2px; }
 
 /* ---------- Karte (Wende-Animation) ----------
@@ -140,11 +164,17 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 .back{ display:none; }
 .card.turnable{ cursor:pointer; }
 .card.turnable:focus-visible{ outline:3px solid var(--gold-2); outline-offset:4px; border-radius:var(--radius); }
+/* Der Wendeknopf traegt keinen sichtbaren Text mehr: er erscheint nur, wenn er den Tastaturfokus hat. */
 .fliphint{
-  display:block; width:100%; margin-top:12px; padding:8px; border:0; background:none;
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0 0 0 0); white-space:nowrap; border:0; background:none;
   font-family:inherit; font-size:13px; color:var(--muted); text-align:center; cursor:pointer;
 }
-.fliphint:hover{ color:var(--navy); text-decoration:underline; }
+.fliphint:focus-visible{
+  position:static; display:block; width:100%; height:auto; margin:12px 0 0; padding:8px;
+  overflow:visible; clip:auto; white-space:normal;
+}
+.fliphint:focus-visible:hover{ color:var(--navy); text-decoration:underline; }
 .screen h2[tabindex]:focus{ outline:none; }
 
 /* Kopf: Kartennummer und Abschnitt */
@@ -193,6 +223,10 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
   background:var(--blue); color:#fff; border-radius:0;
   font-family:var(--sans); font-weight:700; font-size:calc(var(--u) * .9); letter-spacing:0;
 }
+
+/* Offiziell: die gewaehlte Option ist markiert, die richtige Antwort wird nicht verraten. */
+.opt.chosen, .oi.chosen{ border-color:var(--gold-2); background:rgba(201,162,39,.14); box-shadow:inset 0 0 0 2px var(--gold-2); }
+.opt.chosen .k, .oi.chosen .k{ background:var(--gold); }
 
 /* Nach dem Antworten: richtige und gewaehlte Option auf der Vorderseite markieren. */
 .opt.right, .oi.right{ border-color:var(--green); background:rgba(46,125,50,.10); }
@@ -263,15 +297,86 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 .ex .ans.wrong{ font-size:var(--u); font-weight:700; line-height:1.35; }
 .ex .kk2{ border-color:var(--red); color:var(--red); }
 
-/* ---------- Resultat ---------- */
-.score{
-  font-family:var(--disp); font-weight:800; font-size:19px; color:var(--navy);
+/* ---------- Resultat und Zwischenstand ---------- */
+/* Eine Balken: richtig, falsch und offen; darunter die Zahlen und die beantworteten Fragen. */
+.chart{
   background:var(--paper); border-radius:14px; padding:18px 20px;
-  display:flex; gap:22px; box-shadow:0 10px 26px rgba(20,33,61,.10);
+  box-shadow:0 10px 26px rgba(20,33,61,.10);
 }
-.score .num{ font-size:34px; line-height:1; }
-.score .ok{ color:var(--green); }
-.score .bad{ color:var(--red); }
+.chart .track{ display:flex; height:16px; border-radius:99px; overflow:hidden; background:rgba(20,33,61,.14); }
+.chart .seg{ display:block; height:100%; }
+.chart .seg.ok{ background:var(--green); }
+.chart .seg.bad{ background:var(--red); }
+.chart .seg.open{ background:rgba(20,33,61,.14); }
+.chart .legend{ list-style:none; display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:14px; }
+.chart .legend li{ display:flex; align-items:center; gap:7px; font-size:14px; color:var(--navy); }
+.chart .legend b{ font-family:var(--disp); font-weight:800; font-size:16px; }
+.chart .dot{ flex:none; width:11px; height:11px; border-radius:3px; }
+.chart .dot.ok{ background:var(--green); }
+.chart .dot.bad{ background:var(--red); }
+.chart .dot.open{ background:rgba(20,33,61,.14); }
+.chart .sum{ margin-top:12px; font-size:13px; color:var(--muted); }
+.chart .sum b{ font-family:var(--disp); font-weight:800; color:var(--navy); }
+
+/* Anteil richtiger Antworten: steht immer auf dem Resultat, unabhaengig von der Auswahl. */
+.pctline{ margin:0 0 14px; font-size:15px; color:var(--muted); }
+.pctline b{ font-family:var(--disp); font-weight:800; font-size:22px; color:var(--navy); margin-right:.3em; }
+
+/* ---------- Urteil nach einer Runde "Offiziell" ----------
+   Quadrat mit Wilhelm Tell, hochzaehlender Prozentzahl und Urteil. Bestehen: Konfetti und
+   Feuerwerk in Gold, Gruen, Rot und Blau. Durchfallen: Regen, das Bild ist entsaettigt. */
+.verdict{
+  position:relative; overflow:hidden; isolation:isolate;
+  width:min(100%, 320px); aspect-ratio:1 / 1; margin:0 auto 18px;
+  border-radius:18px; background:var(--paper);
+  box-shadow:0 14px 34px rgba(20,33,61,.16);
+  animation:verdict-in .5s ease both;
+}
+@keyframes verdict-in{ from{ opacity:0; transform:scale(.94); } to{ opacity:1; transform:none; } }
+.v-art{ position:absolute; inset:0; background-repeat:no-repeat; background-size:cover; background-position:center; }
+.verdict.fail .v-art{ filter:grayscale(.55) brightness(.92); }
+.v-body{
+  position:absolute; left:0; right:0; bottom:0; z-index:2;
+  padding:34px 18px 16px; text-align:center; color:#fff;
+  background:linear-gradient(to top, rgba(20,33,61,.94) 0%, rgba(20,33,61,.78) 55%, rgba(20,33,61,0) 100%);
+}
+.v-pct{ font-family:var(--disp); font-weight:800; line-height:1; letter-spacing:-.02em; }
+.v-pct b{ font-size:62px; }
+.v-pct span{ font-size:28px; margin-left:2px; }
+.v-label{ margin-top:6px; font-family:var(--disp); font-weight:600; font-size:17px; letter-spacing:.08em; text-transform:uppercase; }
+.v-note{ margin-top:5px; font-size:13px; opacity:.92; }
+.verdict.pass .v-label{ color:#A8E6AB; animation:verdict-glow 2.4s ease-in-out 1.2s infinite; }
+.verdict.fail .v-label{ color:#FFB4B4; animation:verdict-stamp .45s ease 1s both; }
+@keyframes verdict-glow{ 0%,100%{ text-shadow:0 0 0 rgba(168,230,171,0); } 50%{ text-shadow:0 0 14px rgba(168,230,171,.75); } }
+@keyframes verdict-stamp{ from{ opacity:0; transform:scale(1.5); } to{ opacity:1; transform:none; } }
+
+/* Partikel: Konfetti (cf), Feuerwerk (fw), Regen (rn). */
+.v-fx{ position:absolute; inset:0; z-index:1; pointer-events:none; }
+.v-fx i{ position:absolute; display:block; }
+.v-fx .cf{ top:-8%; width:9px; height:14px; border-radius:2px; opacity:0; animation:confetti-fall var(--d,3s) linear var(--t,0s) infinite; }
+@keyframes confetti-fall{
+  0%{ top:-8%; opacity:0; transform:translateX(0) rotate(0deg); }
+  10%{ opacity:1; }
+  100%{ top:104%; opacity:0; transform:translateX(var(--x,0px)) rotate(var(--r,540deg)); }
+}
+.v-fx .fw{
+  left:var(--cx); top:var(--cy); width:7px; height:7px; border-radius:50%; opacity:0;
+  animation:firework 1.6s ease-out var(--t,0s) infinite;
+}
+@keyframes firework{
+  0%{ opacity:0; transform:translate(-50%,-50%) scale(.3); }
+  15%{ opacity:1; }
+  100%{ opacity:0; transform:translate(calc(-50% + var(--dx,0px)), calc(-50% + var(--dy,0px))) scale(1); }
+}
+.v-fx .rn{
+  top:-10%; width:2px; height:16px; border-radius:2px; background:rgba(255,255,255,.6); opacity:0;
+  animation:rain-fall var(--d,1.1s) linear var(--t,0s) infinite;
+}
+@keyframes rain-fall{
+  0%{ top:-10%; opacity:0; transform:translateX(0); }
+  15%{ opacity:.9; }
+  100%{ top:106%; opacity:0; transform:translateX(var(--x,-10px)); }
+}
 .stats{ width:100%; border-collapse:collapse; background:var(--paper); border-radius:14px; overflow:hidden; }
 .stats th, .stats td{ padding:11px 14px; text-align:left; font-size:14.5px; border-bottom:1px solid var(--line); }
 .stats th{ font-family:var(--disp); font-weight:600; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
@@ -282,7 +387,9 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 .stats td:nth-child(3){ color:var(--red); font-weight:700; }
 .stats tr:last-child td{ border-bottom:none; }
 .stats td.zero{ color:var(--muted); font-weight:400; }
-.stats td small{ display:block; color:var(--muted); font-size:12px; font-weight:400; margin-top:2px; }
+/* Schlusszeile mit den Summen der Runde. */
+.stats tr.sum td{ font-weight:800; border-top:2px solid var(--navy); }
+.stats tr.sum td.zero{ color:var(--navy); }
 @media (max-width:420px){
   .stats th, .stats td{ padding:11px 10px; }
   .stats th{ letter-spacing:.06em; }
@@ -373,14 +480,11 @@ dialog.sheet::backdrop{ background:rgba(20,33,61,.55); }
 .sheet-close:hover{ border-color:var(--navy); }
 
 /* ---------- Schmale und niedrige Bildschirme ---------- */
-@media (max-width:720px){
-  /* Der Fortschritt darf schrumpfen, damit er auch im Querformat neben dem Titel Platz hat. */
-  .progress{ flex-basis:200px; }
-}
 @media (max-height:480px){
-  /* Im Querformat zaehlt jede Zeile: Knopf und Hinweis kompakter. */
-  #btnNext{ padding:11px 18px; font-size:15px; }
-  .fliphint{ margin-top:8px; font-size:12px; }
+  /* Im Querformat zaehlt jede Zeile: Knoepfe und Wendeknopf kompakter. */
+  .playrow{ margin-top:10px; }
+  .playrow > button{ padding:8px 12px; font-size:14px; }
+  .fliphint:focus-visible{ margin-top:8px; font-size:12px; }
 }
 
 /* ---------- Tablet / Desktop ---------- */
