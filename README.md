@@ -83,6 +83,8 @@ The online version can be **installed as an app**: open the link in Chrome or Ed
 *Install app* / *Add to Home screen* (iOS Safari: *Add to Home Screen*). The shell is cached by
 the service worker, so the installed app also opens without a connection; the 350 banners are
 cached the first time they are shown. The single file and `play/index.html` cannot be installed.
+When the online version is opened, it asks after the start card whether it should be installed;
+the browser then shows its own confirmation.
 
 Both web versions are built by `tools/build-quiz.py` from `play/`, `src/`, `web/banners/` and
 `web/splash.webp`. After changing the quiz, run it again and commit `download/`.

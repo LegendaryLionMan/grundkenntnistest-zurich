@@ -74,6 +74,11 @@ starts without the browser bar; the shell is cached, so it also opens without a 
 Installation needs the published address (HTTPS) — the single file and `play/index.html`
 cannot be installed.
 
+When the online version is opened, it asks after the start card whether it should be
+installed: «Ja, installieren» opens the confirmation of the browser, which has to be
+confirmed there as well; «Nein, danke» closes the question for this visit, and nothing is
+stored. On iOS Safari the dialog shows the manual way instead (Teilen → Zum Home-Bildschirm).
+
 The ⓘ icon at the top right, visible on every screen, opens a panel with the version of the
 program and its GitHub release, the disclaimer, the print PDF, the official source documents
 with their editions, the GitHub repository and profile, the single-file version, the

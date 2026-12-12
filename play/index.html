@@ -196,12 +196,84 @@
 <script src="pages.js"></script>
 <script src="game.js"></script>
 <!-- PWA-BEGIN -->
+<style>
+#installDialog .install-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+#installDialog .install-row button{ flex:1 1 150px; }
+</style>
+<dialog class="sheet" id="installDialog" aria-labelledby="installTitle">
+  <div class="sheet-head">
+    <h2 id="installTitle">Als App installieren?</h2>
+    <button type="button" class="sheet-close" id="installClose" aria-label="Schliessen">✕</button>
+  </div>
+  <p id="installText">Das Quiz als App auf diesem Gerät installieren? Es startet dann ohne Browserleiste und funktioniert auch offline, sobald die Bilder einmal geladen sind.</p>
+  <div class="install-row">
+    <button type="button" class="primary" id="installYes" autofocus>Ja, installieren</button>
+    <button type="button" class="ghost" id="installNo">Nein, danke</button>
+  </div>
+</dialog>
 <script>
+/* Service worker: makes the published site installable and usable offline. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 }
+/* Install dialog: asks once per visit whether the app should be installed. The
+   browser's own confirmation always follows; a web page cannot install itself.
+   Nothing is stored: the answer counts for this visit only. */
+(function () {
+  var dialog = document.getElementById('installDialog');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  var title = document.getElementById('installTitle');
+  var text = document.getElementById('installText');
+  var yes = document.getElementById('installYes');
+  var no = document.getElementById('installNo');
+  var asked = false;
+  var pending = null;
+
+  function installed() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+  function afterSplash(callback) {
+    var splash = document.getElementById('splash');
+    if (splash && !splash.hidden) { window.setTimeout(function () { afterSplash(callback); }, 400); return; }
+    callback();
+  }
+  function ask() {
+    if (asked || installed()) return;
+    asked = true;
+    try { dialog.showModal(); } catch (error) { /* already open */ }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault(); /* keep the browser prompt for our own button */
+    pending = event;
+    afterSplash(ask);
+  });
+  yes.addEventListener('click', function () {
+    dialog.close();
+    if (!pending) return;
+    var event = pending;
+    pending = null;
+    var shown = event.prompt(); /* the browser shows its own confirmation */
+    if (shown && typeof shown.catch === 'function') shown.catch(function () {});
+  });
+  no.addEventListener('click', function () { dialog.close(); });
+  document.getElementById('installClose').addEventListener('click', function () { dialog.close(); });
+
+  /* iOS Safari has no beforeinstallprompt: show the manual way instead. */
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS && !installed()) {
+    window.setTimeout(function () {
+      if (asked || pending) return;
+      title.textContent = 'Als App installieren';
+      text.textContent = 'Tippe auf «Teilen» und dann auf «Zum Home-Bildschirm». Das Quiz startet dann ohne Browserleiste und funktioniert auch offline, sobald die Bilder einmal geladen sind.';
+      yes.hidden = true;
+      no.textContent = 'OK';
+      afterSplash(ask);
+    }, 1500);
+  }
+})();
 </script>
 <!-- PWA-END -->
 </body>

@@ -18,8 +18,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   (`play/assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
   `apple-touch-icon.png`), so Chrome and Edge offer "Install app" / "Add to Home screen"
   and the shell stays available offline. `tools/render-icons.mjs` renders the icons from the
-  favicon of the quiz (navy ground, gold cross); `play/index.html` links the manifest and registers the service worker
-  inside `PWA-BEGIN`/`PWA-END` blocks.
+  favicon of the quiz (navy ground, gold cross); `play/index.html` links the manifest, registers the service worker
+  and asks, after the start card, whether the quiz should be installed as an app: «Ja, installieren»
+  opens the confirmation of the browser (a web page cannot install itself), «Nein, danke»
+  closes the question for this visit and nothing is stored. On iOS Safari, which has no install
+  event, the dialog shows the manual way (Teilen → Zum Home-Bildschirm). All of it is inside the
+  `PWA-BEGIN`/`PWA-END` blocks, so the single file stays without it.
 
 ### Changed
 - **README:** the banner and the link to the online quiz are at the top, the card shown is a
