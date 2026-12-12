@@ -2,7 +2,7 @@
    and keeps it usable offline. The shell is precached, the 350 banners (20.8 MB)
    are cached the first time they are shown.
    Raise CACHE after a change to the shell, so that phones pick up the new files. */
-const CACHE = 'grundkenntnistest-zurich-v1';
+const CACHE = 'grundkenntnistest-zurich-v2';
 const SHELL = [
   './',
   'index.html',
