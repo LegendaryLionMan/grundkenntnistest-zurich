@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - 'v*'
+  # Started by auto-release.yml on the new tag (tags pushed with GITHUB_TOKEN start no workflows).
+  workflow_dispatch:
 
 permissions:
   contents: write

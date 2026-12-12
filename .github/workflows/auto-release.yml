@@ -1,0 +1,173 @@
+name: Release on merge
+
+# Managed by the LegendaryLionMan WebApp Boilerplate: identical in every repository built
+# from it. Project details (version files, CHANGELOG format, checks, publish workflows)
+# live in tools/release.json.
+#
+# Every pull request merged into the default branch publishes a release:
+#   fewer than 5 pull requests since the last tag -> patch  (v1.4.2 -> v1.4.3)
+#   5 or more pull requests since the last tag    -> minor  (v1.4.3 -> v1.5.0)
+#   major only with the owner's approval: Actions -> "Release on merge" -> Run workflow -> major
+#
+# The default branch is protected (pull request + required checks), so the job opens the
+# pull request "release: vX.Y.Z" from release/vX.Y.Z and merges it once the required checks
+# pass. Pull requests opened with GITHUB_TOKEN start no workflows by themselves, so the job
+# starts the check workflows on the release branch (workflow_dispatch) and again whenever it
+# updates the branch. Then it tags the merge commit and starts the publish workflows.
+# Repository setting needed: Actions -> General -> "Allow GitHub Actions to create and approve
+# pull requests". On the very first release GitHub may hold the pull-request runs of the
+# Actions bot (first-time contributor) until the owner approves them once.
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version part to bump (auto follows the PR-count rule; major needs the owner)"
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install what the version bump needs
+        run: |
+          setup="$(python tools/auto_release.py get setup)"
+          if [ -n "$setup" ]; then bash -c "$setup"; fi
+      - name: Pick the version and update files
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump || 'auto' }}
+        run: |
+          plan="$(python tools/auto_release.py prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
+          echo "$plan"
+          echo "version=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["version"] or "")')" >> "$GITHUB_OUTPUT"
+          echo "pending=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["pending_tag"] or "")')" >> "$GITHUB_OUTPUT"
+          echo "prefix=$(python tools/auto_release.py get tag_prefix)" >> "$GITHUB_OUTPUT"
+      - name: Nothing to release
+        if: steps.plan.outputs.version == '' && steps.plan.outputs.pending == ''
+        run: echo "No pull requests merged since the last tag; no release."
+      - name: Check the bumped files
+        if: steps.plan.outputs.version != ''
+        run: |
+          verify="$(python tools/auto_release.py get verify)"
+          if [ -n "$verify" ]; then bash -c "$verify"; fi
+      - name: Open the release pull request
+        id: pr
+        if: steps.plan.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          branch="release/v$VERSION"
+          number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git add -A
+            git commit -m "release: v$VERSION"
+            # The branch belongs to this workflow: replace what an interrupted run left behind.
+            git push --force origin "$branch"
+            gh pr create --base "$BASE" --head "$branch" --title "release: v$VERSION" \
+              --body "Automated release of v$VERSION (see the CHANGELOG). The workflow merges it once the required checks pass and then tags it."
+            number="$(gh pr view "$branch" --json number --jq .number)"
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      - name: Merge the release pull request
+        if: steps.plan.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          run_checks() {
+            for wf in $(python tools/auto_release.py get check_workflows); do
+              gh workflow run "$wf" --ref "$BRANCH"
+            done
+            sleep 30
+          }
+          run_checks
+          for attempt in $(seq 1 100); do
+            status="$(gh pr view "$NUMBER" --json state,mergeStateStatus --jq '.state + " " + .mergeStateStatus')"
+            case "$status" in
+              MERGED*) break ;;
+              CLOSED*) echo "Release pull request #$NUMBER was closed without merging; run the workflow again." >&2; exit 1 ;;
+              *DIRTY*) echo "Release pull request #$NUMBER conflicts with the default branch; close it and run the workflow again." >&2; exit 1 ;;
+              *BEHIND*) gh pr update-branch "$NUMBER" && run_checks; continue ;;
+            esac
+            rc=0; checks="$(gh pr checks "$NUMBER" --required 2>&1)" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              gh pr merge "$NUMBER" --merge --delete-branch && break
+            elif echo "$checks" | grep -qE $'\t(fail|cancel)'; then
+              echo "A required check failed on release pull request #$NUMBER:" >&2
+              echo "$checks" >&2
+              exit 1
+            fi
+            sleep 20
+          done
+          if [ "$(gh pr view "$NUMBER" --json state --jq .state)" != "MERGED" ]; then
+            echo "Release pull request #$NUMBER was not merged in time (held or pending checks):" >&2
+            gh pr checks "$NUMBER" --required >&2 || true
+            exit 1
+          fi
+      - name: Tag the release
+        if: steps.plan.outputs.version != '' || steps.plan.outputs.pending != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.prefix }}${{ steps.plan.outputs.version || steps.plan.outputs.pending }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          git fetch origin --tags
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "Tag $TAG already exists."
+            exit 0
+          fi
+          # The release pull request's own merge commit (the branch may have moved since); a
+          # pending release was found on the commit this run checked out (HEAD).
+          if [ -n "$NUMBER" ]; then
+            target="$(gh pr view "$NUMBER" --json mergeCommit --jq .mergeCommit.oid)"
+          else
+            target="$(git rev-parse HEAD)"
+          fi
+          git tag -a "$TAG" -m "Release $TAG" "$target"
+          git push origin "$TAG"
+      - name: Publish
+        if: steps.plan.outputs.version != '' || steps.plan.outputs.pending != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.prefix }}${{ steps.plan.outputs.version || steps.plan.outputs.pending }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          # Tags pushed with GITHUB_TOKEN start no workflows: start each publish workflow here.
+          python tools/auto_release.py get publish | while read -r wf ref; do
+            if [ "$ref" = "tag" ]; then gh workflow run "$wf" --ref "$TAG"; else gh workflow run "$wf" --ref "$BASE"; fi
+          done
+          if [ -z "$(python tools/auto_release.py get publish)" ]; then
+            python tools/auto_release.py notes "$TAG" > notes.md
+            gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
+          fi

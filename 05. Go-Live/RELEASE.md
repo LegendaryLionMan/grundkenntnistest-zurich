@@ -5,18 +5,13 @@ Procedure for a new publication. The current state is in
 
 ## Versioning
 
-The project follows [Semantic Versioning](https://semver.org/):
+Every pull request merged into `main` publishes a release: fewer than 5 pull requests in the release → patch (`v1.2.0` → `v1.2.1`), 5 or more → minor (`v1.2.4` → `v1.3.0`); the major number changes only with the owner's approval (Actions → *Release on merge* → Run workflow → `bump: major`).
 
-| Step | Examples |
-| :--- | :--- |
-| **Patch** `1.0.x` | fixes in layout, tools or documentation; card set unchanged |
-| **Minor** `1.x.0` | new design direction, new tools, new documents |
-| **Major** `x.0.0` | change to the card set, the print geometry or the data format |
-
-The version lives in three places, and all three must carry the same number: as
-`## [vX.Y.Z] - YYYY-MM-DD` in the [CHANGELOG](../CHANGELOG.md), as `version` in
-`project-status.json` and as `Version X.Y.Z` in the info panel of `play/index.html`
-(next to the link to the GitHub release).
+The version lives in `project-status.json` (`version`, with `updated`), in the info panel of
+`play/index.html` (`Version X.Y.Z vom DD.MM.YYYY`, next to the link to the GitHub release),
+in the single file built from it and as `## [vX.Y.Z] - YYYY-MM-DD` in the
+[CHANGELOG](../CHANGELOG.md). The release workflow writes all of them; a pull request that
+changes the version fails CI.
 
 ## 1. Check
 
@@ -46,28 +41,28 @@ python tools/build-quiz.py         # writes download/ and site/
 `download/Grundkenntnistest-Zuerich-Quiz.html` is committed; `site/` is generated and
 stays out of the repository.
 
-## 4. Record the version
+## 4. In the pull request
 
-- [ ] rename `[Unreleased]` in the CHANGELOG to `## [vX.Y.Z] - YYYY-MM-DD`
-- [ ] update `version` and `updated` in `project-status.json`
-- [ ] write the same version into the info panel of `play/index.html` and rebuild the web versions
-- [ ] commit and push
+- [ ] describe the change under `## [Unreleased]` in the CHANGELOG
+- [ ] leave the version, `updated` and the info panel unchanged; never push tags
 
-## 5. Trigger the release
+## 5. After the merge (automatic)
 
-```powershell
-git tag v1.2.0
-git push origin v1.2.0
-```
+`.github/workflows/auto-release.yml` counts the pull requests merged since the last tag
+(1–4 → patch, 5+ → minor), updates the version fields listed in `tools/release.json`,
+rebuilds the single file, rolls the CHANGELOG and opens `release: vX.Y.Z`. It starts the
+required check `pruefen` on that pull request, merges it once it passes, tags the merge
+commit and starts:
 
-The workflow `.github/workflows/release.yml` then creates the GitHub release:
+- `.github/workflows/release.yml`: title = the tag, notes = the section `## [vX.Y.Z]` of the
+  CHANGELOG, attachment `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`
+- `.github/workflows/pages.yml`: the site with the new version
 
-- title: the tag
-- notes: the section `## [vX.Y.Z]` of the CHANGELOG
-- attachment: `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`
-
-If the workflow finds no matching CHANGELOG section, it aborts so that no release
-without notes is created.
+A major version only with the owner's approval: **Actions → Release on merge → Run workflow
+→ bump: major**. If the run fails (a failed check, a conflict), fix the cause and run the
+workflow again by hand; a release that was merged but not tagged is finished by the next run.
+On the very first release GitHub holds the Actions bot's pull-request runs until the owner
+approves them once.
 
 ## 6. GitHub Pages
 
