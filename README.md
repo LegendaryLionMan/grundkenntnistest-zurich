@@ -79,6 +79,11 @@ Choose the number of questions, random or sequential order and the chapters — 
 round of 50 questions (35 federal, 10 cantonal, 5 municipal). Answer with a tap or the keys
 `1`-`4`, turn the card to see the answer and the background text. The round lives in memory only.
 
+The online version can be **installed as an app**: open the link in Chrome or Edge and choose
+*Install app* / *Add to Home screen* (iOS Safari: *Add to Home Screen*). The shell is cached by
+the service worker, so the installed app also opens without a connection; the 350 banners are
+cached the first time they are shown. The single file and `play/index.html` cannot be installed.
+
 Both web versions are built by `tools/build-quiz.py` from `play/`, `src/`, `web/banners/` and
 `web/splash.webp`. After changing the quiz, run it again and commit `download/`.
 
@@ -132,7 +137,7 @@ local. Older builds in `print/archive/` are design history — do not print them
 ├── src/                    # the card page: index.html, deck.js, explain.js, banners.js, style.css, variants.css, fonts.css
 │   ├── data/               # 350 questions, 8 files by area
 │   └── assets/             # fonts, AI artwork, banners/ and source/ images
-├── play/                   # quiz app: same data, multiple choice, session in memory only
+├── play/                   # quiz app: same data, multiple choice, session in memory only; manifest, service worker and icons for the published site
 ├── web/                    # web images of the quiz (generated, committed): banners/ at 800 px, splash.webp
 ├── download/               # the quiz as one self-contained file (generated, committed)
 ├── tools/                  # render, measure and check tools

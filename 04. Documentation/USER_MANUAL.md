@@ -68,6 +68,12 @@ There are three ways to use it:
 The online version and the single file show the same quiz with the same banners at
 800 px. Neither contains a PDF.
 
+The online version can be installed as an app: in Chrome or Edge open the menu and choose
+«Install app» or «Add to Home screen», in iOS Safari «Add to Home Screen». The app then
+starts without the browser bar; the shell is cached, so it also opens without a connection.
+Installation needs the published address (HTTPS) — the single file and `play/index.html`
+cannot be installed.
+
 The ⓘ icon at the top right, visible on every screen, opens a panel with the version of the
 program and its GitHub release, the disclaimer, the print PDF, the official source documents
 with their editions, the GitHub repository and profile, the single-file version, the

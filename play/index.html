@@ -6,6 +6,11 @@
 <title>Grundkenntnistest Zürich – Quiz</title>
 <meta name="description" content="Quiz zu den 350 Fragen des kantonalen Grundkenntnistests im Einbürgerungsverfahren des Kantons Zürich.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213D'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23C9A227'/%3E%3C/svg%3E">
+<!-- PWA-BEGIN -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14213D">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<!-- PWA-END -->
 <link rel="stylesheet" href="game.css">
 </head>
 <body>
@@ -190,5 +195,14 @@
 <script src="../src/banners.js"></script>
 <script src="pages.js"></script>
 <script src="game.js"></script>
+<!-- PWA-BEGIN -->
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+<!-- PWA-END -->
 </body>
 </html>

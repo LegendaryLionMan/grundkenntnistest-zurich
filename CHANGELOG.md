@@ -13,6 +13,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   footer line "Grundkenntnistest / Frage · Antwort" and the mosaic band. The area outside
   the rounded corners is transparent and the banner has no outline, so the corners also show
   on a dark background.
+- **Quiz installable as an app (PWA):** the published site now has a web app manifest
+  (`play/manifest.webmanifest`), a service worker (`play/sw.js`) and icons
+  (`play/assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
+  `apple-touch-icon.png`), so Chrome and Edge offer "Install app" / "Add to Home screen"
+  and the shell stays available offline. `tools/render-icons.mjs` renders the icons in the
+  look of the cards; `play/index.html` links the manifest and registers the service worker
+  inside `PWA-BEGIN`/`PWA-END` blocks.
 
 ### Changed
 - **README:** the banner and the link to the online quiz are at the top, the card shown is a
@@ -23,6 +30,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   were adapted, as were the commands in `AGENTS.md`, the README, `TESTING.md` and the CI.
   The root patterns in `.gitignore` were removed, so a file in the root shows up in
   `git status`.
+- **Web versions:** `tools/build-quiz.py` copies the manifest, the service worker and the
+  icons to `site/` only; the single file `download/Grundkenntnistest-Zuerich-Quiz.html`
+  stays without them (the PWA blocks are removed), so it is unchanged and still opens with
+  a double click.
 - **Documentation:** `play/` in the structure policy, `play/assets/`,
   `tools/render-banner.mjs` and the banner in the module map, the current quiz test scripts
   and Python 3.14 in `TESTING.md`.

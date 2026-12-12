@@ -115,6 +115,10 @@ need Playwright and are therefore not in the repository, but local in
 `tools/build-pages.py` from the original PDF (prerequisite: `tools/.demo/source.json` from
 `extract_source.py`).
 
+The installability of the site folder (manifest, service worker, icons, offline reload) is
+checked with a CDP script against a local server; it lives in `tools/.demo/` and is not
+part of the repository. The CI checks the syntax of `play/sw.js` with `node --check`.
+
 ## What the CI checks
 
 - Card data against the original (Python 3.14, PyMuPDF)
