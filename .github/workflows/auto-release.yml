@@ -10,13 +10,16 @@ name: Release on merge
 #   major only with the owner's approval: Actions -> "Release on merge" -> Run workflow -> major
 #
 # The default branch is protected (pull request + required checks), so the job opens the
-# pull request "release: vX.Y.Z" from release/vX.Y.Z and merges it once the required checks
-# pass. Pull requests opened with GITHUB_TOKEN start no workflows by themselves, so the job
-# starts the check workflows on the release branch (workflow_dispatch) and again whenever it
-# updates the branch. Then it tags the merge commit and starts the publish workflows.
-# Repository setting needed: Actions -> General -> "Allow GitHub Actions to create and approve
-# pull requests". On the very first release GitHub may hold the pull-request runs of the
-# Actions bot (first-time contributor) until the owner approves them once.
+# pull request "release: vX.Y.Z" from release/vX.Y.Z, merges it once the required checks
+# pass, tags the merge commit and starts the publish workflows.
+#
+# Secret needed: RELEASE_TOKEN, a fine-grained personal access token of the owner for this
+# repository (Contents, Pull requests and Workflows: read and write). The release pull
+# request is opened (and updated) with it, so its checks run like any other pull request.
+# Without it GITHUB_TOKEN is used: GitHub then holds the checks of every release pull
+# request until the owner clicks "Approve and run workflows" on it.
+# Repository setting needed without the secret: Actions -> General -> "Allow GitHub Actions
+# to create and approve pull requests".
 
 on:
   push:
@@ -78,51 +81,51 @@ jobs:
         id: pr
         if: steps.plan.outputs.version != ''
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          HAS_RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN != '' }}
           VERSION: ${{ steps.plan.outputs.version }}
+          PREFIX: ${{ steps.plan.outputs.prefix }}
           BASE: ${{ github.event.repository.default_branch }}
         run: |
-          branch="release/v$VERSION"
-          number="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
-          if [ -z "$number" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout -b "$branch"
-            git add -A
-            git commit -m "release: v$VERSION"
-            # The branch belongs to this workflow: replace what an interrupted run left behind.
-            git push --force origin "$branch"
-            gh pr create --base "$BASE" --head "$branch" --title "release: v$VERSION" \
-              --body "Automated release of v$VERSION (see the CHANGELOG). The workflow merges it once the required checks pass and then tags it."
-            number="$(gh pr view "$branch" --json number --jq .number)"
+          if [ "$HAS_RELEASE_TOKEN" != "true" ]; then
+            echo "::warning::No RELEASE_TOKEN secret: GitHub will hold this release pull request's checks until the owner approves them."
           fi
-          echo "number=$number" >> "$GITHUB_OUTPUT"
+          branch="release/$PREFIX$VERSION"
+          # Release pull requests left open by an earlier run are out of date: close them.
+          for old in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("release/")) | .number'); do
+            gh pr close "$old" --delete-branch --comment "Superseded by a newer run of the release workflow."
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "release: $PREFIX$VERSION"
+          # The branch belongs to this workflow: replace what an interrupted run left behind.
+          git push --force origin "$branch"
+          gh pr create --base "$BASE" --head "$branch" --title "release: $PREFIX$VERSION" \
+            --body "Automated release of $PREFIX$VERSION (see the CHANGELOG). The workflow merges it once the required checks pass and then tags it."
+          echo "number=$(gh pr view "$branch" --json number --jq .number)" >> "$GITHUB_OUTPUT"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
       - name: Merge the release pull request
         if: steps.plan.outputs.version != ''
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          MERGE_TOKEN: ${{ github.token }}
           NUMBER: ${{ steps.pr.outputs.number }}
-          BRANCH: ${{ steps.pr.outputs.branch }}
         run: |
-          run_checks() {
-            for wf in $(python tools/auto_release.py get check_workflows); do
-              gh workflow run "$wf" --ref "$BRANCH"
-            done
-            sleep 30
-          }
-          run_checks
+          sleep 30
           for attempt in $(seq 1 100); do
             status="$(gh pr view "$NUMBER" --json state,mergeStateStatus --jq '.state + " " + .mergeStateStatus')"
             case "$status" in
               MERGED*) break ;;
               CLOSED*) echo "Release pull request #$NUMBER was closed without merging; run the workflow again." >&2; exit 1 ;;
               *DIRTY*) echo "Release pull request #$NUMBER conflicts with the default branch; close it and run the workflow again." >&2; exit 1 ;;
-              *BEHIND*) gh pr update-branch "$NUMBER" && run_checks; continue ;;
+              *BEHIND*) gh pr update-branch "$NUMBER"; sleep 30; continue ;;
             esac
             rc=0; checks="$(gh pr checks "$NUMBER" --required 2>&1)" || rc=$?
             if [ "$rc" -eq 0 ]; then
-              gh pr merge "$NUMBER" --merge --delete-branch && break
+              # Merged with GITHUB_TOKEN, so the merge starts no workflows; Publish starts them.
+              GH_TOKEN="$MERGE_TOKEN" gh pr merge "$NUMBER" --merge --delete-branch && break
             elif echo "$checks" | grep -qE $'\t(fail|cancel)'; then
               echo "A required check failed on release pull request #$NUMBER:" >&2
               echo "$checks" >&2
@@ -131,7 +134,7 @@ jobs:
             sleep 20
           done
           if [ "$(gh pr view "$NUMBER" --json state --jq .state)" != "MERGED" ]; then
-            echo "Release pull request #$NUMBER was not merged in time (held or pending checks):" >&2
+            echo "Release pull request #$NUMBER was not merged in time (checks pending, or held because RELEASE_TOKEN is missing):" >&2
             gh pr checks "$NUMBER" --required >&2 || true
             exit 1
           fi

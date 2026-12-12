@@ -18,7 +18,9 @@ Subcommands:
                field, roll the CHANGELOG and run the project's ``after_bump`` commands;
                prints a JSON plan.
 - ``guard``    fail when the working tree's version differs from ``--base`` (used by CI so a
-               pull request from any harness, LLM or person cannot change the version).
+               pull request from any harness, LLM or person cannot change the version). The
+               release workflow's own pull request (branch release/vX.Y.Z, title
+               "release: vX.Y.Z", a higher version, same repository) is let through.
 - ``get``      print one value from ``tools/release.json`` for the workflow.
 - ``notes``    print the CHANGELOG section of a version (release notes).
 """
@@ -273,11 +275,42 @@ def cmd_prepare(args: argparse.Namespace) -> int:
     return 0
 
 
+def _version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("."))
+
+
+def release_pr_of(event: dict, cfg: dict, base: str, head: str) -> bool:
+    """True for the release workflow's own pull request: release/vX.Y.Z titled "release: vX.Y.Z".
+
+    It is opened with RELEASE_TOKEN (or GITHUB_TOKEN) by .github/workflows/auto-release.yml.
+    The check keeps harnesses from bumping versions by accident; it is not an access control.
+    """
+    pr = event.get("pull_request") or {}
+    tag = f"{cfg['tag_prefix']}{head}"
+    same_repo = (pr.get("head", {}).get("repo") or {}).get("full_name") == (pr.get("base", {}).get("repo") or {}).get("full_name")
+    return (
+        same_repo
+        and pr.get("head", {}).get("ref") == f"release/{tag}"
+        and pr.get("title") == f"release: {tag}"
+        and _version_key(head) > _version_key(base)
+    )
+
+
+def _github_event() -> dict:
+    path = os.environ.get("GITHUB_EVENT_PATH")
+    if not path or not Path(path).is_file():
+        return {}
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
 def cmd_guard(args: argparse.Namespace) -> int:
     cfg = load_config()
     path = cfg["version_file"]["path"]
     base_text = _run("git", "show", f"{args.base}:{path}")
     base, head = read_version(cfg, text=base_text), read_version(cfg)
+    if base != head and release_pr_of(_github_event(), cfg, base, head):
+        print(f"Release pull request: version {base} -> {head} by the release workflow.")
+        return 0
     if base != head:
         print(
             f"::error::This pull request changes the version ({base} -> {head}). Versions are bumped only by "
