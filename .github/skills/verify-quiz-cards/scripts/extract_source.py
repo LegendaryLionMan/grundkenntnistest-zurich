@@ -2,9 +2,9 @@
 """Extracts the questions from the original PDF into a canonical format.
 
 Usage:
-  python extract_source.py <questions.pdf> [--out source.json] [--pages 2-78]
+  python extract_source.py <questions.pdf> [--out tools/.demo/source.json] [--pages 2-78]
 
-Produces source.json with one record each:
+Produces the JSON file (default: tools/.demo/source.json) with one record each:
   {n, section, level, q, opts:[a,b,c,d], correct, img}
 
 The PDF breaks words at line ends. Two cases differ:
@@ -21,6 +21,7 @@ from the card deck.
 """
 import argparse
 import json
+import os
 import re
 import sys
 
@@ -178,7 +179,7 @@ def parse(lines):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pdf")
-    ap.add_argument("--out", default="source.json")
+    ap.add_argument("--out", default=os.path.join("tools", ".demo", "source.json"))
     ap.add_argument("--pages", default="2-78")
     a = ap.parse_args()
 
@@ -192,6 +193,7 @@ def main():
         lines.extend(doc[pno].get_text("text").splitlines())
 
     recs = parse(lines)
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     json.dump({"records": recs}, open(a.out, "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
 

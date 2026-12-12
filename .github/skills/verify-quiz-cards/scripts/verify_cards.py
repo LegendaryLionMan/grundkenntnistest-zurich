@@ -2,7 +2,7 @@
 """Checks the card data word for word against the original PDF.
 
 Usage:
-  python verify_cards.py --source source.json --deck <src/data>
+  python verify_cards.py --source tools/.demo/source.json --deck <src/data>
                          [--json report.json] [--limit 0]
 
 Procedure

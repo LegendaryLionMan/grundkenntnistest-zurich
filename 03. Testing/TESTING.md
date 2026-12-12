@@ -7,8 +7,8 @@ run locally.
 ## Card data
 
 ```powershell
-python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out source.json
-python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source source.json --deck src/data
+python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
+python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data
 ```
 
 Expected: `matched: 350/350` and `Deviations: 0`. The checker exits with
@@ -37,7 +37,8 @@ node tools/check-align.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.htm
 - `check-align.mjs` compares the height of header and footer on the front and
   the back; the expectation is `"bad": []`. `VL=58,0,31` checks several
   directions, `N=350` the whole set (default). With several directions the
-  report is a list with the field `v`.
+  report is a list with the field `v`. The report is written to
+  `tools/.demo/align.json`.
 
 ## Contrasts
 
@@ -67,7 +68,7 @@ same selector differently, the tool reports "MANUAL". Two cases are always
 only reported, never corrected automatically, because the source has to be
 adapted: text in pseudo-elements (`content:"…"`) and text whose colour is set
 by an inline style (a generated rule does not win against it). The mode `fix`
-writes the correction rules to `contrast-fix.css`; they are appended to
+writes the correction rules to `tools/.demo/contrast-fix.css`; they are appended to
 `src/variants.css` by hand. `CC_DEBUG=1` prints the measured background
 colours per hit.
 
@@ -111,7 +112,7 @@ with an existing file. The exit code is 1 in case of problems.
 The test sequences of the quiz app (`uitest.mjs`, `uiextra.mjs`, `webapp-test.mjs`)
 need Playwright and are therefore not in the repository, but local in
 `tools/.demo/`. `play/pages.js` can be regenerated with
-`tools/build-pages.py` from the original PDF (prerequisite: `source.json` from
+`tools/build-pages.py` from the original PDF (prerequisite: `tools/.demo/source.json` from
 `extract_source.py`).
 
 ## What the CI checks

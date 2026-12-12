@@ -4,7 +4,7 @@
 Prerequisite is source.json from extract_source.py:
 
   python .github/skills/verify-quiz-cards/scripts/extract_source.py \
-      source/grundkenntnistest-fragen.pdf --out source.json
+      source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
   python tools/build-pages.py            # writes play/pages.js
   python tools/build-pages.py tmp.js     # writes elsewhere (for comparison)
 
@@ -15,7 +15,7 @@ import json, os, re, sys, unicodedata
 import pymupdf
 
 PDF = "source/grundkenntnistest-fragen.pdf"
-SRC = os.environ.get("SOURCE_JSON", "source.json")
+SRC = os.environ.get("SOURCE_JSON", os.path.join("tools", ".demo", "source.json"))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join("play", "pages.js")
 
 
@@ -63,7 +63,7 @@ lines = [
     "   Abgeleitet aus dem PDF, nicht von Hand bearbeiten: tools/build-pages.py. */",
     "window.PAGE_OF = [" + ", ".join(str(mapping[n]) for n in range(1, 351)) + "];",
 ]
-with open(OUT, "w", encoding="utf-8") as f:
+with open(OUT, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(lines) + "\n")
 
 print("written:", OUT)

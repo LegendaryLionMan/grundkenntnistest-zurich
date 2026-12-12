@@ -46,7 +46,9 @@ go-live. The code still lives in `src/` and `tools/`.
    generated too, but committed on purpose: both web versions must use the
    same images, and the single file has to be downloadable from the repository. The README banner
    (`04. Documentation/header-banner.png`, written by `tools/render-banner.mjs`) is generated as
-   well and committed on purpose, so that the README shows it on GitHub.
+   well and committed on purpose, so that the README shows it on GitHub. Reports and temporary files
+   (`align.json`, `source.json`, `contrast-fix.css`, `pdfchk.txt`, drafts, test scripts, browser
+   profiles) go to `tools/.demo/`, never into the root.
 3. **Do not touch the official documents.** `source/` stays unchanged.
 4. **The documentation is in English.** Only the card data, the quiz
    interface and the print PDF are German, because they follow the official

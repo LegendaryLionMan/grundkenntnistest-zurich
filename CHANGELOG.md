@@ -10,11 +10,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Repository banner:** `04. Documentation/header-banner.png` (2240 x 720) opens the README.
   It is rendered by the new `tools/render-banner.mjs` from card 1 of the page (a text card
   without picture options), in the style of the cards (design 58): header rule, option boxes,
-  footer line "Grundkenntnistest / Frage · Antwort" and the mosaic band.
+  footer line "Grundkenntnistest / Frage · Antwort" and the mosaic band. The area outside
+  the rounded corners is transparent and the banner has no outline, so the corners also show
+  on a dark background.
 
 ### Changed
 - **README:** the banner and the link to the online quiz are at the top, the card shown is a
   text card without picture options, the long tools table moved to the module map.
+- **Root stays clean:** generated reports (`align.json`, `source.json`, `contrast-fix.css`,
+  `pdfchk.txt`) are written to `tools/.demo/` by default; `tools/check-align.mjs`,
+  `tools/contrast-check.mjs`, `tools/build-pages.py`, `tools/pdfchk.py` and `extract_source.py`
+  were adapted, as were the commands in `AGENTS.md`, the README, `TESTING.md` and the CI.
+  The root patterns in `.gitignore` were removed, so a file in the root shows up in
+  `git status`.
 - **Documentation:** `play/` in the structure policy, `play/assets/`,
   `tools/render-banner.mjs` and the banner in the module map, the current quiz test scripts
   and Python 3.14 in `TESTING.md`.

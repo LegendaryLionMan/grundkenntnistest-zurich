@@ -1,8 +1,3 @@
-# Generierte Pruefberichte (tools/check-align.mjs, verify-quiz-cards, contrast-check.mjs)
-align.json
-source.json
-contrast-fix.css
-
 # Laufzeitdateien der lokalen Agenten-Umgebung (stehen nie im Repository)
 .minimax/
 
@@ -32,14 +27,6 @@ node_modules/
 # Temporaere Render-Ausgaben
 *.tmp
 
-# Originale der generierten Tell-Illustrationen (die Kopien liegen in play/assets/)
-/tell-pass.jpg
-/tell-fail.jpg
-/tell-fail-*.jpg
-
-# Lokales Profil des Test-Browsers
-.chrome-profile/
-
 # Lokaler Zustand der Banner-Erzeugung
 tools/.batch.json
 tools/banner-progress.json
@@ -47,6 +34,8 @@ tools/.sheets/
 tools/.sheet.json
 tools/.batch.json
 tools/banner-sheets.json
+
+# Pruefberichte, Entwuerfe, Testskripte und Browser-Profile (nie in der Wurzel)
 tools/.demo/
 
 # Druck-PDF in voller Aufloesung (234 MB; GitHub nimmt keine Dateien ueber 100 MB).

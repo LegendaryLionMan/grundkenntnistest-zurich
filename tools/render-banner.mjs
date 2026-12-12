@@ -107,10 +107,11 @@ ${font('Zen Kaku Gothic New', 'ZenKakuGothicNew-500.woff2', 500)}
 ${font('Zen Kaku Gothic New', 'ZenKakuGothicNew-700.woff2', 700)}
 ${font('Poppins', 'Poppins-800.woff2', 800)}
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 1120px; height: 360px; overflow: hidden; background: #ffffff;
+/* Transparent outside the rounded corners: the page background shows through there. */
+html, body { width: 1120px; height: 360px; overflow: hidden; background: transparent;
   font-family: 'Zen Kaku Gothic New', Verdana, sans-serif; color: #14213D; }
 .banner { position: relative; width: 1120px; height: 360px; border-radius: 18px; overflow: hidden;
-  background: #ffffff; border: 1px solid rgba(20, 33, 61, 0.16);
+  background: #ffffff; border: 0;
   display: flex; flex-direction: column; }
 
 /* header of the card: tag left, section and level right, thick navy rule */
@@ -194,7 +195,8 @@ for (let i = 0; i < 40; i++) {
   if (await ev("document.readyState === 'complete' && document.fonts.status === 'loaded' && Array.from(document.images).every(function(i){return i.complete && i.naturalWidth > 0;})")) break;
   await sleep(200);
 }
-const shot = await send('Page.captureScreenshot', { format: 'png' });
+await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+const shot = await send('Page.captureScreenshot', { format: 'png', omitBackground: true });
 fs.writeFileSync(OUT, Buffer.from(shot.data, 'base64'));
 console.log('banner: ' + path.relative(ROOT, OUT) + ' (' + fs.statSync(OUT).size + ' bytes, card ' + CARD + ', v' + VERSION + ')');
 ws.close();

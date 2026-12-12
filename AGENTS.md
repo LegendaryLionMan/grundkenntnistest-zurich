@@ -28,8 +28,8 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
    Change every field individually.
 3. **Verify after every data change.** Run both commands until `Deviations: 0` appears:
    ```powershell
-   python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out source.json
-   python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source source.json --deck src/data
+   python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
+   python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data
    ```
    A green run alone is not enough: check that `matched` equals the number of records,
    and deliberately colour one card wrong to see that the checker reports it.
@@ -43,6 +43,10 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
    page and the quiz must stay pages that open with a double click. The only build step
    is `tools/build-quiz.py`, which assembles the published web versions from the same
    files.
+7. **Nothing generated or temporary in the root.** Reports (`align.json`, `source.json`,
+   `contrast-fix.css`, `pdfchk.txt`), drafts, test scripts and browser profiles go to
+   `tools/.demo/`. The root holds only the files of the structure policy. Whoever creates
+   a file somewhere else moves or removes it in the same step.
 
 ## Layout you need to know
 

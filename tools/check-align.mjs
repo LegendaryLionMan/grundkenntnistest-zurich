@@ -1,11 +1,12 @@
 // Checks for all cards whether the header and the footer line sit at exactly
 // the same height on front and back side.
-//   node tools/check-align.mjs <url> [align.json]
+//   node tools/check-align.mjs <url> [tools/.demo/align.json]
 //   VL=58,0,31   Design variants (default: 58, the standard design)
 //   N=350        Number of cards (default: 350, the whole deck)
 // The report has the shape { total, bad, maxDeltaHd, maxDeltaFt }; with several
 // variants it is a list of such objects with the field "v".
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 
 const [, , baseUrl] = process.argv;
 const PORT = process.env.CDP_PORT || '9222';
@@ -89,6 +90,9 @@ for (const v of list) {
 }
 const payload = results.length === 1 ? results[0] : results;
 console.log(JSON.stringify(payload, null, 1));
-writeFileSync(process.argv[4] || 'align.json', JSON.stringify(payload, null, 1));
+/* The report never lands in the root: tools/.demo/ is the place for generated files. */
+const outFile = process.argv[4] || path.join('tools', '.demo', 'align.json');
+mkdirSync(path.dirname(outFile), { recursive: true });
+writeFileSync(outFile, JSON.stringify(payload, null, 1));
 ws.close();
 process.exit(0);

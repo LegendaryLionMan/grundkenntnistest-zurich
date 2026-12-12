@@ -21,9 +21,9 @@ jobs:
       - name: Check card data against the original
         run: |
           python .github/skills/verify-quiz-cards/scripts/extract_source.py \
-            source/grundkenntnistest-fragen.pdf --out source.json
+            source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
           python .github/skills/verify-quiz-cards/scripts/verify_cards.py \
-            --source source.json --deck src/data
+            --source tools/.demo/source.json --deck src/data
 
       - name: Check the syntax of the scripts
         run: |
@@ -35,4 +35,4 @@ jobs:
         run: node tools/check-content.mjs
 
       - name: Check the print PDF
-        run: python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf pdfchk.txt
+        run: python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf tools/.demo/pdfchk.txt

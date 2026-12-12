@@ -171,9 +171,11 @@ The `verify-quiz-cards` skill checks the card data **word for word** against the
 (requirement: Python 3 with `pymupdf`):
 
 ```powershell
-python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out source.json
-python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source source.json --deck src/data
+python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
+python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data
 ```
+
+Both reports are written to `tools/.demo/`, which stays outside the repository.
 
 **Current state of the repository:** `matched: 350/350`, `Deviations: 0`, 15 notes. The notes
 concern the three picture questions (cards 55, 110, 289): the original contains only images there,

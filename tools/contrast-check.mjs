@@ -27,6 +27,7 @@
 // With CC_DEBUG=1 the measured background colours are printed per finding.
 // Needs a Chrome with remote debugging on port 9222 (CDP_PORT overrides).
 import fs from 'node:fs';
+import path from 'node:path';
 
 const PORT = process.env.CDP_PORT || '9222';
 const DEBUG = !!process.env.CC_DEBUG;
@@ -34,7 +35,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const base = process.argv[2];
 const mode = process.argv[3] || 'measure';
 const dirArg = process.argv[4] || 'all';
-const outFile = process.argv[5] || 'contrast-fix.css';
+const outFile = process.argv[5] || path.join('tools', '.demo', 'contrast-fix.css');
 const dirs = dirArg === 'all' ? Array.from({ length: 59 }, (_, i) => String(i)) : dirArg.split(',');
 const VW = 1400, VH = 1800;
 
@@ -616,6 +617,7 @@ if (mode === 'fix') {
     '   hue and are only lightened or darkened until the limit is\n' +
     '   reached. Measured on the rendered pixels under the glyphs and generated\n' +
     '   with tools/contrast-check.mjs; regenerate after changes to a direction. */\n';
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, header + rules.join('\n') + '\n');
   console.log('\nRules: ' + rules.length + ' -> ' + outFile);
 }

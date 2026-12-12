@@ -7,7 +7,7 @@ import re, sys, os, io, pymupdf
 
 DEFAULT = os.path.join("print", "Grundkenntnistest-Zuerich-Karten-V58-klein.pdf")
 p = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
-out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.environ.get("TEMP", "."), "pdfchk.txt")
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.environ.get("TEMP", os.path.join("tools", ".demo")), "pdfchk.txt")
 
 EXPECT_PAGES = 702
 EXPECT_W = 69.5
@@ -60,6 +60,7 @@ if odd:
     problems.append("%d card numbers with an unexpected count" % len(odd))
 buf.write("PROBLEMS:\n - %s\n" % "\n - ".join(problems) if problems else "ok\n")
 
+os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 with open(out, "w", encoding="utf-8") as f:
     f.write(buf.getvalue())
 print("written:", out)

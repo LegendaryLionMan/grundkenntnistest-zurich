@@ -10,8 +10,8 @@ is needed, how the two scripts work together and how to read the messages.
 
 | Script | Purpose |
 | :--- | :--- |
-| `scripts/extract_source.py` | reads the original PDF and writes `source.json` |
-| `scripts/verify_cards.py` | compares `source.json` with `src/data/` |
+| `scripts/extract_source.py` | reads the original PDF and writes `tools/.demo/source.json` |
+| `scripts/verify_cards.py` | compares that file with `src/data/` |
 
 Call and expected output are in [TESTING.md](../03.%20Testing/TESTING.md).
 

@@ -96,6 +96,8 @@ Report to the user:
 - Use `py` or `python` (never `python3`). UTF-8 is essential — pass
   `-Encoding UTF8` when reading/writing files in PowerShell, or use the
   Read/Write/Edit tools for file contents.
+- In this repository the reports go to `tools/.demo/` (the default of
+  `extract_source.py`), never into the root.
 - Example:
 
 ```powershell
