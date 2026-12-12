@@ -17,8 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   (`play/manifest.webmanifest`), a service worker (`play/sw.js`) and icons
   (`play/assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
   `apple-touch-icon.png`), so Chrome and Edge offer "Install app" / "Add to Home screen"
-  and the shell stays available offline. `tools/render-icons.mjs` renders the icons in the
-  look of the cards; `play/index.html` links the manifest and registers the service worker
+  and the shell stays available offline. `tools/render-icons.mjs` renders the icons from the
+  favicon of the quiz (navy ground, gold cross); `play/index.html` links the manifest and registers the service worker
   inside `PWA-BEGIN`/`PWA-END` blocks.
 
 ### Changed

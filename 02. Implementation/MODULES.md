@@ -86,7 +86,7 @@ it). `tools/*.py` need Python 3 with `pymupdf`, some additionally Pillow.
 | `generate-banner-sheets.mjs` | generate sheets with nine banners each |
 | `slice-sheet.py` | cut the sheets into single banners |
 | `build-banner-map.mjs` | generate `src/banners.js` from the existing banners |
-| `render-icons.mjs` | render the app icons of the quiz (`play/assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`) in the style of the cards: navy ground, gold cross, number of questions and mosaic band |
+| `render-icons.mjs` | render the app icons of the quiz (`play/assets/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`): the favicon of the quiz, a gold cross on navy ground |
 | `render-banner.mjs` | render the repository banner `04. Documentation/header-banner.png` (2240 x 720) in the style of the cards (design 58): header rule, option boxes, footer line and mosaic band, with two faces of a card of the page; the card number is the first argument, default 1 |
 
 ## print/ - print results
