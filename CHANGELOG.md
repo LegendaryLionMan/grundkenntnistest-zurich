@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Descriptions of the answer images:** `src/img-desc.js` says what the twelve answer images of the picture questions (cards 55, 110, 289) show, without naming the answer. The quiz uses the texts as alternative text of the option images and names the chosen variant in the result.
+- **Quiz offline:** the service worker precaches the twelve answer images and the four fonts of the design, so the picture questions can be answered and the text is set in the right typeface without a network connection. `tools/check-content.mjs` keeps that list in step with the card data.
+- **`tools/security_audit.py`:** scans the tracked files for keys, tokens and personal paths (standard library only); it runs in the CI.
+- **`04. Documentation/source-images.sha256`:** hashes of the twelve source images. `verify_cards.py` compares them, so a replaced picture is noticed.
+
+### Changed
+- **Card text is no longer shrunk without need:** the autofit measures the ink of the glyphs instead of the content area of the font. With Oswald the content area is larger than the line height, so the old measurement shrank text that did not overflow: 16 cards of direction 15 were marked `unfit` and 330 faces were set at 62 %. Now no card of the 59 directions is `unfit`, and 27 235 of 41 418 faces are set at 100 % (before 25 743). `tools/check-cards.mjs` uses the same criterion and reports the old measurement as `metricOverflow` (informational).
+- **Contrast:** five colour rules in `src/variants.css` (directions 13, 20, 29, 34) for footer and option text that now reaches a darker background; all 59 directions are above the WCAG AA limit.
+- **Quiz:** an answer to a picture question is recorded only when all four option images are loaded (until then the options are disabled, with a loading note and a retry), and a key pressed while they load is kept and answered as soon as they are there; in an official round a picture question shows no banner before it is answered, because it could show the answer; the live region announces the position in the round; touch targets are at least 44 px; a timer of an older card no longer moves the focus of the next one.
+- **Card page:** the print button stays disabled until fonts and images are loaded and says why.
+- **Release workflow:** `release.yml` checks the tag format, the version in the three places, notes that are not empty and the reduced print PDF against the card data before it creates the release (`--verify-tag`, one run per tag, 15 minutes at most). The CI runs the card verifier with the image hashes and the security audit.
+- **`tools/pdfchk.py`:** checks the content of every page against `src/data` and `src/explain.js` (number, side, section, level, question, options, correct letter, background text) and the answer pictures against `src/assets/source`.
+- **License:** `LICENSE` contains only the MIT text, so GitHub shows the license; the note on the scope moved to `04. Documentation/SOURCES.md`.
+
 ## [v1.2.1] - 2026-12-12
 
 ### Added

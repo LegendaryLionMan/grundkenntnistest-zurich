@@ -46,7 +46,12 @@ jobs:
           python .github/skills/verify-quiz-cards/scripts/extract_source.py \
             source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
           python .github/skills/verify-quiz-cards/scripts/verify_cards.py \
-            --source tools/.demo/source.json --deck src/data
+            --source tools/.demo/source.json --deck src/data \
+            --expect 350 --images src/assets/source \
+            --image-hashes "04. Documentation/source-images.sha256"
+
+      - name: Scan the tracked files for credentials and personal paths
+        run: python tools/security_audit.py
 
       - name: Check the syntax of the scripts
         run: |

@@ -42,9 +42,12 @@
 
 ## What this is
 
-Anyone applying for naturalisation in the Canton of Zurich has to pass the cantonal
-*Grundkenntnistest*. The canton publishes the full question set officially. This project turns
-it into a card game for studying — no app, no account, just print it.
+For an ordinary naturalisation in the Canton of Zurich you need knowledge about Switzerland,
+the canton and the municipalities. Whether the *Grundkenntnistest* has to be taken is decided
+case by case — the [cantonal information page](https://www.zh.ch/de/migration-integration/einbuergerung/grundkenntnistest.html)
+lists the exemptions (for example schooling in Switzerland). The canton publishes the full
+question set officially. This project turns it into a card game for studying — no app, no
+account, just print it.
 
 - **350 question cards + 1 instruction card**, printed double-sided: front = question, back = correct answer with background text
 - **Verbatim** from the official catalogue, and machine-verified against it
@@ -79,12 +82,18 @@ Choose the number of questions, random or sequential order and the chapters — 
 round of 50 questions (35 federal, 10 cantonal, 5 municipal). Answer with a tap or the keys
 `1`-`4`, turn the card to see the answer and the background text. The round lives in memory only.
 
-The online version can be **installed as an app**: open the link in Chrome or Edge and choose
-*Install app* / *Add to Home screen* (iOS Safari: *Add to Home Screen*). The shell is cached by
-the service worker, so the installed app also opens without a connection; the 350 banners are
-cached the first time they are shown. The single file and `play/index.html` cannot be installed.
-When the online version is opened, it asks after the start card whether it should be installed;
-the browser then shows its own confirmation.
+The online version can be **installed as an app** where the browser offers it: open the link in
+Chrome or Edge and choose *Install app* / *Add to Home screen* (iOS Safari: *Add to Home Screen*).
+Whether the offer appears depends on the platform and the browser; without it the page simply
+stays a web page. The shell, the fonts and the 12 answer images of the picture questions are
+cached by the service worker, so the installed app also opens without a connection; the 350
+banners are cached the first time they are shown. The single file and `play/index.html` cannot
+be installed. When the online version is opened, it asks after the start card whether it should
+be installed; the browser then shows its own confirmation.
+
+Two things differ from a native app: a round lives in memory only, so closing the tab ends it —
+the cached files stay, the progress does not. And in the official round of 50 questions the quiz
+withholds the feedback: no right or wrong, no intermediate result, only the verdict at the end.
 
 Both web versions are built by `tools/build-quiz.py` from `play/`, `src/`, `web/banners/` and
 `web/splash.webp`. After changing the quiz, run it again and commit `download/`.
@@ -123,7 +132,10 @@ The page is laid out for **one card per printed page**:
 | **Margins / scaling** | none / 100 % |
 
 The browser print dialog produces a **702-page** PDF (1 instruction card + 350 fronts + 350 backs
-+ 1 instruction back).
++ 1 instruction back). The pages are grouped: all fronts first, then all backs. A printer that
+pairs consecutive pages in duplex mode therefore prints the wrong sides — print the fronts and
+the backs separately, or merge them first. An imposition sheet on A4 is not part of the project
+yet; see the [manual](04.%20Documentation/USER_MANUAL.md).
 
 **Ready-made file:** [`print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`](print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf)
 (20 MB, for printing and browsing). The full-resolution print PDF (234 MB) is not in the repository,
@@ -179,14 +191,19 @@ The `verify-quiz-cards` skill checks the card data **word for word** against the
 
 ```powershell
 python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
-python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data
+python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data --expect 350 --images src/assets/source --image-hashes "04. Documentation/source-images.sha256"
 ```
 
-Both reports are written to `tools/.demo/`, which stays outside the repository.
+Both reports are written to `tools/.demo/`, which stays outside the repository. The checker
+compares position by position: 350 records on each side, no moved rows, every field at every
+index, and the 12 answer images against the approved crops (SHA-256 list in
+`04. Documentation/source-images.sha256`).
 
-**Current state of the repository:** `matched: 350/350`, `Deviations: 0`, 15 notes. The notes
-concern the three picture questions (cards 55, 110, 289): the original contains only images there,
-so these three cards are not verifiable verbatim.
+**Current state of the repository:** `matched: 350/350`, `Deviations: 0`, 12 notes. The notes
+concern the three picture questions (cards 55, 110, 289): the original contains only images
+there, so the four hidden option placeholders of each card (12 strings) cannot be compared with
+the source. The visible question, the key, section and level of these cards are checked like
+every other card, and their images are checked by hash.
 
 ---
 

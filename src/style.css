@@ -55,21 +55,22 @@ html,body{
   display:flex; flex-direction:column; gap:4px;
   font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--grey-60);
 }
-.ui-controls label.chk{ flex-direction:row; align-items:center; gap:6px; padding-bottom:6px; }
+.ui-controls label.chk{ flex-direction:row; align-items:center; gap:8px; min-height:44px; }
 .ui-controls select{
-  font-family:var(--sans); font-size:13px; padding:5px 8px;
+  font-family:var(--sans); font-size:14px; padding:8px 10px; min-height:44px;
   border:1px solid var(--ink); background:var(--paper); min-width:130px;
 }
-.ui-controls input[type=checkbox]{ accent-color:var(--red); width:14px; height:14px; }
+.ui-controls input[type=checkbox]{ accent-color:var(--red); width:20px; height:20px; }
 
 .btn{
   font-family:var(--sans); font-size:12px; letter-spacing:.08em; text-transform:uppercase;
-  padding:9px 16px; border:1px solid var(--ink); background:var(--paper); cursor:pointer;
+  padding:12px 18px; min-height:44px; border:1px solid var(--ink); background:var(--paper); cursor:pointer;
 }
 .btn:hover{ background:var(--grey-05); }
 .btn-primary{ background:var(--red); border-color:var(--red); color:#fff; }
 .btn-primary:hover{ background:#B82217; }
 
+.ui-state{ margin-top:6px; font-size:11px; color:var(--red); min-height:1.2em; }
 .ui-hint{ margin-top:10px; font-size:11px; color:var(--grey-60); }
 .ui-hint strong{ color:var(--ink); }
 

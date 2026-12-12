@@ -1,8 +1,15 @@
 /* Service worker of the quiz: makes the published site installable as an app
-   and keeps it usable offline. The shell is precached, the 350 banners (20.8 MB)
-   are cached the first time they are shown.
+   and keeps it usable offline. The shell, the four fonts of the shipped design
+   and the twelve answer images of the picture questions are precached, the 350
+   banners (20.8 MB) are cached the first time they are shown.
    Raise CACHE after a change to the shell, so that phones pick up the new files. */
-const CACHE = 'grundkenntnistest-zurich-v2';
+const CACHE = 'grundkenntnistest-zurich-v3';
+
+/* Only caches of this app are deleted or searched. Other apps on the same
+   origin (other project pages of the same account) keep their caches, and
+   their entries are never served by the quiz. */
+const PREFIX = 'grundkenntnistest-zurich-';
+
 const SHELL = [
   './',
   'index.html',
@@ -12,6 +19,7 @@ const SHELL = [
   'pages.js',
   'explain.js',
   'banners.js',
+  'img-desc.js',
   'assets.js',
   'data/00-core.js',
   'data/01-demokratie-bund.js',
@@ -30,10 +38,37 @@ const SHELL = [
   'assets/apple-touch-icon.png'
 ];
 
+/* Without these the three picture questions (cards 55, 110, 289) cannot be
+   answered offline and the text is set in a substitute font.
+   tools/check-content.mjs checks this list against src/data and src/assets. */
+const ESSENTIAL = [
+  'assets/fonts/Poppins-600.woff2',
+  'assets/fonts/Poppins-800.woff2',
+  'assets/fonts/ZenKakuGothicNew-500.woff2',
+  'assets/fonts/ZenKakuGothicNew-700.woff2',
+  'assets/source/q055_a.png',
+  'assets/source/q055_b.png',
+  'assets/source/q055_c.png',
+  'assets/source/q055_d.png',
+  'assets/source/q110_a.png',
+  'assets/source/q110_b.png',
+  'assets/source/q110_c.png',
+  'assets/source/q110_d.png',
+  'assets/source/q289_a.png',
+  'assets/source/q289_b.png',
+  'assets/source/q289_c.png',
+  'assets/source/q289_d.png'
+];
+
+/* Path of the app inside the origin: requests outside of it are left to the browser. */
+const SCOPE_PATH = new URL(self.registration.scope).pathname;
+
 self.addEventListener('install', (event) => {
+  /* The new cache is complete before the old one is touched in "activate":
+     a failed download leaves the previous version in place. */
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      .then((cache) => cache.addAll(SHELL.concat(ESSENTIAL)))
       .then(() => self.skipWaiting())
   );
 });
@@ -41,34 +76,48 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(
+        keys.filter((key) => key.startsWith(PREFIX) && key !== CACHE).map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-function keep(request, response) {
-  if (response.ok) {
+/* Stores a response in the cache of this app and keeps the worker alive until
+   the write is done. */
+function keep(event, request, response) {
+  if (response && response.ok) {
     const copy = response.clone();
-    caches.open(CACHE).then((cache) => cache.put(request, copy));
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
   }
   return response;
 }
 
+function matchIn(request) {
+  return caches.open(CACHE).then((cache) => cache.match(request));
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(SCOPE_PATH)) return;
   if (request.destination === 'image') {
-    /* Banners and pictures: from the cache if they are there, otherwise from the network. */
+    /* Banners and pictures: from the cache of this app if they are there,
+       otherwise from the network. */
     event.respondWith(
-      caches.match(request).then((hit) => hit || fetch(request).then((response) => keep(request, response)))
+      matchIn(request).then((hit) => hit || fetch(request).then((response) => keep(event, request, response)))
     );
   } else {
     /* Everything else: network first, so that a new version arrives at once;
-       without a connection from the cache. */
+       without a connection from the cache of this app. */
     event.respondWith(
       fetch(request)
-        .then((response) => keep(request, response))
-        .catch(() => caches.match(request).then((hit) => hit || (request.mode === 'navigate' ? caches.match('index.html') : undefined)))
+        .then((response) => keep(event, request, response))
+        .catch(() => matchIn(request).then((hit) => {
+          if (hit) return hit;
+          return request.mode === 'navigate' ? matchIn('index.html') : undefined;
+        }))
     );
   }
 });

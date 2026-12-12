@@ -1,13 +1,22 @@
 // Creates the print PDF from src/index.html via a Chrome with remote debugging.
 //   node tools/print-pdf.mjs <url> <output.pdf>
 // The page size comes from @page in style.css (69.5 x 94.9 mm, margin 0).
+// Nothing is written unless the page is complete: 702 card faces, fonts loaded,
+// every image decoded and the autofit finished.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const PORT = process.env.CDP_PORT || '9222';
 const base = process.argv[2];
 const out = process.argv[3];
+const EXPECT_CARDS = 702;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function fail(message) {
+  console.error(message);
+  ws.close();
+  process.exit(1);
+}
 
 async function target() {
   for (let i = 0; i < 60; i++) {
@@ -41,20 +50,27 @@ await send('Page.enable');
 await send('Runtime.enable');
 await send('Page.navigate', { url: base });
 
-// Wait until all cards have rendered.
-let cards = 0;
-for (let i = 0; i < 240; i++) {
+/* Wait until the page itself reports that it is ready for printing. */
+let fitted = '';
+for (let i = 0; i < 480; i++) {
   await sleep(1000);
   const r = await send('Runtime.evaluate', {
-    expression: "document.querySelectorAll('.card').length",
+    expression: "document.body ? (document.body.getAttribute('data-fitted') || '') : ''",
     returnByValue: true
   });
-  cards = Number(r.result.value || 0);
-  if (cards >= 702) break;
+  fitted = String(r.result.value || '');
+  if (fitted === '1' || fitted === 'error') break;
 }
-console.log('Cards rendered:', cards);
+if (fitted !== '1') fail('The page is not ready for printing (data-fitted: ' + (fitted || 'missing') + ').');
 
-// Load the fonts and all banner images so that printing does not download anything.
+const cards = Number((await send('Runtime.evaluate', {
+  expression: "document.querySelectorAll('.card').length",
+  returnByValue: true
+})).result.value || 0);
+console.log('Cards rendered:', cards);
+if (cards !== EXPECT_CARDS) fail('Expected ' + EXPECT_CARDS + ' card faces, found ' + cards + '.');
+
+/* Load the fonts and all banner images so that printing does not download anything. */
 const ready = await send('Runtime.evaluate', {
   expression: `(async () => {
     await document.fonts.ready;
@@ -76,7 +92,10 @@ const ready = await send('Runtime.evaluate', {
   awaitPromise: true,
   returnByValue: true
 });
-console.log('Images:', ready.result.value);
+const info = JSON.parse(ready.result.value);
+console.log('Images:', JSON.stringify(info));
+if (info.fonts !== 'loaded') fail('Fonts are not loaded (' + info.fonts + ').');
+if (info.bad > 0 || info.inlineBad > 0) fail('Images failed to decode: ' + info.bad + ' banner(s), ' + info.inlineBad + ' answer image(s).');
 
 const pdf = await send('Page.printToPDF', {
   printBackground: true,

@@ -38,6 +38,7 @@ const dirArg = process.argv[4] || 'all';
 const outFile = process.argv[5] || path.join('tools', '.demo', 'contrast-fix.css');
 const dirs = dirArg === 'all' ? Array.from({ length: 59 }, (_, i) => String(i)) : dirArg.split(',');
 const VW = 1400, VH = 1800;
+let totalFindings = 0;
 
 /* ---------- Step 1: collect the text positions (runs in the page) ---------- */
 function probePage() {
@@ -606,6 +607,7 @@ for (const v of dirs) {
   }
   for (const r of groupRules) if (!rules.includes(r)) rules.push(r);
   if (findings.length) withFix++;
+  totalFindings += findings.length;
   report.push('v=' + v + ': ' + findings.length + ' corrections' + (bad.length ? '\n' + bad.join('\n') : ''));
 }
 console.log(report.join('\n'));
@@ -621,4 +623,7 @@ if (mode === 'fix') {
   fs.writeFileSync(outFile, header + rules.join('\n') + '\n');
   console.log('\nRules: ' + rules.length + ' -> ' + outFile);
 }
-ws.close(); process.exit(0);
+ws.close();
+/* Findings make the exit code 1; REPORT_ONLY=1 keeps the old behaviour. */
+if (totalFindings && !process.env.REPORT_ONLY) process.exit(1);
+process.exit(0);

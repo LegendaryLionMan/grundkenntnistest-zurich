@@ -48,6 +48,67 @@
     return asset('../src/assets/source/q' + n + '_' + LETTERS[i] + '.png');
   }
 
+  /* Reviewed descriptions of the twelve answer images (src/img-desc.js): they
+     say what is visible and never name the answer. */
+  function imgAlt(card, i) {
+    var set = (window.IMG_DESC || {})[card.id];
+    return (set && set[LETTERS[i]]) || ('Antwortvariante ' + LETTERS[i]);
+  }
+
+  /* Picture questions: an answer is recorded only once all four option images
+     are decoded. Until then the buttons stay disabled. */
+  function imagesReady() {
+    var imgs = front.querySelectorAll('.optimg .oi img');
+    for (var i = 0; i < imgs.length; i++) {
+      if (!imgs[i].complete || !imgs[i].naturalWidth) return false;
+    }
+    return true;
+  }
+
+  /* Shows the loading state, enables the options when the images are there and
+     offers a retry when a download failed. */
+  var imgId = 0;
+  /* True, sobald ein Ladeversuch der Antwortbilder gescheitert ist. */
+  var imgFailed = false;
+  function prepareImages() {
+    var mine = ++imgId;
+    imgFailed = false;
+    var box = $('imgState');
+    var buttons = front.querySelectorAll('.optimg .oi');
+    var imgs = front.querySelectorAll('.optimg .oi img');
+    if (!box || !imgs.length) return;
+    var pending = imgs.length, failed = false;
+
+    function setState(text, retry) {
+      if (mine !== imgId) return;
+      box.textContent = text;
+      box.hidden = !text;
+      if (!retry) return;
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'ghost small';
+      again.textContent = 'Erneut versuchen';
+      /* A new card front starts a new download. */
+      again.addEventListener('click', function () { renderCard(); });
+      box.appendChild(again);
+    }
+
+    setState('Antwortbilder werden geladen …', false);
+    Array.prototype.forEach.call(imgs, function (img) {
+      var done = function (ok) {
+        if (mine !== imgId) return;
+        if (!ok) failed = true;
+        if (--pending > 0) return;
+        if (failed) { imgFailed = true; setState('Die Antwortbilder konnten nicht geladen werden.', true); return; }
+        Array.prototype.forEach.call(buttons, function (b) { b.disabled = false; });
+        setState('', false);
+      };
+      if (img.complete && img.naturalWidth) { done(true); return; }
+      img.addEventListener('load', function () { done(img.naturalWidth > 0); });
+      img.addEventListener('error', function () { done(false); });
+    });
+  }
+
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -63,6 +124,9 @@
   }
 
   function art(c) {
+    /* In einer offiziellen Runde traegt eine Bildfrage vor dem Antworten kein
+       Banner: es koennte die gesuchte Antwort zeigen. */
+    if (state.official && c.isImg && !state.answered) return '';
     var src = bannerSrc(c);
     return src ? '<div class="art" style="background-image:url(' + src + ')"></div>' : '';
   }
@@ -107,6 +171,7 @@
   var footEl = $('foot'), splash = $('splash');
 
   function show(name) {
+    navId++;
     Object.keys(screens).forEach(function (k) { screens[k].hidden = (k !== name); });
     /* Im Spiel zeigt die Zeile den Fortschritt, sonst die Zahl der Fragen. */
     progressWrap.hidden = (name !== 'play');
@@ -335,6 +400,7 @@
      eine Flaeche sichtbar – das verhindert Ueberbleibsel aus dem 3D-Raster. */
   var face = 'front';   // logisch sichtbare Seite: 'front' oder 'back'
   var turnId = 0;   // laufende Wende; alte Zeitgeber werden so wirkungslos
+  var navId = 0;   // laufende Karte, Runde oder Ansicht; alte Zeitgeber werden so wirkungslos
 
   function prefersReduced() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -366,10 +432,11 @@
 
   function renderCard() {
     var c = state.round[state.pos];
+    navId++;
     state.answered = false;
     state.pick = null;
     back.innerHTML = '';
-    $('live').textContent = '';
+    $('live').textContent = 'Frage ' + (state.pos + 1) + ' von ' + state.round.length + '.';
     btnNext.hidden = true;
     /* In einer offiziellen Runde fuehrt kein Knopf zum Zwischenstand. */
     btnQuit.hidden = state.official;
@@ -383,9 +450,10 @@
     var optsHtml;
     if (c.isImg) {
       optsHtml = '<div class="optimg">' + c.opts.map(function (o, i) {
-        return '<button class="oi" data-i="' + i + '"><span class="k">' + LETTERS[i] + '</span>' +
-          '<img src="' + imgSrc(c, i) + '" alt="Antwortvariante ' + LETTERS[i] + '"></button>';
-      }).join('') + '</div>';
+        return '<button class="oi" data-i="' + i + '" disabled><span class="k">' + LETTERS[i] + '</span>' +
+          '<img src="' + imgSrc(c, i) + '" alt="' + esc(imgAlt(c, i)) + '"></button>';
+      }).join('') + '</div>' +
+        '<p class="imgstate" id="imgState" role="status"></p>';
     } else {
       optsHtml = '<ul class="opts">' + c.opts.map(function (o, i) {
         return '<li><button class="opt" data-i="' + i + '"><span class="k">' + LETTERS[i] + '</span>' +
@@ -397,6 +465,7 @@
       head(c) +
       '<div class="qtext">' + esc(c.q) + '</div>' + optsHtml +
       foot(false) + art(c);
+    if (c.isImg) prepareImages();
 
     /* Banner und Antwortbilder der naechsten Karte vorladen, damit beim
        Weiterblaettern nichts nachlaedt. */
@@ -431,7 +500,7 @@
   card.addEventListener('click', function (e) {
     if (!state.answered) {
       var b = e.target.closest('[data-i]');
-      if (b && front.contains(b)) answer(parseInt(b.getAttribute('data-i'), 10));
+      if (b && front.contains(b)) answerWhenReady(parseInt(b.getAttribute('data-i'), 10));
       return;
     }
     /* Offiziell: es gibt keine Antwortseite, die Karte bleibt auf der Frage. */
@@ -462,9 +531,28 @@
     btnNext.focus({ preventScroll: true });
   }
 
+  /* Bildfrage: eine Wahl, die vor dem Laden der vier Antwortbilder getroffen wurde, wird
+     ausgefuehrt, sobald die Bilder da sind. Ohne dieses Warten ginge ein Tastendruck waehrend
+     des Ladens ins Leere. Eine neuere Wahl ersetzt die aeltere; eine neue Karte bricht ab. */
+  var pendingPick = null;
+  function answerWhenReady(pick) {
+    var c = state.round[state.pos];
+    if (!c || !c.isImg || imagesReady()) { answer(pick); return; }
+    pendingPick = pick;
+    var mine = navId;
+    (function wait() {
+      /* Eine neue Karte oder ein fehlgeschlagener Download beendet das Warten. */
+      if (mine !== navId || pendingPick !== pick || imgFailed) return;
+      if (imagesReady()) { pendingPick = null; answer(pick); return; }
+      window.setTimeout(wait, 50);
+    })();
+  }
+
   function answer(i) {
     if (state.answered) return;
     var c = state.round[state.pos];
+    /* Bildfrage: ohne die vier Antwortbilder gibt es keine Antwort. */
+    if (c.isImg && !imagesReady()) return;
     var ok = (i === c.correct);
     state.answered = true;
     state.pick = i;
@@ -477,6 +565,7 @@
         if (parseInt(el.getAttribute('data-i'), 10) === i) el.classList.add('chosen');
         el.disabled = true;
       });
+      if (document.activeElement && document.activeElement.disabled) document.activeElement.blur();
       $('live').textContent = 'Antwort gespeichert.';
       updateProgress();
       showNext();
@@ -485,7 +574,7 @@
 
     var ansInner = function (idx) {
       return c.isImg
-        ? '<img src="' + imgSrc(c, idx) + '" alt="">'
+        ? '<img src="' + imgSrc(c, idx) + '" alt="' + esc(imgAlt(c, idx)) + '">'
         : '<span>' + esc(c.opts[idx]) + '</span>';
     };
 
@@ -503,7 +592,7 @@
       foot(true) + art(c);
 
     $('live').textContent = (ok ? 'Richtig! ' : 'Leider falsch. ') + 'Richtige Antwort: ' +
-      (c.isImg ? 'Variante ' + LETTERS[c.correct] : c.opts[c.correct]);
+      (c.isImg ? 'Variante ' + LETTERS[c.correct] + ': ' + imgAlt(c, c.correct) : c.opts[c.correct]);
 
     /* Vorderseite: richtige und gewaehlte Option markieren, Karte wird wendbar. */
     Array.prototype.forEach.call(front.querySelectorAll('[data-i]'), function (el) {
@@ -512,17 +601,20 @@
       else if (idx === i) el.classList.add('wrong');
       el.disabled = true;
     });
+    /* Ein deaktiviertes Bedienelement kann den Fokus nicht behalten. */
+    if (document.activeElement && document.activeElement.disabled) document.activeElement.blur();
     card.classList.add('turnable');
     $('flipHint').hidden = false;
     updateProgress();
 
     turnCard('back');
     /* Der Zeitgeber gehoert zu dieser Karte: wer vorher weiterblaettert, darf den
-       Knopf auf der naechsten, unbeantworteten Karte nicht mehr sehen. */
-    var tid = turnId;
+       Knopf auf der naechsten, unbeantworteten Karte nicht mehr sehen. Wenden
+       (turnId) hebt ihn nicht auf: nur eine neue Karte, Runde oder Ansicht (navId). */
+    var nid = navId;
     var pos = state.pos;
     window.setTimeout(function () {
-      if (tid !== turnId || !state.answered || state.pos !== pos) return;
+      if (nid !== navId || !state.answered || state.pos !== pos) return;
       showNext();
     }, prefersReduced() ? 0 : 280);
   }
@@ -616,7 +708,8 @@
     var pick = state.pick;
     show('play');
     renderCard();
-    if (pick !== null) answer(pick);
+    if (pick === null) return;
+    answerWhenReady(pick);
   }
 
   function renderResult() {
@@ -762,21 +855,22 @@
   document.addEventListener('keydown', function (e) {
     /* Solange die Startkarte liegt, gehoeren die Tasten ihr: kein Start hinter der Karte. */
     if (splash && !splash.hidden) return;
-    /* Solange das Info-Fenster offen ist, gehoeren die Tasten dem Fenster. */
-    if (infoDialog.open) {
+    /* Solange ein Fenster offen ist, gehoeren die Tasten dem Fenster: kein
+       Antworten und kein Weiter hinter dem Dialog, auch nicht beim Installationsdialog. */
+    if (document.querySelector('dialog[open]')) {
       /* Ohne showModal() schliesst Esc nicht von selbst. */
-      if (e.key === 'Escape' && typeof infoDialog.showModal !== 'function') closeInfo();
+      if (e.key === 'Escape' && infoDialog.open && typeof infoDialog.showModal !== 'function') closeInfo();
       return;
     }
     if (!screens.play.hidden) {
       /* Tastenkuerzel des Browsers (Strg/Cmd/Alt + Ziffer) nicht abfangen. */
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       if (!state.answered && e.key >= '1' && e.key <= '4') {
-        answer(parseInt(e.key, 10) - 1);
-      } else if (state.answered && e.key === 'Enter') {
-        /* Knopf mit Fokus klickt sich selbst. */
-        if (e.target === btnNext || e.target === $('flipHint') || e.target === btnQuit || e.target === progressWrap) return;
-        btnNext.click();
+        answerWhenReady(parseInt(e.key, 10) - 1);
+      } else if (state.answered && e.key === 'Enter' && !e.repeat && !e.defaultPrevented) {
+        /* Enter gehoert dem fokussierten Bedienelement: nur ohne Fokus geht es weiter. */
+        var t = e.target;
+        if (t === document.body || t === document.documentElement || !t) btnNext.click();
       }
     } else if (!screens.start.hidden && e.key === 'Enter') {
       /* Enter startet nur, wenn kein Knopf den Fokus hat: sonst gilt der Knopf. */

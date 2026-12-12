@@ -15,9 +15,11 @@ changes the version fails CI.
 
 ## 1. Check
 
-- [ ] `verify_cards.py` reports `Deviations: 0` and `matched: 350/350`
-- [ ] `check-cards.mjs` reports no overflow
+- [ ] `verify_cards.py` reports `Deviations: 0` and `matched: 350/350` (with `--expect 350 --images src/assets/source --image-hashes "04. Documentation/source-images.sha256"`)
+- [ ] `check-cards.mjs` reports no overflow (ink of the glyphs, see `AGENTS.md`)
 - [ ] `check-align.mjs` reports `"bad": []`
+- [ ] `node tools/check-content.mjs` reports no problem (the quiz texts match the card data)
+- [ ] `python tools/security_audit.py` reports no finding (the tracked files of the current tree)
 - [ ] the CI is green
 
 ## 2. Produce the print PDF
@@ -29,7 +31,11 @@ python tools/pdf-small.py print/Grundkenntnistest-Zuerich-Karten-V58.pdf print/G
 python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
 ```
 
-The large PDF stays local, the small one goes into the repository.
+The large PDF stays local, the small one goes into the repository. `pdfchk.py` compares the
+content of every page with `src/data` and `src/explain.js` (number, side, section, level,
+question, options, correct letter, background text) and the answer pictures with
+`src/assets/source`; a PDF from an older content revision therefore fails. The report is
+written to `tools/.demo/` (second argument), not into the root.
 
 ## 3. Build the web versions
 
@@ -55,13 +61,18 @@ required check `pruefen` on that pull request, merges it once it passes, tags th
 commit and starts:
 
 - `.github/workflows/release.yml`: title = the tag, notes = the section `## [vX.Y.Z]` of the
-  CHANGELOG, attachment `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`
+  CHANGELOG, attachment `print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf`. Before it
+  creates the release it checks that the tag is `vMAJOR.MINOR.PATCH`, that the version is the
+  same literal text in `project-status.json`, in `play/index.html` (`Version X.Y.Z vom`) and
+  in the CHANGELOG heading, that the notes are not empty, and that the reduced PDF passes
+  `pdfchk.py` (so the attachment belongs to the released content). It creates the release with
+  `--verify-tag`; one run per tag (`concurrency`), 15 minutes at most.
 - `.github/workflows/pages.yml`: the site with the new version
 
 A major version only with the owner's approval: **Actions → Release on merge → Run workflow
 → bump: major**. If the run fails (a failed check, a conflict), fix the cause and run the
 workflow again by hand; a release that was merged but not tagged is finished by the next run.
-The release pull request is opened with the repository secret `RELEASE_TOKEN` (the owner's fine-grained personal access token: Contents, Pull requests and Workflows read and write), so its checks run like those of any pull request; without it GitHub holds them on every release until the owner clicks *Approve and run workflows*.
+The release pull request is opened with the repository secret `RELEASE_TOKEN` (the owner's fine-grained personal access token: Contents, Pull requests and Workflows read and write), so its checks run like those of any pull request; without it GitHub holds them on every release until the owner clicks *Approve and run workflows*. A release pull request opened with the token shows the owner as its author (not `github-actions[bot]`) and its checks start at once: that is how you see that the secret is in use.
 
 ## 6. GitHub Pages
 
