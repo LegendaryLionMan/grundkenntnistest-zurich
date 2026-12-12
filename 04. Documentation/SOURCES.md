@@ -166,3 +166,27 @@ PyMuPDF is only used as a tool; its code is not in the repo.
 This project is **private study material**. It has no connection to the Canton
 of Zurich or the City of Zurich and is not supported by any authority. Only
 the official regulations apply to naturalisation.
+
+---
+
+## 7. Scope of the MIT licence
+
+`LICENSE` holds the MIT licence text and nothing else, so that GitHub detects
+the licence (while the note below was part of the file, GitHub reported
+`NOASSERTION`). The note that used to follow the licence text now lives here.
+Checked on 12.12.2026.
+
+HINWEIS ZUM UMFANG DIESER LIZENZ
+
+Diese MIT-Lizenz gilt fuer den eigenen Code, das Layout und die eigenen
+Grafiken dieses Projekts.
+
+Nicht unter diese Lizenz fallen:
+
+  * die amtlichen Dokumente im Ordner source/ (Kanton Zuerich bzw.
+    Stadt Zuerich) - sie bleiben im Eigentum ihrer Herausgeber,
+  * die daraus woertlich uebernommenen Frage- und Antworttexte,
+  * die Schriften in src/assets/fonts/ (SIL OFL 1.1 bzw.
+    Apache License 2.0).
+
+Details und Herkunft: siehe diese Datei (04. Documentation/SOURCES.md).

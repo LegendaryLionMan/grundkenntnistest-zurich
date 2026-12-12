@@ -50,8 +50,9 @@
     <label class="chk"><input type="checkbox" id="optMarks" checked> Schnittmarken</label>
     <label class="chk"><input type="checkbox" id="optBacks" checked> Rückseiten</label>
 
-    <button id="btnPrint" class="btn btn-primary">Drucken / PDF</button>
+    <button id="btnPrint" class="btn btn-primary" disabled>Drucken / PDF</button>
   </div>
+  <p class="ui-state" id="printState" role="status"></p>
 
   <p class="ui-hint">
     <strong>Drucken / PDF</strong> erzeugt <strong>eine Karte pro Seite</strong> im Format
@@ -81,6 +82,7 @@
 <script src="data/11-kultur-bund.js"></script>
 <script src="banners.js"></script>
 <script src="explain.js"></script>
+<script src="img-desc.js"></script>
 <script src="deck.js"></script>
 </body>
 </html>

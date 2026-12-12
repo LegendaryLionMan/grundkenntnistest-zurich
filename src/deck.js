@@ -89,11 +89,17 @@
     return set ? 'assets/source/' + set[i] + '.png' : '';
   }
 
+  /* Reviewed descriptions of the answer images (img-desc.js). */
+  function imgAlt(c, i) {
+    var set = (window.IMG_DESC || {})[c.id];
+    return (set && set[LETTERS[i]]) || '';
+  }
+
   function imgOpts(c) {
     var out = '<div class="optimg">';
     for (var i = 0; i < 4; i++) {
       out += '<div class="oi"><span class="k">' + LETTERS[i] + '</span>' +
-        '<img src="' + imgSrc(c, i) + '" alt=""></div>';
+        '<img src="' + imgSrc(c, i) + '" alt="' + esc(imgAlt(c, i)) + '"></div>';
     }
     return out + '</div>';
   }
@@ -229,7 +235,7 @@
           '<div class="lbl">Richtige Antwort</div>' +
           '<div class="ans"><span class="kk">' + c.letter + '</span>' +
             (c.isImg
-              ? '<img class="ansimg" src="' + imgSrc(c, c.correct) + '" alt="">'
+              ? '<img class="ansimg" src="' + imgSrc(c, c.correct) + '" alt="' + esc(imgAlt(c, c.correct)) + '">'
               : esc(c.opts[c.correct])) +
           '</div>' +
         '</div>' +
@@ -323,6 +329,107 @@
     });
   }
 
+  /* Senkrechter Ueberlauf eines Textkastens, gemessen an den Glyphen.
+     scrollHeight zaehlt die ganze Inline-Flaeche der Schrift (Ober- plus
+     Unterlaenge). Ist die Zeilenhoehe knapper als diese Flaeche, meldet der
+     Kasten einen Ueberlauf, den kein Buchstabe erzeugt — der Autofit schrumpft
+     dann Text, der Platz hat (Richtung 15: alle Karten auf 62 %). Gemessen wird
+     deshalb die Grundlinie der ersten und letzten Zeile plus die Tintenhoehe
+     der Zeichen, die dort wirklich stehen. Rueckgabe in px (negativ = innen).
+     Ohne Canvas-Metriken (alte Browser) gilt die alte Messung. */
+  var INK = (function () {
+    var ctx = document.createElement('canvas').getContext('2d');
+    var fonts = {}, ok = false;
+    if (ctx && ctx.measureText) {
+      ctx.font = '100px serif';
+      ok = typeof ctx.measureText('Hg').fontBoundingBoxAscent === 'number';
+    }
+    function fontOf(style, size) {
+      return style.fontStyle + ' ' + style.fontWeight + ' ' + size + ' ' + style.fontFamily;
+    }
+    /* Solange eine Schrift noch laedt, liefert die Leinwand die Metriken einer
+       Ersatzschrift. Dann gilt die alte Messung (Rückgabe null). */
+    function loaded(style) {
+      if (!document.fonts) return true;
+      if (document.fonts.status && document.fonts.status !== 'loaded') return false;
+      return !document.fonts.check || document.fonts.check(fontOf(style, style.fontSize));
+    }
+    function ascent(style) {
+      var key = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontFamily;
+      var a = fonts[key];
+      if (a === undefined) {
+        ctx.font = fontOf(style, '100px');
+        a = (ctx.measureText('Hg').fontBoundingBoxAscent || 0) / 100;
+        fonts[key] = a;
+      }
+      return a * parseFloat(style.fontSize);
+    }
+    function transform(text, mode) {
+      if (mode === 'uppercase') return text.toUpperCase();
+      if (mode === 'lowercase') return text.toLowerCase();
+      if (mode === 'capitalize') return text.replace(/(^|\s)\S/g, function (m) { return m.toUpperCase(); });
+      return text;
+    }
+    function ink(style, text) {
+      ctx.font = fontOf(style, style.fontSize);
+      var m = ctx.measureText(transform(text, style.textTransform));
+      return { asc: m.actualBoundingBoxAscent, desc: m.actualBoundingBoxDescent };
+    }
+    /* Zeichen eines Textknotens nach Zeilen gruppiert (nur bei Bedarf). */
+    function lines(node) {
+      var text = node.nodeValue, out = [], range = document.createRange();
+      for (var i = 0; i < text.length; i++) {
+        range.setStart(node, i); range.setEnd(node, i + 1);
+        var rc = range.getBoundingClientRect();
+        if (rc.width === 0 && rc.height === 0) {
+          if (out.length) out[out.length - 1].text += text[i];
+          continue;
+        }
+        var line = null;
+        for (var j = 0; j < out.length; j++) if (Math.abs(out[j].top - rc.top) < 1) { line = out[j]; break; }
+        if (!line) { line = { top: rc.top, text: '' }; out.push(line); }
+        line.text += text[i];
+      }
+      return out;
+    }
+    function overflow(box) {
+      if (!ok) return null;
+      var cs = getComputedStyle(box), r = box.getBoundingClientRect();
+      /* Die Padding-Box entscheidet, wie bei scrollHeight: die Tinte darf das
+         Padding benutzen, aber nicht ueber den Kasten hinaus. */
+      var top = r.top + parseFloat(cs.borderTopWidth);
+      var bottom = r.bottom - parseFloat(cs.borderBottomWidth);
+      var worst = -1e9;
+      var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue.trim()) continue;
+        var parent = node.parentElement, ps = getComputedStyle(parent);
+        if (ps.visibility !== 'visible') continue;
+        if (!loaded(ps)) return null;
+        var asc = ascent(ps);
+        var range = document.createRange();
+        range.selectNodeContents(node);
+        var rects = range.getClientRects();
+        if (!rects.length) continue;
+        /* guenstig: die Tintenhoehe des ganzen Textes auf erster und letzter Zeile */
+        var whole = ink(ps, node.nodeValue);
+        var first = rects[0], last = rects[rects.length - 1];
+        var low = Math.max(top - (first.top + asc - whole.asc), (last.top + asc + whole.desc) - bottom);
+        if (low <= 0.5) { if (low > worst) worst = low; continue; }
+        /* genau: die Zeichen, die wirklich auf jeder Zeile stehen */
+        var perLine = lines(node);
+        for (var i = 0; i < perLine.length; i++) {
+          var k = ink(ps, perLine[i].text);
+          var baseline = perLine[i].top + asc;
+          worst = Math.max(worst, top - (baseline - k.asc), (baseline + k.desc) - bottom);
+        }
+      }
+      return worst;
+    }
+    return { ok: ok, overflow: overflow, reset: function () { fonts = {}; } };
+  })();
+
   /* Ueberlauf pruefen: die Karte selbst, aber auch die einzelnen Kaestchen.
      Die Optionen dehnen sich mit flex:1 und schrumpfen dabei optisch, ohne
      dass die Karte groesser wird — ohne diese Pruefung bliebe Text abgeschnitten. */
@@ -331,7 +438,11 @@
     var boxes = f.querySelectorAll('.opt, .ex, .q, .plate, .optimg');
     for (var i = 0; i < boxes.length; i++) {
       var b = boxes[i];
-      if (b.scrollHeight > b.clientHeight + 0.5) return true;
+      /* Textkaestchen: die Glyphen entscheiden (siehe INK). Solange die
+         Schriften noch laden, gilt die alte Messung. */
+      var ink = INK.ok && !b.classList.contains('optimg') ? INK.overflow(b) : null;
+      var tall = ink === null ? b.scrollHeight > b.clientHeight + 0.5 : ink > 0.5;
+      if (tall) return true;
       /* Auch waagerecht pruefen: lange Woerter (z. B. ARBEITSLOSENVERSICHERUNG)
          laufen sonst ueber den Kartenrand, weil der Text nicht umbricht.
          Kopf und Fuss bleiben aussen vor: sie skalieren nicht mit (Regel 5). */
@@ -343,6 +454,9 @@
   /* Shrink text until every card face fits inside the trim area.
      Front and back of one card always get the SAME factor, so header and
      footer stay on exactly the same line on both sides. */
+  /* Smallest factor the autofit may write; below it the text is no longer legible. */
+  var MIN_FIT = 0.55;
+
   function autofit(skipFitted) {
     var cards = document.querySelectorAll('.card');
     var tight = 0;
@@ -350,6 +464,7 @@
       if (skipFitted && cards[c].getAttribute('data-fit')) continue;
       var faces = cards[c].querySelectorAll('.face');
       if (!faces.length) continue;
+      var unfit = 0;
       // kleinsten Faktor bestimmen, der für BEIDE Seiten reicht
       var fit = 1;
       for (var f = 0; f < faces.length; f++) {
@@ -357,17 +472,23 @@
         void faces[f].offsetHeight;
         var guard = 0;
         while (overflows(faces[f]) && guard < 40) {
-          fit = Math.round((fit - 0.025) * 100) / 100;
-          if (fit < 0.55) break;
+          var next = Math.round((fit - 0.025) * 100) / 100;
+          /* Never write a factor below the minimum: the value stays readable. */
+          if (next < MIN_FIT) break;
+          fit = next;
           faces[f].style.setProperty('--fit', fit);
           void faces[f].offsetHeight;
           guard++;
         }
+        if (overflows(faces[f])) unfit++;
       }
       for (var g = 0; g < faces.length; g++) {
         faces[g].style.setProperty('--fit', fit);
       }
       cards[c].setAttribute('data-fit', fit);
+      /* A card that still overflows at the minimum factor is reported, not hidden. */
+      if (unfit) cards[c].setAttribute('data-unfit', '1');
+      else cards[c].removeAttribute('data-unfit');
       if (fit < 1) tight++;
     }
     return tight;
@@ -464,13 +585,54 @@
   document.body.classList.add('crop');
   build();
   render();
-  /* Wichtig: beim ersten Durchlauf sind die Schriften evtl. noch nicht geladen
-     (font-display:swap). Erst danach stimmen die Zeilenhoehen. Sonst misst der
-     Autofit die Ersatzschrift und der Text schneidet ab. */
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
+
+  /* Drucken erst, wenn alles bereit ist: Schriften und alle Bilder. Ein Bild,
+     das spaeter kommt, aendert die Hoehe der Bildkaestchen und damit den
+     Autofit. Deshalb wird nach dem Laden der Bilder neu gemessen. */
+  var btnPrint = document.getElementById('btnPrint');
+  var printState = document.getElementById('printState');
+
+  function setPrintState(text, ready) {
+    if (printState) printState.textContent = text;
+    if (btnPrint) btnPrint.disabled = !ready;
+  }
+
+  function imagesLoaded() {
+    var imgs = Array.prototype.slice.call(document.querySelectorAll('img'));
+    return Promise.all(imgs.map(function (img) {
+      if (img.complete && img.naturalWidth) return Promise.resolve(true);
+      return new Promise(function (resolve) {
+        img.addEventListener('load', function () { resolve(img.naturalWidth > 0); });
+        img.addEventListener('error', function () { resolve(false); });
+      });
+    }));
+  }
+
+  function settle() {
+    imagesLoaded().then(function (results) {
+      var failed = results.filter(function (ok) { return !ok; }).length;
+      /* Die alten Faktoren gelten nicht mehr: die Kaestchen haben sich geaendert.
+         Die Schriftmetriken werden neu gemessen: die erste Messung lief vor
+         dem Laden der Schriften. */
+      INK.reset();
+      Array.prototype.forEach.call(document.querySelectorAll('.card[data-fit]'), function (c) {
+        c.removeAttribute('data-fit');
+      });
       autofit();
+      if (failed) {
+        setPrintState(failed + ' Bild(er) konnten nicht geladen werden. Bitte die Seite neu laden.', false);
+        document.body.setAttribute('data-fitted', 'error');
+        return;
+      }
+      setPrintState('', true);
       document.body.setAttribute('data-fitted', '1');
     });
+  }
+
+  setPrintState('Karten werden für den Druck vorbereitet …', false);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(settle);
+  } else {
+    settle();
   }
 })();

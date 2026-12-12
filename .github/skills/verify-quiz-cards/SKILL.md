@@ -34,10 +34,15 @@ Do not invent a source. If the source file is missing, ask for it.
    Reason: PDF layout damage (line breaks inside words, option markers split
    across lines, running headers) is the usual cause of phantom errors.
 
-2. **Compare deck against source.** Run `verify_cards.py`. It aligns records by
-   sequence (not by index — index comparison misreports everything after a
-   single missing card) and checks question, all four options, correct-answer
-   letter, section and level.
+2. **Compare deck against source.** Run `verify_cards.py`. By default it is
+   strict: both sides must have the same number of records, every record is
+   compared with the record at the same position, and a row that only moved
+   is a deviation. `--expect N` fixes the number of records on each side,
+   `--images DIR` and `--image-hashes FILE` compare the answer images of
+   picture questions with approved crops. `--allow-moves` switches to
+   sequence alignment for decks whose order legitimately differs from the
+   source. It checks question, all four options, correct-answer letter,
+   section and level.
 
 3. **Read the issue kinds — they mean different things:**
    - `text` — a real word-level difference. **Fix the deck to match the
@@ -50,9 +55,11 @@ Do not invent a source. If the source file is missing, ask for it.
      `moved_differs` issue means a duplicate whose options, answer letter or
      section do **not** match — that is a real error.
    - note "in the original there is only an image here, no text" — picture
-     question. The card
-     supplies descriptive option text the source does not contain, so it
-     cannot be verified. Report this to the user; do not silently accept it.
+     question. The four option strings of the card cannot be compared with the
+     source; the visible question, the key, section and level are compared
+     like on every other card. With `--images` and `--image-hashes` the
+     images themselves are verified. Report the notes to the user; do not
+     silently accept them.
 
 4. **Fix, then re-run until `Deviations: 0`.** Do not report success while
    any `text` or `missing` issue remains.
@@ -103,7 +110,7 @@ Report to the user:
 ```powershell
 $Skill = ".github\skills\verify-quiz-cards\scripts"
 python "$Skill\extract_source.py" "source\fragen.pdf" --out "$env:TEMP\source.json"
-python "$Skill\verify_cards.py" --source "$env:TEMP\source.json" --deck "src\data" --json "$env:TEMP\report.json"
+python "$Skill\verify_cards.py" --source "$env:TEMP\source.json" --deck "src\data" --expect 350 --images "src\assets\source" --image-hashes "04. Documentation\source-images.sha256"
 ```
 
 - German umlauts render as `?`/`�` in the Windows console. This is a console

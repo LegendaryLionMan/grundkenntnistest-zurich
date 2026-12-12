@@ -91,8 +91,14 @@ for (const v of list) {
 const payload = results.length === 1 ? results[0] : results;
 console.log(JSON.stringify(payload, null, 1));
 /* The report never lands in the root: tools/.demo/ is the place for generated files. */
-const outFile = process.argv[4] || path.join('tools', '.demo', 'align.json');
+const outFile = process.argv[3] || path.join('tools', '.demo', 'align.json');
 mkdirSync(path.dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(payload, null, 1));
 ws.close();
+/* Findings make the exit code 1; REPORT_ONLY=1 keeps the old behaviour. */
+const findings = results.filter((r) => !r.ready || (r.bad && r.bad.length));
+if (findings.length && !process.env.REPORT_ONLY) {
+  console.error('Findings: ' + findings.length + ' variant(s) not ready or with a header/footer offset.');
+  process.exit(1);
+}
 process.exit(0);

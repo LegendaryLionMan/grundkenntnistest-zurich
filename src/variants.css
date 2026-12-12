@@ -2491,7 +2491,6 @@ body[data-v="13"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#7C7F7C
 body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(1) .k{ color:#249143; }
 body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(2) .k{ color:#228B40; }
 body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(3) .k{ color:#249143; }
-body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(4) .k{ color:#228B40; }
 body[data-v="13"] .card:not(.back):not(.rules) .face .ft span{ color:#249143; }
 body[data-v="13"] .card.back:not(.rules) .face .hd .hd-l .num .tot{ color:#249143; }
 body[data-v="13"] .card.back:not(.rules) .face .hd .tag{ color:#249143; }
@@ -2876,3 +2875,13 @@ body[data-v="9"] .card.back:not(.rules) .face .plate .lbl{ color:#F9FBF9; }
 body[data-v="15"] .card.back:not(.rules) .face .plate .lbl{ color:#FFFAE4; }
 body[data-v="27"] .card:not(.back):not(.rules) .face .hd .tag .lv{ color:#A3A4A3; }
 body[data-v="53"] .card.back:not(.rules) .face .plate .lbl{ color:#FBF9F4; }
+
+/* ---------- Contrast corrections after the ink metric (A8, automatically generated) ----------
+   The footer and option text is no longer shrunk, so in these four directions the glyphs
+   reach a darker part of the background. Measured on the rendered pixels with
+   tools/contrast-check.mjs; regenerate after changes to these directions. */
+body[data-v="13"] .card:not(.back):not(.rules) .face .opts .opt:nth-child(4) .k{ color:#249243; }
+body[data-v="20"] .card:not(.back):not(.rules) .face .ft .ch{ color:#6844D0; }
+body[data-v="29"] .card.back:not(.rules) .face .ft .ch{ color:#C22419; }
+body[data-v="29"] .card.back.rules .face .rb .rbsub{ color:#636563; }
+body[data-v="34"] .card.back:not(.rules) .face .ft span{ color:#000ECC; }

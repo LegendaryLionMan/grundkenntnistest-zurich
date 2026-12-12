@@ -44,6 +44,9 @@ SPLASH_WEB = os.path.join(ROOT, "web", "splash.webp")
 PLAY_ASSETS = ["assets/tell-pass.jpg", "assets/tell-fail.jpg"]
 PLAY_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 
+# The picture questions (cards 55, 110, 289) show four answer images each.
+PICTURE_CARDS = (55, 110, 289)
+
 # Web app manifest, service worker and icons (PWA): only the site folder has them.
 PWA_FILES = ["manifest.webmanifest", "sw.js"]
 PWA_ASSETS = ["assets/icon-192.png", "assets/icon-512.png",
@@ -205,6 +208,64 @@ def build_site(assets):
     return total
 
 
+def expected_source_images():
+    """File names of the answer images the picture questions need."""
+    return ["q%03d_%s.png" % (n, letter) for n in PICTURE_CARDS for letter in "abcd"]
+
+
+def check_sources():
+    """Every picture question needs its four answer images: complete, no extras."""
+    folder = os.path.join(SRC, "assets", "source")
+    have = sorted(n for n in os.listdir(folder) if n.lower().endswith(".png"))
+    want = sorted(expected_source_images())
+    missing = [n for n in want if n not in have]
+    extra = [n for n in have if n not in want]
+    if missing or extra:
+        raise SystemExit("answer images differ from the picture questions: missing %s, unexpected %s"
+                         % (", ".join(missing) or "-", ", ".join(extra) or "-"))
+    for name in want:
+        with open(os.path.join(folder, name), "rb") as f:
+            data = f.read()
+        if data[:8] != b"\x89PNG\r\n\x1a\n" or data[-8:-4] != b"IEND":
+            raise SystemExit("%s is not a complete PNG file" % name)
+
+
+def check_asset_map(assets):
+    """Every answer image must be reachable through the map."""
+    for name in expected_source_images():
+        key = "../src/assets/source/" + name
+        if not assets.get(key):
+            raise SystemExit("asset map lacks %s" % key)
+
+
+def check_download(path):
+    """The single file must not depend on anything outside itself."""
+    doc = read(path)
+    for needle in ('<script src="', '<link rel="stylesheet"', "serviceWorker", "manifest.webmanifest"):
+        if needle in doc:
+            raise SystemExit("single file still contains %r" % needle)
+
+
+def check_site(folder, assets):
+    """Every file the site version refers to must exist, and so must every
+    entry of the service worker's precache lists."""
+    for key, value in assets.items():
+        if value.startswith("data:"):
+            continue
+        if not os.path.exists(os.path.join(folder, value.replace("/", os.sep))):
+            raise SystemExit("site lacks %s (%s)" % (value, key))
+    sw = read(os.path.join(folder, "sw.js"))
+    for block in ("SHELL", "ESSENTIAL"):
+        found = re.search(block + r"\s*=\s*\[(.*?)\]", sw, re.S)
+        if not found:
+            raise SystemExit("service worker has no %s list" % block)
+        for entry in re.findall(r"'([^']+)'", found.group(1)):
+            if entry == "./":
+                continue
+            if not os.path.exists(os.path.join(folder, entry.replace("/", os.sep))):
+                raise SystemExit("service worker precaches a missing file: %s" % entry)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build the web versions of the quiz.")
     parser.add_argument("--download", action="store_true", help="only the single HTML file")
@@ -212,11 +273,18 @@ def main():
     args = parser.parse_args()
     both = not (args.download or args.site)
 
+    check_sources()
     if both or args.download:
-        size = build_download(asset_map(download_resolver))
+        assets = asset_map(download_resolver)
+        check_asset_map(assets)
+        size = build_download(assets)
+        check_download(DOWNLOAD)
         print("download: %s (%.1f MB)" % (os.path.relpath(DOWNLOAD, ROOT), size / 1048576))
     if both or args.site:
-        size = build_site(asset_map(site_resolver))
+        assets = asset_map(site_resolver)
+        check_asset_map(assets)
+        size = build_site(assets)
+        check_site(SITE, assets)
         print("site: %s (%.1f MB)" % (os.path.relpath(SITE, ROOT), size / 1048576))
     return 0
 

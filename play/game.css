@@ -49,7 +49,10 @@ button{ font-family:inherit; }
 .progress{
   display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0;
   padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer;
+  position:relative;
 }
+/* Die Trefferflaeche ist 44 px hoch, ohne die Zeile zu vergroessern. */
+.progress::after{ content:''; position:absolute; inset:-12px -6px; }
 .progress:hover .bar{ background:rgba(255,255,255,.32); }
 .bar{ flex:1 1 auto; min-width:48px; height:8px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; }
 .bar i{ display:block; height:100%; width:0; background:var(--gold-2); border-radius:99px; transition:width .4s ease; }
@@ -57,7 +60,7 @@ button{ font-family:inherit; }
 .counter .fr{ font-family:var(--sans); font-weight:700; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#fff; }
 
 /* ---------- Bildschirme ---------- */
-main{ flex:1; width:100%; max-width:520px; margin:0 auto; padding:26px 18px 40px; }
+main{ flex:1; width:100%; max-width:520px; margin:0 auto; padding:26px 18px calc(40px + env(safe-area-inset-bottom, 0px)); }
 .screen{ animation:rise .35s ease both; }
 .screen[hidden]{ display:none; }
 @keyframes rise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
@@ -171,7 +174,7 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
   font-family:inherit; font-size:13px; color:var(--muted); text-align:center; cursor:pointer;
 }
 .fliphint:focus-visible{
-  position:static; display:block; width:100%; height:auto; margin:12px 0 0; padding:8px;
+  position:static; display:block; width:100%; height:auto; min-height:44px; margin:12px 0 0; padding:8px;
   overflow:visible; clip:auto; white-space:normal;
 }
 .fliphint:focus-visible:hover{ color:var(--navy); text-decoration:underline; }
@@ -473,11 +476,18 @@ dialog.sheet::backdrop{ background:rgba(20,33,61,.55); }
 .sheet ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
 .sheet a{ color:var(--blue); font-size:14px; line-height:1.4; text-decoration:underline; text-underline-offset:2px; }
 .sheet a:hover{ color:var(--navy); }
+/* Links im Blatt: die Trefferflaeche ist 44 px hoch, der Text bleibt in seiner Zeile. */
+.sheet ul a, .sheet p a{ display:inline-flex; align-items:center; min-height:44px; }
 .sheet-close{
-  flex:none; width:36px; height:36px; padding:0; border:2px solid var(--line); border-radius:50%;
-  background:var(--paper); color:var(--navy); font-size:15px; line-height:1; cursor:pointer;
+  flex:none; width:44px; height:44px; padding:0; border:2px solid var(--line); border-radius:50%;
+  background:var(--paper); color:var(--navy); font-size:17px; line-height:1; cursor:pointer;
 }
 .sheet-close:hover{ border-color:var(--navy); }
+
+/* Ladehinweis der Bildfragen: steht unter den vier Antwortbildern. */
+.imgstate{ margin:8px 0 0; font-size:13px; color:var(--muted); text-align:center; }
+.imgstate[hidden]{ display:none; }
+.imgstate button{ min-height:44px; margin-left:8px; }
 
 /* ---------- Schmale und niedrige Bildschirme ---------- */
 @media (max-height:480px){
@@ -491,7 +501,7 @@ dialog.sheet::backdrop{ background:rgba(20,33,61,.55); }
 @media (min-width:600px){
   .top{ padding:18px 28px; }
   .brand h1{ font-size:20px; }
-  main{ max-width:560px; padding:36px 24px 56px; }
+  main{ max-width:560px; padding:36px 24px calc(56px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ---------- Weniger Bewegung ---------- */

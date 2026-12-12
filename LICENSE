@@ -19,20 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-HINWEIS ZUM UMFANG DIESER LIZENZ
-
-Diese MIT-Lizenz gilt fuer den eigenen Code, das Layout und die eigenen
-Grafiken dieses Projekts.
-
-Nicht unter diese Lizenz fallen:
-
-  * die amtlichen Dokumente im Ordner source/ (Kanton Zuerich bzw.
-    Stadt Zuerich) - sie bleiben im Eigentum ihrer Herausgeber,
-  * die daraus woertlich uebernommenen Frage- und Antworttexte,
-  * die Schriften in src/assets/fonts/ (SIL OFL 1.1 bzw.
-    Apache License 2.0).
-
-Details und Herkunft: siehe docs/sources.md.

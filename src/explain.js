@@ -7,6 +7,10 @@
    wenn er sachlich zur Frage passt. Karten ohne Eintrag bekommen keinen
    Hintergrundtext. Es gibt bewusst keine automatische Stichwort-Zuordnung.
    ========================================================================== */
+/* Cards that deliberately have no background text (none at the moment). A card
+   without a text must be listed here, otherwise tools/check-content.mjs fails. */
+window.EXPLAIN_SKIP = [];
+
 window.EXPLAIN = [
 /* 0 */ "Seit 1815 ist die Schweiz neutral: Sie darf sich nicht an Kriegen beteiligen oder in Kriege eingreifen. Sie muss sich aber selbst verteidigen können.",
 /* 1 */ "Der Bundesrat ist die Exekutive mit 7 Mitgliedern. Er führt die Regierungsgeschäfte. Jedes Jahr wählt die Bundesversammlung ein Mitglied zur Bundespräsidentin oder zum Bundespräsidenten – diese Person hat aber nicht mehr Macht als die anderen.",

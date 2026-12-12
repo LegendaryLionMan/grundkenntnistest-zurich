@@ -38,7 +38,9 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
    PDF in `print/`.
 5. **Header and footer must not scale with the autofit.** `.hd` and `.ft` set `--fit:1`.
    Otherwise the lines drift apart on the front and the back. `tools/check-align.mjs`
-   checks this.
+   checks this. The autofit measures the **glyphs** of a text box (`INK` in `deck.js`),
+   not the inline content area of the font: a tight line-height must not shrink text
+   that has room. `tools/check-cards.mjs` uses the same measurement.
 6. **Do not introduce dependencies.** No npm package, no bundler, no framework. The card
    page and the quiz must stay pages that open with a double click. The only build step
    is `tools/build-quiz.py`, which assembles the published web versions from the same
@@ -61,7 +63,8 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
 | `src/banners.js` | card -> banner mapping, **generated** by `tools/build-banner-map.mjs` |
 | `play/` | quiz app: same data, multiple choice, session in memory only; `manifest.webmanifest`, `sw.js` and the icons in `assets/` make the published site installable |
 | `web/banners/` | web banner set (800 px WebP), **generated** by `tools/make-web-banners.py` |
-| `web/splash.webp` | mosaic band of the quiz start card (1200 px WebP), **generated** by `tools/make-web-banners.py --splash` || `download/` | single-file quiz, **generated** by `tools/build-quiz.py` |
+| `web/splash.webp` | mosaic band of the quiz start card (1200 px WebP), **generated** by `tools/make-web-banners.py --splash` |
+| `download/` | single-file quiz, **generated** by `tools/build-quiz.py` |
 | `00. Requirements/` to `05. Go-Live/` | project documents, see `04. Documentation/STRUCTURE-POLICY.md` |
 | `README.md` | overview; the closing `Related repos` block (`<!-- related-repos:start -->` to `<!-- related-repos:end -->`) is rendered by the boilerplate with `related --repo LegendaryLionMan/grundkenntnistest-zurich --dir . --write` and is not edited by hand |
 
@@ -101,8 +104,15 @@ All `tools/*.mjs` need a **Chrome with remote debugging on port 9222** (`CDP_POR
 overrides it). `tools/*.py` need Python 3 with `pymupdf`, `sheet.py` and
 `tools/make-web-banners.py` additionally Pillow.
 
-After producing a new print PDF always run `tools/pdfchk.py` (702 pages, 69.5 x 94.9 mm,
-card numbers 1-350 without gaps). The exit code is 1 if something deviates.
+After producing a new print PDF always run `tools/pdfchk.py`. It checks 702 pages, the
+format of every page (69.5 x 94.9 mm), the order (instruction card, 350 fronts, 350
+backs, back of the instruction card), card number and denominator, side marker, the
+question, the options, the correct answer, the background text, the answer images of
+the picture questions and whether the text is visible in the rendered page. The exit
+code is 1 if something deviates.
+
+`tools/security_audit.py` scans the tracked files for credentials and personal paths
+(standard library only). It is a check of the current tree, not of the Git history.
 
 `tools/check-content.mjs` checks without a browser that every card has a valid background
 text and an existing banner file.
@@ -145,7 +155,8 @@ the confirmation of the browser always follows.
   It is committed, so the build needs no image library and both versions use exactly the
   same images. Regenerate it whenever a banner changes.
 - `web/splash.webp` is the mosaic band of the quiz start card (1200 px wide, quality 68).
-  `python tools/make-web-banners.py --splash` rewrites only this file.- `play/game.js` resolves every image through `window.QUIZ_ASSETS`. Without that table it
+  `python tools/make-web-banners.py --splash` rewrites only this file.
+- `play/game.js` resolves every image through `window.QUIZ_ASSETS`. Without that table it
   uses the development paths, so `play/index.html` runs without a build.
 - After every change to the quiz, the card data or the banners: run
   `python tools/make-web-banners.py` (only if banners changed) and

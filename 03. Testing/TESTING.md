@@ -8,12 +8,18 @@ run locally.
 
 ```powershell
 python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
-python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data
+python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data --expect 350 --images src/assets/source --image-hashes "04. Documentation/source-images.sha256"
 ```
 
 Expected: `matched: 350/350` and `Deviations: 0`. The checker exits with
-exit code 1 as soon as it finds a deviation. The 15 notes about the three
-picture questions (cards 55, 110, 289) are expected and not an error.
+exit code 1 as soon as it finds a deviation. It compares position by position
+(350 records on each side, no moved rows, every field at every index); the 12
+notes about the three picture questions (cards 55, 110, 289) are expected and
+not an error: the original contains only images there, so the four hidden
+option placeholders of each card cannot be compared with the source. The
+visible question, key, section and level of these cards are checked, and their
+12 answer images are compared with the approved crops
+(`04. Documentation/source-images.sha256`).
 
 A green run alone is not enough: the number of assigned records must match the
 number in the original. To test it, deliberately fill in a card incorrectly and
@@ -33,7 +39,11 @@ node tools/check-align.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.htm
 - `check-cards.mjs` reports card faces and inner boxes whose content overflows
   the text area (height and width). `N=350` checks the whole set,
   `VL=58,0,31` checks several directions. The tool waits until the requested
-  direction has loaded and been adjusted.
+  direction has loaded and been adjusted. For the text boxes it measures the
+  glyphs, like the autofit in `src/deck.js`: the inline content area of a font
+  is taller than a tight line box and is not an overflow. Boxes that only
+  report this metric are counted in `metricOverflow` and are not findings.
+  The exit code is 1 with findings (`REPORT_ONLY=1` keeps exit code 0).
 - `check-align.mjs` compares the height of header and footer on the front and
   the back; the expectation is `"bad": []`. `VL=58,0,31` checks several
   directions, `N=350` the whole set (default). With several directions the
@@ -76,7 +86,9 @@ After appending, always run `measure all`. A correction changes the measurement
 itself (the glyph mask depends on the text colour), so sometimes a few hits
 stay just below the limit; they are brought up to date with `fix <directions>`
 on the corrected state and appended after the block. At the end the
-expectation is `Variants with corrections: 0 of 59`.
+expectation is `Variants with corrections: 0 of 59`. The exit code is 1 with
+findings (`REPORT_ONLY=1` keeps exit code 0). The measurement covers the first
+card of each side, so it is a spot check, not a certificate.
 
 ## Print PDF
 
@@ -84,10 +96,26 @@ expectation is `Variants with corrections: 0 of 59`.
 python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
 ```
 
-Expected: 702 pages, 69.5 x 94.9 mm, card numbers 1 to 350 without gaps. The
-numbers 1 to 350 appear twice, once on the front and once on the back. The
-exit code is 1 if something deviates. Without an argument the tool checks the
-reduced PDF in the repository.
+Expected: 702 pages, every page 69.5 x 94.9 mm, the grouped order (instruction
+card, 350 fronts, 350 backs, back of the instruction card), card number and
+denominator `/350`, the side marker in the footer, question and options on the
+front, correct letter, correct answer and background text on the back, the
+answer images of the picture questions against `src/assets/source`, and text
+that is visible in the rendered page. The comparison ignores case, punctuation
+and spacing. The exit code is 1 if something deviates. Without an argument the
+tool checks the reduced PDF in the repository. Because it compares the content
+with `src/data` and `src/explain.js`, a PDF from an older content revision
+fails.
+
+## Credentials and personal paths
+
+```powershell
+python tools/security_audit.py
+```
+
+Scans the tracked files for keys, tokens, secret-looking assignments and
+personal home directories (standard library only). Exit code 1 with findings.
+It covers the current tree, not the Git history.
 
 ## Reduced PDF
 
@@ -121,8 +149,10 @@ part of the repository. The CI checks the syntax of `play/sw.js` with `node --ch
 
 ## What the CI checks
 
-- Card data against the original (Python 3.14, PyMuPDF)
+- Card data against the original, position by position, with the 12 answer
+  images (Python 3.14, PyMuPDF)
 - Syntax of `src/deck.js`, `src/explain.js`, `src/banners.js`,
   `src/data/*.js`, `tools/*.mjs` and `play/*.js` with `node --check`
 - Background texts and banners with `tools/check-content.mjs`
 - the print PDF with `tools/pdfchk.py`
+- credentials and personal paths with `tools/security_audit.py`

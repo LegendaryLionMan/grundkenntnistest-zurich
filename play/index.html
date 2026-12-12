@@ -15,6 +15,14 @@
 </head>
 <body>
 
+<noscript>
+  <p style="padding:20px;font-family:sans-serif">
+    Dieses Quiz wird im Browser erzeugt und braucht JavaScript. Bitte aktivieren Sie JavaScript und laden Sie die Seite neu.
+    Die Fragen stehen auch als Kartenspiel und als Druck-PDF zur Verfügung:
+    <a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/raw/main/print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf">Druck-PDF mit 702 Seiten</a>.
+  </p>
+</noscript>
+
 <!-- ================= STARTKARTE ================= -->
 <div class="splash" id="splash" role="img" aria-label="Grundkenntnistest Zürich – Kanton Zürich, Einbürgerungsverfahren, 350 Fragen">
   <div class="splash-card">
@@ -193,6 +201,7 @@
 <script src="../src/data/11-kultur-bund.js"></script>
 <script src="../src/explain.js"></script>
 <script src="../src/banners.js"></script>
+<script src="../src/img-desc.js"></script>
 <script src="pages.js"></script>
 <script src="game.js"></script>
 <!-- PWA-BEGIN -->
@@ -212,10 +221,14 @@
   </div>
 </dialog>
 <script>
-/* Service worker: makes the published site installable and usable offline. */
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+/* Service worker: makes the published site installable and usable offline.
+   Only a built deployment registers it (window.QUIZ_ASSETS comes from assets.js):
+   the development folder has other paths, and the worker precaches the built ones. */
+if ('serviceWorker' in navigator && window.QUIZ_ASSETS && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.register('sw.js').catch(function (error) {
+      console.warn('Service worker registration failed:', error);
+    });
   });
 }
 /* Install dialog: asks once per visit whether the app should be installed. The
@@ -230,6 +243,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var no = document.getElementById('installNo');
   var asked = false;
   var pending = null;
+  var waits = 0;
 
   function installed() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -239,8 +253,23 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (splash && !splash.hidden) { window.setTimeout(function () { afterSplash(callback); }, 400); return; }
     callback();
   }
+  /* The question is asked on the start screen only and never while another
+     window is open: keys and clicks then belong to that window. */
+  function mayAsk() {
+    var start = document.getElementById('screen-start');
+    var splash = document.getElementById('splash');
+    return !!start && !start.hidden && !(splash && !splash.hidden) &&
+      !document.querySelector('dialog[open]');
+  }
+
   function ask() {
     if (asked || installed()) return;
+    if (!mayAsk()) {
+      /* Try again for a minute; after that the browser keeps its own install entry. */
+      if (++waits > 60) return;
+      window.setTimeout(ask, 1000);
+      return;
+    }
     asked = true;
     try { dialog.showModal(); } catch (error) { /* already open */ }
   }
