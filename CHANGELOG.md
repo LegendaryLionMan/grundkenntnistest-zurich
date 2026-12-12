@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.2.1] - 2026-12-12
+
 ### Added
 - **Release on merge**: every pull request merged into `main` publishes a release (1–4 pull requests → patch, 5 or more → minor, major only with the owner's approval). `.github/workflows/auto-release.yml` and `tools/auto_release.py` from the WebApp Boilerplate, configured by `tools/release.json`, bump `project-status.json`, the info panel of `play/index.html` and the single file, roll the CHANGELOG, merge the `release: vX.Y.Z` pull request, tag it and start `release.yml` and `pages.yml`.
 - Release pull requests are opened with the repository secret `RELEASE_TOKEN` (the owner's fine-grained token), so their checks run without a manual approval; the CI version check lets through only the release workflow's own pull request (`release/vX.Y.Z`, titled `release: vX.Y.Z`, with a higher version).
@@ -49,6 +51,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Documentation:** `play/` in the structure policy, `play/assets/`,
   `tools/render-banner.mjs` and the banner in the module map, the current quiz test scripts
   and Python 3.14 in `TESTING.md`.
+
+### Pull requests
+- docs: Related repos section linking the WebApp Boilerplate (#1)
+- ci: least-privilege permissions, concurrency and a job timeout (#2)
+- Release on every merged PR (1–4 PRs patch, 5+ minor) (#3)
+- fix(release): open release PRs with RELEASE_TOKEN so their checks run (#5)
 
 ## [v1.2.0] - 2026-12-11
 
