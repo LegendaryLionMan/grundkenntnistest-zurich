@@ -244,3 +244,18 @@ Full provenance, download links and licences:
 
 The project's own code is licensed under the [MIT licence](LICENSE). The official documents
 in `source/` and the texts taken from them are **not** covered by it.
+
+---
+
+## Related repos
+
+<!-- related-repos:start -->
+This project is adopted into the boilerplate family as a reference project.
+
+| Repository | What it is |
+| :--- | :--- |
+| [**WebApp Boilerplate**](https://github.com/LegendaryLionMan/legendarylionman-webapp-boilerplate) | Reusable GitHub template for zero-build, offline-capable web apps (Python tooling, plain HTML/CSS/JS). |
+| [Pocket Fables](https://github.com/LegendaryLionMan/pocket-fables) | Offline-capable multilingual children's storybook studio (PT-PT, EN, DE) with MiniMax illustrations, per-page narration, music and video, built into single-file HTML books. |
+| [IA Leilões](https://github.com/LegendaryLionMan/ia-leiloes) | Portuguese real-estate auction dashboard with a map by municipality, search and filters, and a comparison with residential sale prices per m² (Leaflet + SQLite). |
+| [Sonic Sounds](https://github.com/LegendaryLionMan/sonic-sounds) | Local-first music-album design and production studio: 3-pane workspace, persistent cassette header player, 6 themes and a MiniMax mmx pipeline (Quart + SQLite + plain JS). |
+<!-- related-repos:end -->

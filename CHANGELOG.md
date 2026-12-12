@@ -24,6 +24,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   closes the question for this visit and nothing is stored. On iOS Safari, which has no install
   event, the dialog shows the manual way (Teilen → Zum Home-Bildschirm). All of it is inside the
   `PWA-BEGIN`/`PWA-END` blocks, so the single file stays without it.
+- **Related repos:** the README ends with a section that links the WebApp Boilerplate and the
+  other public projects built with it. The block between `<!-- related-repos:start -->` and
+  `<!-- related-repos:end -->` is rendered from the boilerplate registry `tools/siblings.json`
+  (`python tools/boilerplate_upgrade.py related --repo LegendaryLionMan/grundkenntnistest-zurich
+  --dir <checkout> --write`) and is not edited by hand.
 
 ### Changed
 - **README:** the banner and the link to the online quiz are at the top, the card shown is a

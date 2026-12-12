@@ -63,6 +63,7 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
 | `web/banners/` | web banner set (800 px WebP), **generated** by `tools/make-web-banners.py` |
 | `web/splash.webp` | mosaic band of the quiz start card (1200 px WebP), **generated** by `tools/make-web-banners.py --splash` || `download/` | single-file quiz, **generated** by `tools/build-quiz.py` |
 | `00. Requirements/` to `05. Go-Live/` | project documents, see `04. Documentation/STRUCTURE-POLICY.md` |
+| `README.md` | overview; the closing `Related repos` block (`<!-- related-repos:start -->` to `<!-- related-repos:end -->`) is rendered by the boilerplate with `related --repo LegendaryLionMan/grundkenntnistest-zurich --dir . --write` and is not edited by hand |
 
 ## Design directions
 
