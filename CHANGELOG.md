@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Repository banner:** `04. Documentation/header-banner.png` (2240 x 720) opens the README.
+  It is rendered by the new `tools/render-banner.mjs` from card 1 of the page (a text card
+  without picture options), in the style of the cards (design 58): header rule, option boxes,
+  footer line "Grundkenntnistest / Frage · Antwort" and the mosaic band.
+
+### Changed
+- **README:** the banner and the link to the online quiz are at the top, the card shown is a
+  text card without picture options, the long tools table moved to the module map.
+- **Documentation:** `play/` in the structure policy, `play/assets/`,
+  `tools/render-banner.mjs` and the banner in the module map, the current quiz test scripts
+  and Python 3.14 in `TESTING.md`.
+
 ## [v1.2.0] - 2026-12-11
 
 ### Added
@@ -298,8 +311,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Known, but not yet fixed
 - **The background texts on the back sides are often wrong.** `explain.js` assigns
   the texts via a pure substring search. 178 of 350 cards (51 %) get a text that does
-  not fit factually, 29 cards none at all. Details in
-  [README.md](README.md#bekannte-einschraenkungen).
+  not fit factually, 29 cards none at all. Details in [README.md](README.md) (section of the
+  README at the time of this release).
 - No exclusion of the card PDF on A4 sheets.
 
 ## [v1.0.0] - 2026-12-08

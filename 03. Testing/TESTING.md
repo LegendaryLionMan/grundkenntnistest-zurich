@@ -108,7 +108,7 @@ with an existing file. The exit code is 1 in case of problems.
 
 ## Quiz app
 
-The test sequences of the quiz app (`pwtest.mjs`, `uitest.mjs`, `uiextra.mjs`)
+The test sequences of the quiz app (`uitest.mjs`, `uiextra.mjs`, `webapp-test.mjs`)
 need Playwright and are therefore not in the repository, but local in
 `tools/.demo/`. `play/pages.js` can be regenerated with
 `tools/build-pages.py` from the original PDF (prerequisite: `source.json` from
@@ -116,7 +116,7 @@ need Playwright and are therefore not in the repository, but local in
 
 ## What the CI checks
 
-- Card data against the original (Python 3.12, PyMuPDF)
+- Card data against the original (Python 3.14, PyMuPDF)
 - Syntax of `src/deck.js`, `src/explain.js`, `src/banners.js`,
   `src/data/*.js`, `tools/*.mjs` and `play/*.js` with `node --check`
 - Background texts and banners with `tools/check-content.mjs`

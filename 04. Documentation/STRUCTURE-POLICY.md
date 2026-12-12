@@ -9,6 +9,7 @@ go-live. The code still lives in `src/` and `tools/`.
 | Path | Content |
 | :--- | :--- |
 | `src/` | the application, without build step |
+| `play/` | the quiz app on the same data: German interface, session in memory only |
 | `tools/` | render, measurement and check tools |
 | `print/` | print PDFs |
 | `source/` | official original documents, unchanged |
@@ -31,7 +32,7 @@ go-live. The code still lives in `src/` and `tools/`.
 | `01. Planning/` | open ideas |
 | `02. Implementation/` | module map |
 | `03. Testing/` | test procedures and known defects |
-| `04. Documentation/` | technical notes, manual, sources, structure, skills |
+| `04. Documentation/` | technical notes, manual, sources, structure, skills, README banner |
 | `05. Go-Live/` | procedure for a release |
 
 ## Rules
@@ -43,7 +44,9 @@ go-live. The code still lives in `src/` and `tools/`.
    `site/` folder and the large print PDF stay outside the repository. The
    web banner set (`web/banners/`) and the single-file quiz (`download/`) are
    generated too, but committed on purpose: both web versions must use the
-   same images, and the single file has to be downloadable from the repository.
+   same images, and the single file has to be downloadable from the repository. The README banner
+   (`04. Documentation/header-banner.png`, written by `tools/render-banner.mjs`) is generated as
+   well and committed on purpose, so that the README shows it on GitHub.
 3. **Do not touch the official documents.** `source/` stays unchanged.
 4. **The documentation is in English.** Only the card data, the quiz
    interface and the print PDF are German, because they follow the official
