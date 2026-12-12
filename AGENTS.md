@@ -163,10 +163,20 @@ GitHub does not accept files over 100 MB.
 
 ## Versioning and releases
 
-Versions follow Semantic Versioning. A release is created by pushing a tag `vX.Y.Z`; the
-workflow `.github/workflows/release.yml` reads the notes from the matching CHANGELOG
-section and attaches the reduced print PDF. The procedure is in
-`05. Go-Live/RELEASE.md`.
+Every pull request merged into `main` publishes a release: fewer than 5 pull requests in the release → patch (`v1.2.0` → `v1.2.1`), 5 or more → minor (`v1.2.4` → `v1.3.0`); the major number changes only with the owner's approval (Actions → *Release on merge* → Run workflow → `bump: major`).
+
+`.github/workflows/auto-release.yml` and `tools/auto_release.py` (from the WebApp Boilerplate)
+do it after each merge, configured by `tools/release.json`: they bump `project-status.json`
+(`version`, `updated`) and the info panel of `play/index.html`, rebuild
+`download/Grundkenntnistest-Zuerich-Quiz.html`, move the CHANGELOG `[Unreleased]` notes into
+`## [vX.Y.Z] - YYYY-MM-DD` with the list of pull requests, open and merge the pull request
+`release: vX.Y.Z`, tag it and start `release.yml` (notes + reduced print PDF) and `pages.yml`.
+
+Every harness and LLM follows the same rule because GitHub enforces it: `main` is protected
+(pull request + required check `pruefen`), and the CI step *Versions are bumped only by the
+release workflow* fails any pull request that changes the version. In a pull request never
+edit the version, push tags or create releases; describe the change under `## [Unreleased]`.
+The procedure is in `05. Go-Live/RELEASE.md`.
 
 ## Never commit
 

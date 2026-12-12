@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by auto-release.yml on release/vX.Y.Z (pull requests opened with GITHUB_TOKEN
+  # start no workflows, but the required check `pruefen` still has to pass).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,6 +25,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
+
+      - name: Versions are bumped only by the release workflow
+        # Any harness, LLM or person: describe changes under CHANGELOG [Unreleased]; the
+        # version is bumped by .github/workflows/auto-release.yml after the merge. Only the
+        # workflow's own release/vX.Y.Z pull requests (github-actions[bot]) skip this.
+        if: >-
+          github.event_name == 'pull_request' &&
+          !(github.event.pull_request.user.login == 'github-actions[bot]' &&
+            startsWith(github.head_ref, 'release/v'))
+        run: |
+          git fetch -q --depth=1 origin "$GITHUB_BASE_REF"
+          python tools/auto_release.py guard --base FETCH_HEAD
 
       - name: Install PyMuPDF
         run: python -m pip install --upgrade pip pymupdf

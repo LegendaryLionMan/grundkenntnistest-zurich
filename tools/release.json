@@ -1,0 +1,45 @@
+{
+  "branch": "main",
+  "tag_prefix": "v",
+  "version_file": {
+    "path": "project-status.json",
+    "pattern": "\"version\": \"{version}\""
+  },
+  "files": [
+    {
+      "path": "project-status.json",
+      "regex": "\"updated\": \"\\d{4}-\\d{2}-\\d{2}\"",
+      "replace": "\"updated\": \"{date}\""
+    },
+    {
+      "path": "play/index.html",
+      "regex": "Version \\d+\\.\\d+\\.\\d+ vom \\d{2}\\.\\d{2}\\.\\d{4}",
+      "replace": "Version {version} vom {date_de}"
+    },
+    {
+      "path": "play/index.html",
+      "pattern": "releases/tag/v{version}\""
+    }
+  ],
+  "changelog": {
+    "path": "CHANGELOG.md",
+    "unreleased": "## [Unreleased]",
+    "heading": "## [v{version}] - {date}"
+  },
+  "after_bump": [
+    "python tools/build-quiz.py --download"
+  ],
+  "check_workflows": [
+    "ci.yml"
+  ],
+  "publish": [
+    {
+      "workflow": "release.yml",
+      "ref": "tag"
+    },
+    {
+      "workflow": "pages.yml",
+      "ref": "branch"
+    }
+  ]
+}
