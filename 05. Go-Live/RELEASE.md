@@ -50,7 +50,7 @@ stays out of the repository.
 
 `.github/workflows/auto-release.yml` counts the pull requests merged since the last tag
 (1–4 → patch, 5+ → minor), updates the version fields listed in `tools/release.json`,
-rebuilds the single file, rolls the CHANGELOG and opens `release: vX.Y.Z`. It starts the
+rebuilds the single file, rolls the CHANGELOG and opens `release: vX.Y.Z`. It waits for the
 required check `pruefen` on that pull request, merges it once it passes, tags the merge
 commit and starts:
 
@@ -61,8 +61,7 @@ commit and starts:
 A major version only with the owner's approval: **Actions → Release on merge → Run workflow
 → bump: major**. If the run fails (a failed check, a conflict), fix the cause and run the
 workflow again by hand; a release that was merged but not tagged is finished by the next run.
-On the very first release GitHub holds the Actions bot's pull-request runs until the owner
-approves them once.
+The release pull request is opened with the repository secret `RELEASE_TOKEN` (the owner's fine-grained personal access token: Contents, Pull requests and Workflows read and write), so its checks run like those of any pull request; without it GitHub holds them on every release until the owner clicks *Approve and run workflows*.
 
 ## 6. GitHub Pages
 
