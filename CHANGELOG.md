@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.2.2] - 2026-12-12
+
 ### Added
 - **Descriptions of the answer images:** `src/img-desc.js` says what the twelve answer images of the picture questions (cards 55, 110, 289) show, without naming the answer. The quiz uses the texts as alternative text of the option images and names the chosen variant in the result.
 - **Quiz offline:** the service worker precaches the twelve answer images and the four fonts of the design, so the picture questions can be answered and the text is set in the right typeface without a network connection. `tools/check-content.mjs` keeps that list in step with the card data.
@@ -20,6 +22,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Release workflow:** `release.yml` checks the tag format, the version in the three places, notes that are not empty and the reduced print PDF against the card data before it creates the release (`--verify-tag`, one run per tag, 15 minutes at most). The CI runs the card verifier with the image hashes and the security audit.
 - **`tools/pdfchk.py`:** checks the content of every page against `src/data` and `src/explain.js` (number, side, section, level, question, options, correct letter, background text) and the answer pictures against `src/assets/source`.
 - **License:** `LICENSE` contains only the MIT text, so GitHub shows the license; the note on the scope moved to `04. Documentation/SOURCES.md`.
+
+### Pull requests
+- fix: audit corrections for the cards, the quiz and the release checks (#7)
 
 ## [v1.2.1] - 2026-12-12
 
