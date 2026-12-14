@@ -54,7 +54,7 @@ window.DECK.push(
 "1.1|BUND|Was ist eine wichtige Aufgabe des Bundesstaats?|Er sorgt für soziale Sicherheit.|Er organisiert die Arbeit in Fabriken und Betrieben.|Er garantiert günstigen Wohnraum für alle.|Er gibt verschiedene Tageszeitungen in allen Landessprachen heraus.|0",
 "1.1|BUND|Was ist eine wichtige Aufgabe des Bundes?|Er fördert die Gründung von Vereinen.|Er unterstützt die Gründung von Firmen.|Er sorgt für die innere und äussere Sicherheit.|Er unterhält eigene Spitäler und Kliniken.|2",
 "1.1|BUND|Was ist eine wichtige Aufgabe des Bundes?|Er finanziert die Herstellung von Autos.|Er sorgt für den Schutz der Umwelt.|Er bestimmt die Leitzinsen der Nationalbank.|Er unterhält eigene Elektrizitätswerke.|1",
-"1.1|BUND|Welche ist die Schweizer Nationalfahne?|die Kantonsflagge von Genf|die Kommunalkarte der Stadt Bern|das weisse Kreuz auf rotem Grund|die rot-weisse Flagge des Kantons Waadt|2|img",
+"1.1|BUND|Welche ist die Schweizer Nationalfahne?|||||2|img",
 "1.1|BUND|Der Schweizer Bundesstaat besteht aus verschiedenen...|Bundesländern|Kantonen.|Distrikten.|Provinzen.|1",
 "1.1|BUND|Wie viele Kantone hat der Schweizer Bundesstaat?|12 (10 Kantone und 2 Halbkantone)|26 (20 Kantone und 6 Halbkantone)|34 (28 Kantone und 6 Halbkantone)|16 (12 Kantone und 4 Halbkantone)|1",
 "1.1|BUND|Wie viele politische Gemeinden gibt es in der Schweiz (Stand 2021)?|Etwa 50|Etwa 200|Etwa 2200|Etwa 8000|2",

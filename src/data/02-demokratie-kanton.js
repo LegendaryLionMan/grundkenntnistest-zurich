@@ -10,7 +10,7 @@ window.DECK.push(
 "1.2|KANTON|Für was sind die Kantone vor allem zuständig?|für die Leitung der kantonalen Verwaltung und für kantonale Gesetze|für die Innen- und Aussenpolitik auf nationaler Ebene|für die nationale Verteidigung (Militär)|für die Geldpolitik und die Zölle|0",
 "1.2|KANTON|Wie oft werden die Mitglieder des Kantonsrats gewählt?|alle 6 Jahre|alle 2 Jahre|alle 7 Jahre|alle 4 Jahre|3",
 "1.2|KANTON|Wie heisst die Exekutive im Kanton Zürich?|Landammann|Regierungsrat|Ständerat|Es gibt keine Exekutive.|1",
-"1.2|KANTON|Welches ist das Wappen des Kantons Zürich?|zwei gekreuzte Schlüssel|die gekrönte Löwin mit den fünf Sternen|zwei blauweisse Hälften mit einem goldenen Löwen|ein weisses Kreuz auf blauem Grund|2|img",
+"1.2|KANTON|Welches ist das Wappen des Kantons Zürich?|||||2|img",
 "1.2|KANTON|Wie viele Personen sind für den Kanton Zürich im Ständerat?|13|5|2|7|2",
 "1.2|KANTON|Wie heisst das Parlament im Kanton Zürich?|Landtag|Grosser Rat|Kantonsrat|Regierungsrat|2",
 "1.2|KANTON|Wie werden die Mitglieder der Zürcher Regierung bestimmt?|Sie werden von den Parteien ernannt.|Sie werden vom Kantonsrat gewählt.|Sie werden auf Parteiversammlungen gewählt.|Sie werden von den Zürcher Stimmbürgerinnen und Stimmbürgern gewählt.|3",

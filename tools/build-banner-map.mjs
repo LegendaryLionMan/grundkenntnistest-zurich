@@ -5,9 +5,13 @@ const prompts = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'banner-prom
 const dir = path.join(ROOT, 'src', 'assets', 'banners');
 const map = {};
 let fehlend = 0;
+/* "use" (optional) names the file a card shows instead of its own generated file.
+   The prompt keeps its own output_file, so a later regeneration does not overwrite
+   the file another card shows. */
 for (const p of prompts) {
-  const rel = 'assets/banners/' + p.output_file + '.jpg';
-  const f = path.join(dir, p.output_file + '.jpg');
+  const name = p.use || p.output_file;
+  const rel = 'assets/banners/' + name + '.jpg';
+  const f = path.join(dir, name + '.jpg');
   if (fs.existsSync(f) && fs.statSync(f).size > 20000) map[p.id || p.n] = rel;
   else fehlend++;
 }

@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Tracked tests** in `03. Testing/`: `test_card_data.py`, `test_pdfchk.py`, `test_content.py` and `test_security_audit.py` check the checkers (every negative test breaks one thing in a temporary copy and expects a non-zero exit code); `test_quiz_official.py` plays one official round of the quiz in a browser and skips itself without Playwright.
+- **Shared validation action** `.github/actions/validate`: the CI, the Pages build and the release run the same checks (card data, credentials and personal paths, syntax, background texts and banners, print PDF, tracked tests).
+- **Five new background texts** (202 to 206) for the cards 35, 165, 205, 270 and 312.
+
+### Changed
+- **Background texts:** 17 texts were rewritten or corrected against primary sources (ch.ch, BSV, SECO, SVA Zürich, Kanton Zürich, EDA, admin.ch, parlament.ch, ARE, Alertswiss): the cards 27-30, 39, 103, 110, 131, 135, 139-141, 146, 159, 171, 173, 175, 181, 182, 184, 189, 202, 204, 226, 239, 242, 321, 323 and 336. Text 58 now names the reference age by year of birth. The sources are listed in `04. Documentation/SOURCES.md`.
+- **Picture questions:** the four option text fields of the cards 55, 110 and 289 are empty, as in the original; the card check now reports `Notes: 0`.
+- **Quiz, official round:** the choice can be changed until «Weiter», by click and by key; only the last choice counts for the result. The marking no longer animates, so no green tone appears before the gold.
+- **Banners:** the cards 26 and 47 show `banner-047.jpg`, the banner that is not stretched; `banner-026.jpg` is no longer used. In `tools/banner-prompts.json` the prompt of card 26 keeps its own `output_file` and names the file it shows with `use`; `src/banners.js` is regenerated.
+- **Service worker:** `keep()` caches only complete answers of this origin (`status === 200`, `type === 'basic'`, because `cache.put` rejects partial 206 answers), and a failed write no longer fails the event (`.catch(() => {})`). Reads and writes were already limited to the cache of this app.
+- **Print PDF and web versions** regenerated (`print/`, `download/`).
+
 ## [v1.2.2] - 2026-12-12
 
 ### Added

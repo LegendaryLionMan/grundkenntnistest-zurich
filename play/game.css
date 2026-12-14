@@ -229,6 +229,10 @@ h3{ font-family:var(--disp); font-weight:600; font-size:12px; letter-spacing:.16
 
 /* Offiziell: die gewaehlte Option ist markiert, die richtige Antwort wird nicht verraten. */
 .opt.chosen, .oi.chosen{ border-color:var(--gold-2); background:rgba(201,162,39,.14); box-shadow:inset 0 0 0 2px var(--gold-2); }
+/* In einer offiziellen Runde reagieren die Optionen ohne Uebergaenge: die Markierung
+   soll sofort gold erscheinen, und der Wechsel der Wahl soll nicht sichtbar ausblenden.
+   Die Uebergaenge der Grundregel laufen von Blau nach Gold durch olivgruene Zwischentoene. */
+.official .opt, .official .oi{ transition:none; }
 .opt.chosen .k, .oi.chosen .k{ background:var(--gold); }
 
 /* Nach dem Antworten: richtige und gewaehlte Option auf der Vorderseite markieren. */

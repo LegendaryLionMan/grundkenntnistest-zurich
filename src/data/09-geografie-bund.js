@@ -36,7 +36,7 @@ window.DECK.push(
 
 /* 10 — 4.2 Geografie Kanton  (PDF S. 65–68, 17 Fragen) */
 window.DECK.push(
-"4.2|KANTON|Wo liegt der Kanton Zürich?|im Westen der Schweiz, beim Genfersee|im Nordosten der Schweiz, an der deutschen Grenze|ganz im Süden der Schweiz|in der Gotthardregion|1|img",
+"4.2|KANTON|Wo liegt der Kanton Zürich?|||||1|img",
 "4.2|KANTON|Geografisch gehört der Kanton Zürich ...|zum Jura.|zur Seenplatte.|zum Mittelland.|zur Tössebene.|2",
 "4.2|KANTON|An wie viele Kantone grenzt der Kanton Zürich?|10|2|6|8|2",
 "4.2|KANTON|Wie heissen die drei grössten Städte des Kantons Zürich?|Zürich, Winterthur, Uster|Zürich, Zug, Cham|Zürich, Winterthur, Bülach|Zürich, Baden, Wettingen|0",

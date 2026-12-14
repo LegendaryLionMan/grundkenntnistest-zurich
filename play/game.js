@@ -443,6 +443,8 @@
     playRow.hidden = true;
     $('flipHint').hidden = true;
     face = 'front';
+    /* Offizielle Runde: die Optionen reagieren ohne Uebergaenge (siehe game.css). */
+    front.classList.toggle('official', state.official);
     card.classList.remove('turnable');
     updateProgress();
     counter.textContent = (state.pos + 1) + ' / ' + state.round.length;
@@ -498,11 +500,13 @@
   /* Klick auf die Karte: vor dem Antworten waehlt man eine Option; danach wendet die
      Karte beliebig oft zwischen Frage und Antwort. Weiter geht es nur ueber den Knopf. */
   card.addEventListener('click', function (e) {
-    if (!state.answered) {
-      var b = e.target.closest('[data-i]');
-      if (b && front.contains(b)) answerWhenReady(parseInt(b.getAttribute('data-i'), 10));
+    /* Offiziell bleibt die Wahl bis "Weiter" aenderbar: die Optionen bleiben aktiv. */
+    var b = e.target.closest('[data-i]');
+    if (b && front.contains(b) && (!state.answered || state.official)) {
+      answerWhenReady(parseInt(b.getAttribute('data-i'), 10));
       return;
     }
+    if (!state.answered) return;
     /* Offiziell: es gibt keine Antwortseite, die Karte bleibt auf der Frage. */
     if (state.official) return;
     toggleCard();
@@ -548,29 +552,36 @@
     })();
   }
 
+  /* Offizielle Runde: die Wahl wird markiert und gespeichert, aber nicht bewertet.
+     Bis "Weiter" laesst sich eine andere Option waehlen; die gespeicherte Antwort wird
+     dabei ersetzt. Verraten wird nichts: markiert wird immer nur die eigene Wahl. */
+  function officialPick(i) {
+    var c = state.round[state.pos];
+    var first = !state.answered;
+    state.answered = true;
+    state.pick = i;
+    state.results[c.id] = (i === c.correct);
+    Array.prototype.forEach.call(front.querySelectorAll('[data-i]'), function (el) {
+      var on = (parseInt(el.getAttribute('data-i'), 10) === i);
+      el.classList.toggle('chosen', on);
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('live').textContent = 'Antwort ' + LETTERS[i] + ' gewaehlt. Die Wahl laesst sich bis zu «Weiter» aendern.';
+    updateProgress();
+    if (first) showNext();
+  }
+
   function answer(i) {
-    if (state.answered) return;
     var c = state.round[state.pos];
     /* Bildfrage: ohne die vier Antwortbilder gibt es keine Antwort. */
     if (c.isImg && !imagesReady()) return;
+    if (state.official) { officialPick(i); return; }
+    if (state.answered) return;
     var ok = (i === c.correct);
     state.answered = true;
     state.pick = i;
     state.results[c.id] = ok;
 
-    /* Offiziell: keine Rueckmeldung. Die gewaehlte Option wird nur markiert, die Karte
-       bleibt auf der Frage, und es geht direkt weiter. */
-    if (state.official) {
-      Array.prototype.forEach.call(front.querySelectorAll('[data-i]'), function (el) {
-        if (parseInt(el.getAttribute('data-i'), 10) === i) el.classList.add('chosen');
-        el.disabled = true;
-      });
-      if (document.activeElement && document.activeElement.disabled) document.activeElement.blur();
-      $('live').textContent = 'Antwort gespeichert.';
-      updateProgress();
-      showNext();
-      return;
-    }
 
     var ansInner = function (idx) {
       return c.isImg
@@ -865,7 +876,8 @@
     if (!screens.play.hidden) {
       /* Tastenkuerzel des Browsers (Strg/Cmd/Alt + Ziffer) nicht abfangen. */
       if (e.ctrlKey || e.altKey || e.metaKey) return;
-      if (!state.answered && e.key >= '1' && e.key <= '4') {
+      /* Offiziell laesst sich die Wahl bis "Weiter" auch mit den Zifferntasten aendern. */
+      if ((!state.answered || state.official) && e.key >= '1' && e.key <= '4') {
         answerWhenReady(parseInt(e.key, 10) - 1);
       } else if (state.answered && e.key === 'Enter' && !e.repeat && !e.defaultPrevented) {
         /* Enter gehoert dem fokussierten Bedienelement: nur ohne Fokus geht es weiter. */
