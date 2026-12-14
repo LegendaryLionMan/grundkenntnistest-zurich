@@ -1,8 +1,8 @@
 # Testing
 
 Every change is checked before it goes into the repository. The CI runs the
-data check and a syntax check; the layout checks need a browser and therefore
-run locally.
+data check, a syntax check, the tracked tests and the print PDF check; the layout
+checks need a browser and therefore run locally.
 
 ## Card data
 
@@ -11,14 +11,12 @@ python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundke
 python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data --expect 350 --images src/assets/source --image-hashes "04. Documentation/source-images.sha256"
 ```
 
-Expected: `matched: 350/350` and `Deviations: 0`. The checker exits with
-exit code 1 as soon as it finds a deviation. It compares position by position
-(350 records on each side, no moved rows, every field at every index); the 12
-notes about the three picture questions (cards 55, 110, 289) are expected and
-not an error: the original contains only images there, so the four hidden
-option placeholders of each card cannot be compared with the source. The
-visible question, key, section and level of these cards are checked, and their
-12 answer images are compared with the approved crops
+Expected: `matched: 350/350`, `Deviations: 0` and `Notes: 0`. The checker exits
+with exit code 1 as soon as it finds a deviation. It compares position by position
+(350 records on each side, no moved rows, every field at every index). The three
+picture questions (cards 55, 110, 289) carry no option text in the original, and the
+deck has none either, so nothing is left to report; their question, key, section and
+level are checked, and their 12 answer images are compared with the approved crops
 (`04. Documentation/source-images.sha256`).
 
 A green run alone is not enough: the number of assigned records must match the
@@ -132,16 +130,44 @@ unchanged. What is always printed is the large PDF.
 node tools/check-content.mjs
 ```
 
-Expected: 350 cards, 350 with background text, 202 texts all used, 350 banners
+Expected: 350 cards, 350 with background text, 207 texts all used, 350 banners
 with an existing file. The exit code is 1 in case of problems.
+
+## Tracked tests
+
+```powershell
+python -m pytest -q "03. Testing"
+```
+
+The suite in `03. Testing/` checks the checkers. Every positive test runs the tool
+on the repository; every negative test breaks exactly one thing in a temporary copy
+and expects a non-zero exit code. Nothing outside the temporary directory and
+`tools/.demo/` is touched.
+
+| File | Covers |
+| :--- | :--- |
+| `test_card_data.py` | `verify_cards.py`: swapped rows, changed question, wrong key, missing row, duplicate row, swapped answer images |
+| `test_pdfchk.py` | `tools/pdfchk.py`: missing page, blank back, front instead of back, wrong page size |
+| `test_content.py` | `tools/check-content.mjs`: missing and unused background text, missing image description, missing banner file |
+| `test_security_audit.py` | `tools/security_audit.py`: token, personal home path |
+| `test_quiz_official.py` | the official round of the quiz in a browser |
+
+`test_quiz_official.py` opens `play/index.html` from the file system and needs
+Playwright with its Chromium build; without them it skips itself, and so it does in
+the CI, which installs no browser. It plays one official round and checks that the
+choice can be changed until «Weiter» (by click and by key), that nothing is
+revealed, that the marking has no colour transition, and that only the last choice
+counts for the result.
 
 ## Quiz app
 
-The test sequences of the quiz app (`uitest.mjs`, `uiextra.mjs`, `webapp-test.mjs`)
-need Playwright and are therefore not in the repository, but local in
-`tools/.demo/`. `play/pages.js` can be regenerated with
-`tools/build-pages.py` from the original PDF (prerequisite: `tools/.demo/source.json` from
-`extract_source.py`).
+`03. Testing/test_quiz_official.py` is the tracked browser test of the quiz (see
+above). The complete browser suite (start screen, widths, all 350 cards in
+sequence, double tap, keys, dialogs, official rounds, service worker cache, offline,
+slow and failing answer images, card page) needs Playwright and stays local in
+`tools/.demo/e2e.py`; it serves `site/`, so run `python tools/build-quiz.py` first.
+`play/pages.js` can be regenerated with `tools/build-pages.py` from the original PDF
+(prerequisite: `tools/.demo/source.json` from `extract_source.py`).
 
 The installability of the site folder (manifest, service worker, icons, offline reload) is
 checked with a CDP script against a local server; it lives in `tools/.demo/` and is not
@@ -149,10 +175,17 @@ part of the repository. The CI checks the syntax of `play/sw.js` with `node --ch
 
 ## What the CI checks
 
+`.github/actions/validate` runs the same checks in the CI, in the Pages build and
+in the release:
+
 - Card data against the original, position by position, with the 12 answer
   images (Python 3.14, PyMuPDF)
+- credentials and personal paths with `tools/security_audit.py`
 - Syntax of `src/deck.js`, `src/explain.js`, `src/banners.js`,
   `src/data/*.js`, `tools/*.mjs` and `play/*.js` with `node --check`
 - Background texts and banners with `tools/check-content.mjs`
 - the print PDF with `tools/pdfchk.py`
-- credentials and personal paths with `tools/security_audit.py`
+- the tracked tests with `python -m pytest -q "03. Testing"`; the browser test
+  skips itself
+
+The CI adds the check that a pull request does not change the version.

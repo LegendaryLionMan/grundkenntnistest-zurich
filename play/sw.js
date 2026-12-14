@@ -86,9 +86,14 @@ self.addEventListener('activate', (event) => {
 /* Stores a response in the cache of this app and keeps the worker alive until
    the write is done. */
 function keep(event, request, response) {
-  if (response && response.ok) {
+  /* 200 only: cache.put() rejects partial (206) answers to Range requests.
+     "basic" is a response of this origin; the fetch handler has already
+     limited the request to this app. */
+  if (response && response.status === 200 && response.type === 'basic') {
     const copy = response.clone();
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+    /* A failed write (quota, storage cleared) must not fail the event:
+       the response is served in any case. */
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {}));
   }
   return response;
 }

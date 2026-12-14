@@ -20,6 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Run the repository checks
+        uses: ./.github/actions/validate
+
       - name: Build the site folder
         run: python tools/build-quiz.py --site
 

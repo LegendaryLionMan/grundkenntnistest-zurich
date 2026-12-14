@@ -26,7 +26,7 @@ window.BANNERS = {
  "23": "assets/banners/banner-023.jpg",
  "24": "assets/banners/banner-024.jpg",
  "25": "assets/banners/banner-025.jpg",
- "26": "assets/banners/banner-026.jpg",
+ "26": "assets/banners/banner-047.jpg",
  "27": "assets/banners/banner-027.jpg",
  "28": "assets/banners/banner-028.jpg",
  "29": "assets/banners/banner-029.jpg",

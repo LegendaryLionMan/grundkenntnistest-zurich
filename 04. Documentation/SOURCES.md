@@ -56,32 +56,87 @@ questions** (cards 55, 110, 289) come from this PDF; they are in
 | 350 questions + answer options | verbatim from `grundkenntnistest-fragen.pdf` | Canton of Zurich |
 | Background texts (`explain.js`) | to the same effect and lightly rephrased from `lernbroschuere.pdf`, plus short own sentences | City of Zurich / this project |
 | Answer images of the picture questions (cards 55, 110, 289) | from `grundkenntnistest-fragen.pdf` (`src/assets/source/`) | Canton of Zurich |
-| Substitute texts of the picture questions in `src/data/*.js` | **own** description, in the original there are only images; they are not displayed | this project |
+| Option text fields of the picture questions in `src/data/*.js` | **empty**: the original contains only images there. What the twelve images show is described in `src/img-desc.js` (own text, checked against the PDF) | this project |
 
 ### 2.1 Own sentences with source reference
 
-Four background texts contain own sentences (not from the study brochure).
-They were factually corrected or supplemented on 10.12.2026:
+Two background texts contain own sentences that were corrected on 10.12.2026 and
+are unchanged since:
 
 | Text | Card | Sentence | Reference |
 | :--- | :--- | :--- | :--- |
-| 85 | 321 | «Der Sage nach trafen sich dort drei Männer aus Uri, Schwyz und Unterwalden.» | Rütli-Schwur, HLS |
 | 105 | 269 | «Die höchste Bergspitze der Schweiz ist die Dufourspitze im Monte-Rosa-Massiv.» | Wikipedia, Brockhaus, HLS |
 | 106 | 273 | «Der Föhn ist ein trockener und warmer Südwind, der auf der Alpennordseite als Fallwind auftritt.» | DWD, MeteoSchweiz |
-| 58 | 175 (also 139, 145, 147, 239) | «Das ordentliche Rentenalter ist 65 Jahre (für Frauen gilt 2026 ein Referenzalter von 64 Jahren und 6 Monaten).» | BSV, fedlex (AHVG), ahv-iv.ch |
 
 - https://de.wikipedia.org/wiki/Dufourspitze
 - https://brockhaus.de/ecs/enzy/article/dufourspitze
 - https://hls-dhs-dss.ch/de/articles/008784/2005-11-07/
 - https://www.dwd.de/DE/service/lexikon/begriffe/F/Foehn.html
 - https://www.meteoschweiz.admin.ch/wetter/wetter-und-klima-von-a-bis-z/foehn.html
+
+### 2.2 Corrections and additions of 12.12.2026
+
+On 12.12.2026 the background texts of the cards below were rewritten, corrected or
+newly added (22 texts, five of them new). A sentence that comes from the study
+brochure names its page; every other sentence is an own sentence, checked against
+the official source named next to it. All pages were opened on 12.12.2026.
+
+| Text | Cards | Content | Source |
+| :--- | :--- | :--- | :--- |
+| 12 | 27, 28, 29, 30 | Stimm- und Wahlrecht ab 18 Jahren; wer wählen darf, darf auch abstimmen | ch.ch, Stimm- und Wahlrecht |
+| 35 | 182, 184, 189 | Heirat ab 18 Jahren und bei Urteilsfähigkeit, nicht unter nahen Verwandten, Ehe für alle | ch.ch, Heiraten in der Schweiz; ZGB Art. 94 |
+| 42 | 171 | Der Arbeitsvertrag regelt Rechte und Pflichten, unter anderem den Lohn | Lernbroschüre S. 33 (OR) |
+| 47 | 181 | 14 Wochen Mutterschaftsurlaub; 9 Monate AHV-versichert, davon mindestens 5 Monate erwerbstätig | BSV, EO bei Mutterschaft |
+| 50 | 173 | Own sentence: a Berufsbildungszentrum is a place where several offers of vocational education meet (the brochure does not use the term); the second sentence is from the brochure | Lernbroschüre S. 67; Kanton Zürich, Berufsfachschule und Berufsmaturitätsschule |
+| 54 | 135, 159 | Notfallnummern 117 Polizei, 118 Feuerwehr, 144 Sanitätsnotruf, 145 Vergiftungen | Lernbroschüre S. 35 |
+| 56 | 202, 204 | Sozialhilfe wird bei der Gemeinde beantragt | Lernbroschüre S. 59; Kanton Zürich, Sozialhilfe |
+| 58 | 139, 145, 147, 175, 239 | Referenzalter nach Jahrgang: 1961 bis 1963 liegen zwischen 64 und 65, ab Jahrgang 1964 gilt 65 | BSV, AHV 21; fedlex (AHVG); ahv-iv.ch |
+| 60 | 140 | BVG obligatorisch über der Eintrittsschwelle, der Sparprozess beginnt mit 25 Jahren | BSV, Altersvorsorge und berufliche Vorsorge |
+| 61 | 141 | Säule 3a steuerlich gefördert und gebunden, über 3b kann man jederzeit verfügen | BSV, Die dritte Säule |
+| 65 | 131, 146 | Kinderzulage im Kanton Zürich seit 1. Januar 2025: 215 Franken bis zum 12. Geburtstag, danach 268 Franken (Stand Dezember 2026) | SVA Zürich, Familienzulagen |
+| 73 | 226 | Bundesbrief von Anfang August 1291; der Rütlischwur ist eine Legende | admin.ch, Bundesbrief von 1291 |
+| 85 | 321 | Das Rütli erinnert an das Bündnis von 1291; der Rütlischwur ist der Sage nach überliefert | admin.ch, Bundesbrief von 1291; HLS, Rütli |
+| 104 | 39, 323 | Bern ist Bundesstadt und erfüllt die Rolle einer Hauptstadt; eine formell bestimmte Hauptstadt gibt es nicht | EDA, Politisches System |
+| 119 | 103 | Die Organisation der Universität ist eine kantonale Aufgabe; die Universität Zürich trägt der Kanton, die ETH ist eine eidgenössische Hochschule, die älteste Universität ist Basel | Lernbroschüre S. 67; Kanton Zürich, Eigentümerstrategie UZH; ETH Zürich, Porträt |
+| 151 | 242, 336 | Wichtigster Handelspartner ist die EU; die Beziehungen sind in den Bilateralen Verträgen geregelt | Lernbroschüre S. 47; SECO, Europäische Union |
+| 167 | 110 | Das Wappen ist «von Silber und Blau schräg geteilt», Zürich führt es seit dem 14. Jahrhundert | Kanton Zürich, Über das Wappen und den Zürcher Löwen |
+| 202 (new) | 35 | Nationalrat 200 und Ständerat 46 Mitglieder, zusammen 246; das Volk wählt beide Räte | Lernbroschüre S. 17; parlament.ch, Ratsmitglieder |
+| 203 (new) | 165 | Kündigungsschutz während der Schwangerschaft und in den 16 Wochen nach der Geburt, erst nach der Probezeit | SECO, Häufige Fragen zur Kündigung; OR Art. 336c |
+| 204 (new) | 205 | Primarschule: Kanton und Gemeinden gemeinsam; der Kanton legt den Rahmen fest, die Gemeinden organisieren die Schulen | Lernbroschüre S. 59; Kanton Zürich, Organisation der Volksschule |
+| 205 (new) | 270 | Die Raumplanung schützt unverbauter Landschaften: die Landschaft wird geschont, das Baugebiet vom Nichtbaugebiet getrennt | Lernbroschüre S. 59; ARE, Natur und Landschaft; RPG Art. 1 und 3 |
+| 206 (new) | 312 | Allgemeiner Alarm: Radio hören oder Alertswiss, Anweisungen befolgen; beim Wasseralarm das gefährdete Gebiet sofort verlassen | Lernbroschüre S. 35; Alertswiss, Bei Gefahr richtig reagieren |
+
+- https://www.ch.ch/de/politisches-system/politische-rechte/stimm-und-wahlrecht/
+- https://www.ch.ch/de/familie-und-partnerschaft/heirat--konkubinat--partenariat/heiraten/
+- https://www.fedlex.admin.ch/eli/cc/24/233_245_233/de
+- https://www.bsv.admin.ch/de/eo-bei-mutterschaft
+- https://www.zh.ch/de/bildung/schulen/berufsfachschule.html
+- https://www.zh.ch/de/bildung/schulen/maturitaetsschule/berufsmaturitaetsschule.html
+- https://www.zh.ch/de/soziales/sozialhilfe.html
 - https://www.bsv.admin.ch/de/ahv-21
 - https://www.fedlex.admin.ch/eli/oc/2023/92/de
 - https://www.ahv-iv.ch/p/3.01.d
+- https://www.bsv.admin.ch/de/altersvorsorge-beruflichen-vorsorge
+- https://www.bsv.admin.ch/de/die-dritte-saeule
+- https://svazurich.ch/unsere-produkte/weitere-produkte/weitere-leistungen/familienzulagen/sinn-und-zweck.html
+- https://www.admin.ch/de/bundesbrief-von-1291
+- https://hls-dhs-dss.ch/de/articles/008794/2012-01-06/
+- https://www.aboutswitzerland.eda.admin.ch/de/politisches-system
+- https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2025/09/regierungsrat-definiert-eigentuemerstrategie-fuer-die-universitaet-zuerich-2025-2028.html
+- https://ethz.ch/de/die-eth-zuerich/portraet.html
+- https://www.seco.admin.ch/de/europaeische-union-eu
+- https://www.zh.ch/de/politik-staat/kanton/kantonale-verwaltung.html
+- https://www.parlament.ch/de/%C3%BCber-das-parlament/parlamentsportraet/ratsmitglieder
+- https://www.seco.admin.ch/de/faq-kuendigung
+- https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de
+- https://www.zh.ch/de/bildung/informationen-fuer-schulen/informationen-volksschule/volksschule-organisation.html
+- https://www.are.admin.ch/de/natur-und-landschaft
+- https://www.fedlex.admin.ch/eli/cc/1979/1573_1573_1573/de
+- https://www.alert.swiss/de/vorsorge/bei-gefahr-richtig-reagieren.html
 
-The addition to text 58 appears only in the background text. The answer on card
-175 («65 Jahre bei Frauen und Männern») stays verbatim as in
-`grundkenntnistest-fragen.pdf`.
+The additions appear only in the background texts. The answers of the cards stay
+verbatim as in `grundkenntnistest-fragen.pdf`, for example card 175 («65 Jahre bei
+Frauen und Männern»).
 
 ---
 
