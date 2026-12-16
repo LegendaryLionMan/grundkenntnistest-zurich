@@ -138,6 +138,7 @@ def format_finding(finding: dict[str, object]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Secret, private-key & hardcoded-path scanner")
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
+    parser.add_argument("-q", "--quiet", action="store_true", help="Suppress output when passing")
     args = parser.parse_args(argv)
 
     findings = scan_repo(args.root)
@@ -148,7 +149,8 @@ def main(argv: list[str] | None = None) -> int:
         print("The matched text is not shown: open each file at that line to review it.")
         return 1
 
-    print("SECURITY AUDIT PASSED: 0 secrets, private keys, or hardcoded user paths found.")
+    if not args.quiet:
+        print("SECURITY AUDIT PASSED: 0 secrets, private keys, or hardcoded user paths found.")
     return 0
 
 

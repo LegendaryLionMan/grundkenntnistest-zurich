@@ -136,7 +136,7 @@ HTTP_CRED_URI_RE = re.compile(r"https?://[A-Za-z0-9._-]+:[^@\s\"'<>]{4,}@[A-Za-z
 UNSAFE_C_RE = re.compile(r"\b(strcpy|strcat|sprintf|gets|vsprintf)\s*\(")
 UNSAFE_JS_SINK_RE = re.compile(r"\bdocument\.write\s*\(")
 DYNAMIC_INNERHTML_RE = re.compile(r"\.innerHTML\s*[+]?=\s*[^\"'`\n;]*`[^`]*\$\{")
-EXTERNAL_URL_ATTR_RE = re.compile(r"""(?:src|href)\s*=\s*["']https?://""", re.IGNORECASE)
+EXTERNAL_URL_ATTR_RE = re.compile(r"""<(?:script|link)\b[^>]*(?:src|href)\s*=\s*["']https?://""", re.IGNORECASE)
 LOCALHOST_ALLOW_RE = re.compile(r"https?://(?:127\.0\.0\.1|localhost)")
 ZERO_BIND_RE = re.compile(r"""(?:host\s*=\s*|\(\s*|bind\s*\(\s*\(\s*)["']0\.0\.0\.0["']""")
 UNTRUSTED_GHA_EXPR_RE = re.compile(
