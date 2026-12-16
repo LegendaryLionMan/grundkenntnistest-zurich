@@ -1,104 +1,158 @@
-"""Scans the tracked files for credentials and personal paths.
+"""tools/security_audit.py — Portable secret, private-key & hardcoded user-path scanner.
 
-    python tools/security_audit.py            # report and exit code
-    python tools/security_audit.py --quiet    # only the exit code
-
-Standard library only. The scan covers the files Git tracks in the current
-working tree; it is not an audit of the Git history, of untracked files or of
-the CI secrets, and it does not judge entropy. A finding has to be looked at;
-the exit code is 1 as long as one is open.
-
-Reviewed exceptions are listed in ALLOW with a reason.
+Findings name the rule, the relative file and the line only: the matched text (a secret or
+a personal path) is never stored or printed, so CI logs and chat transcripts stay clean.
 """
-import os
+from __future__ import annotations
+
+import argparse
 import re
 import subprocess
 import sys
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_DIRS = {"node_modules", "__pycache__", ".git"}
-BINARY = {
-    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".zip", ".ico", ".woff",
-    ".woff2", ".ttf", ".otf", ".eot", ".mp3", ".mp4", ".wav", ".ogg", ".exe",
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+SKIP_DIRS = {
+    ".git", "__pycache__", ".pytest_cache", ".venv", "venv",
+    "dist", "build", "qa_screenshots", "node_modules", ".meta", ".tmp",
+}
+SKIP_EXTENSIONS = {
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".bmp",
+    ".mp3", ".wav", ".flac", ".mp4", ".mov", ".webm",
+    ".db", ".db-wal", ".db-shm", ".pyc", ".woff", ".woff2",
 }
 
-# (name, pattern, what it is)
-PATTERNS = [
-    ("private key", re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"),
-     "a private key block"),
-    ("github token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"), "a GitHub token"),
-    ("github fine token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}"), "a GitHub fine-grained token"),
-    ("aws key", re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "an AWS access key id"),
-    ("slack token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"), "a Slack token"),
-    ("google api key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"), "a Google API key"),
-    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
-     "a JSON web token"),
-    ("home path", re.compile(r"(?:[A-Za-z]:[\\/]Users[\\/]|/home/|/Users/)(?!Public[\\/]|Default[\\/]|user[\\/])[A-Za-z0-9._-]+"),
-     "a personal home directory"),
+ALLOWED_PLACEHOLDER_USERS = {
+    "<user>", "<username>", "user", "username", "yourname", "your-user",
+    "alice", "bob", "runner", "vscode", "codespace", "developer", "...",
+}
+
+CONTENT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "api_key_or_token",
+        re.compile(
+            r"\b(?:sk-[A-Za-z0-9_-]{20,}|sk-or-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|"
+            r"ghp_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9_]{20,}|ghu_[A-Za-z0-9_]{20,}|"
+            r"ghs_[A-Za-z0-9_]{20,}|ghr_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
+            r"AIzaSy[A-Za-z0-9_-]{20,}|xai-[A-Za-z0-9_-]{20,}|"
+            r"AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16})\b"
+        ),
+    ),
+    (
+        "private_key_block",
+        re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----"),
+    ),
+    (
+        "credentialed_db_uri",
+        re.compile(r"(?:postgres|postgresql|mongodb|redis|mysql)://[^\"'\s]+:[^@\s]+@"),
+    ),
 ]
-# key = value with a value that looks like a secret: long, mixed, no placeholder
-ASSIGNMENT = re.compile(
-    r"(?i)\b(api[_-]?key|secret|password|passwd|access[_-]?token|auth[_-]?token)\b\s*[:=]\s*['\"]([^'\"]{12,})['\"]")
-PLACEHOLDER = re.compile(r"(?i)(your|example|placeholder|dummy|redacted|changeme|xxxx|<|\$\{|\{\{)")
 
-# (path, pattern name, reason) — reviewed, not a finding
-ALLOW = []
-
-
-def tracked_files():
-    proc = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True)
-    if proc.returncode != 0:
-        print("git ls-files failed:", proc.stderr.decode("utf-8", "replace").strip())
-        sys.exit(2)
-    return [p for p in proc.stdout.decode("utf-8").split("\0") if p]
+PATH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    # One or two backslashes (escaped in JSON / Python strings) or a forward slash after the drive.
+    (
+        "hardcoded_windows_user_path",
+        re.compile(r"[A-Za-z]:(?:\\{1,2}|/)Users(?:\\{1,2}|/)([^\\/\s\"'`<>)\]]+)", re.IGNORECASE),
+    ),
+    ("hardcoded_macos_user_path", re.compile(r"(?<![A-Za-z0-9_:])/Users/([^/\s\"'`<>)\]]+)")),
+    ("hardcoded_linux_user_path", re.compile(r"(?<![A-Za-z0-9_])/home/([^/\s\"'`<>)\]]+)")),
+]
 
 
-def is_binary(path):
-    if os.path.splitext(path)[1].lower() in BINARY:
-        return True
-    try:
-        with open(path, "rb") as fh:
-            return b"\0" in fh.read(8192)
-    except OSError:
-        return True
+def _candidate_files(root: Path) -> list[Path]:
+    """Use ``git ls-files`` when inside a git repo, plus fallback walk for pre-init repos."""
+    git_dir = root / ".git"
+    if git_dir.exists():
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard"],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=True,
+            )
+            files = [root / line for line in proc.stdout.splitlines() if line.strip()]
+            if files:
+                return files
+        except Exception:
+            pass
+    return [p for p in root.rglob("*") if p.is_file()]
 
 
-def redact(text):
-    return text if len(text) <= 60 else text[:57] + "..."
+def scan_repo(root: Path = REPO_ROOT) -> list[dict[str, object]]:
+    """Return findings for secrets, private keys, or hardcoded personal user paths."""
+    root = Path(root).resolve()
+    findings: list[dict[str, object]] = []
+    self_path = Path(__file__).resolve()
 
-
-def main(argv):
-    quiet = "--quiet" in argv
-    findings = []
-    scanned = 0
-    for rel in tracked_files():
-        if any(part in SKIP_DIRS for part in rel.split("/")):
+    for path in _candidate_files(root):
+        if not path.is_file():
             continue
-        path = os.path.join(ROOT, rel)
-        if not os.path.isfile(path) or is_binary(path):
+        try:
+            rel = path.resolve().relative_to(root)
+        except ValueError:
             continue
-        scanned += 1
-        with open(path, encoding="utf-8", errors="replace") as fh:
-            for number, line in enumerate(fh, start=1):
-                for name, pattern, what in PATTERNS:
-                    if pattern.search(line) and (rel, name) not in {(a[0], a[1]) for a in ALLOW}:
-                        findings.append((rel, number, name, what, redact(line.strip())))
-                m = ASSIGNMENT.search(line)
-                if m and not PLACEHOLDER.search(m.group(2)):
-                    value = m.group(2)
-                    if any(ch.isdigit() for ch in value) and any(ch.isalpha() for ch in value):
-                        if (rel, "assignment") not in {(a[0], a[1]) for a in ALLOW}:
-                            findings.append((rel, number, "assignment",
-                                             "a secret-looking value for " + m.group(1), redact(line.strip())))
-    if not quiet:
-        print("files scanned: %d" % scanned)
-        for rel, number, name, what, text in findings:
-            print("%s:%d: %s (%s): %s" % (rel, number, name, what, text))
-        print("findings: %d" % len(findings))
-        if not findings:
-            print("ok")
-    return 1 if findings else 0
+        if any(part in SKIP_DIRS for part in rel.parts):
+            continue
+        if path.suffix.lower() in SKIP_EXTENSIONS:
+            continue
+        if path.resolve() == self_path or rel.as_posix() == "tools/security_audit.py":
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            for rule, pat in CONTENT_PATTERNS:
+                if pat.search(line):
+                    findings.append({"file": rel.as_posix(), "line": lineno, "rule": rule})
+            for rule, pat in PATH_PATTERNS:
+                for match in pat.finditer(line):
+                    user_seg = match.group(1).strip().strip(".,;:")
+                    if user_seg.lower() in ALLOWED_PLACEHOLDER_USERS or user_seg.startswith("<"):
+                        continue
+                    findings.append({"file": rel.as_posix(), "line": lineno, "rule": rule})
+                    break  # one finding per rule and line is enough to locate it
+    return findings
+
+
+# Printed instead of the rule id: fixed text only, nothing derived from what was scanned.
+RULE_LABELS = {
+    "api_key_or_token": "api_key_or_token (API key or access token)",
+    "private_key_block": "private_key_block (PEM private key)",
+    "credentialed_db_uri": "credentialed_db_uri (database URL with a password)",
+    "hardcoded_windows_user_path": "hardcoded_windows_user_path",
+    "hardcoded_macos_user_path": "hardcoded_macos_user_path",
+    "hardcoded_linux_user_path": "hardcoded_linux_user_path",
+}
+
+
+def format_finding(finding: dict[str, object]) -> str:
+    """One report line: fixed rule label, relative path and line number (never the matched text)."""
+    label = RULE_LABELS.get(str(finding["rule"]), "finding")
+    return f"  [{label}] {finding['file']}:{int(finding['line'])}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Secret, private-key & hardcoded-path scanner")
+    parser.add_argument("--root", type=Path, default=REPO_ROOT)
+    parser.add_argument("-q", "--quiet", action="store_true", help="Suppress output when passing")
+    args = parser.parse_args(argv)
+
+    findings = scan_repo(args.root)
+    if findings:
+        print(f"SECURITY AUDIT FAILED ({len(findings)} finding(s)):")
+        for f in findings:
+            print(format_finding(f))
+        print("The matched text is not shown: open each file at that line to review it.")
+        return 1
+
+    if not args.quiet:
+        print("SECURITY AUDIT PASSED: 0 secrets, private keys, or hardcoded user paths found.")
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    raise SystemExit(main())

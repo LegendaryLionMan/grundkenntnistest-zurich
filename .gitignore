@@ -1,11 +1,41 @@
 # Laufzeitdateien der lokalen Agenten-Umgebung (stehen nie im Repository)
 .minimax/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kdbx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+credentials.json
+credentials.*.json
+*service-account*.json
+secrets.json
+secrets.yaml
+secrets.yml
+token.json
+.pypirc
+.npmrc
 
 # Lokale Kopien alter Staende (nur lokal, stehen nie im Repository)
 _OLD/
 
 # Vom Build erzeugter Ordner fuer GitHub Pages (tools/build-quiz.py --site)
 site/
+dist/
+.tmp/
+.meta/
+.venv/
+*.log
+*.db
+*.sqlite
+*.sqlite3
 
 # Betriebssystem
 .~lock.*#

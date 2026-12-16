@@ -23,7 +23,9 @@ runs:
 
     - name: Scan the tracked files for credentials and personal paths
       shell: bash
-      run: python tools/security_audit.py
+      run: |
+        python tools/security_audit.py
+        python tools/security_gate.py --profile webapp --offline --fail-on high
 
     - name: Check the syntax of the scripts
       shell: bash
