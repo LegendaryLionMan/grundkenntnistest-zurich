@@ -8,14 +8,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -62,12 +62,56 @@ jobs:
         # src/data and src/explain.js, so a PDF from an older revision fails here.
         uses: ./.github/actions/validate
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: notes.md
+          retention-days: 7
+
+  security-gate:
+    needs: validate
+    uses: ./.github/workflows/security-scan.yml
+    with:
+      profile: webapp
+      fail_on: high
+      upload_sbom: true
+
+  publish:
+    needs: [validate, security-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: .tmp/release-notes
+      - uses: actions/download-artifact@v8
+        with:
+          name: security-report
+          path: .tmp/release-security
+      - uses: actions/download-artifact@v8
+        with:
+          name: sbom
+          path: .tmp/release-sbom
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf"
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cp .tmp/release-security/SECURITY-REPORT.md ".tmp/SECURITY-REPORT-$GITHUB_REF_NAME.md"
+          cp .tmp/release-sbom/sbom.cdx.json ".tmp/sbom-$GITHUB_REF_NAME.cdx.json"
           gh release create "$GITHUB_REF_NAME" \
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
-            --notes-file notes.md \
-            print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
+            --notes-file .tmp/release-notes/notes.md \
+            print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf \
+            ".tmp/SECURITY-REPORT-$GITHUB_REF_NAME.md" \
+            ".tmp/sbom-$GITHUB_REF_NAME.cdx.json"
