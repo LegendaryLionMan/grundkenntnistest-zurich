@@ -6,11 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [v1.2.5] - 2026-12-17
+
 ### Added
 - **Documentation quality gate & writing guides**: added [`04. Documentation/WRITING-GUIDE.md`](04.%20Documentation/WRITING-GUIDE.md), [`VISUAL-GUIDE.md`](04.%20Documentation/VISUAL-GUIDE.md), [`GLOSSARY.md`](04.%20Documentation/GLOSSARY.md), `tools/check_documentation.py`, and `03. Testing/test_documentation.py`, wired into `.github/actions/validate`.
 
 ### Security
 - **Release & gate hardening**: synced `tools/auto_release.py`, `tools/security_gate.py`, `tools/deps_check.py`, `.github/workflows/{auto-release,deps-check,security-scan}.yml`, and tag-SHA pinned `.github/workflows/release.yml`.
+
+### Pull requests
+- chore: adopt documentation quality gate and release security hardening (#13)
 
 ## [v1.2.4] - 2026-12-16
 
