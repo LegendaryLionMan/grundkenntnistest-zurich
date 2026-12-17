@@ -32,7 +32,7 @@ go-live. The code still lives in `src/` and `tools/`.
 | `01. Planning/` | open ideas |
 | `02. Implementation/` | module map |
 | `03. Testing/` | test procedures and known defects |
-| `04. Documentation/` | technical notes, manual, sources, structure, skills, README banner |
+| `04. Documentation/` | technical notes, manual, sources, structure, writing/visual/glossary guides, skills, README banner |
 | `05. Go-Live/` | procedure for a release |
 
 ## Rules

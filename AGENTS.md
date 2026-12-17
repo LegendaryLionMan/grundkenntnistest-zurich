@@ -49,6 +49,10 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
    `contrast-fix.css`, `pdfchk.txt`), drafts, test scripts and browser profiles go to
    `tools/.demo/`. The root holds only the files of the structure policy. Whoever creates
    a file somewhere else moves or removes it in the same step.
+8. **Clear docs & accessible visuals.** Follow [`04. Documentation/WRITING-GUIDE.md`](04.%20Documentation/WRITING-GUIDE.md),
+   [`VISUAL-GUIDE.md`](04.%20Documentation/VISUAL-GUIDE.md), and [`GLOSSARY.md`](04.%20Documentation/GLOSSARY.md).
+   Run `python tools/check_documentation.py` (blocking) and `--advisory` (non-blocking review tips) plus
+   `python tools/security_gate.py --profile webapp --offline --fail-on high` before commits.
 
 ## Layout you need to know
 

@@ -44,6 +44,12 @@ runs:
       shell: bash
       run: python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf tools/.demo/pdfchk.txt
 
+    - name: Run documentation quality & readability checks
+      shell: bash
+      run: |
+        python tools/check_documentation.py
+        python tools/check_documentation.py --advisory >> "$GITHUB_STEP_SUMMARY" || true
+
     - name: Run the tracked tests
       # The browser test of the official round skips itself: no Playwright here.
       shell: bash

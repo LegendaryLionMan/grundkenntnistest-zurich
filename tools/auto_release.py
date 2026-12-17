@@ -277,16 +277,35 @@ def tag_exists(tag: str) -> bool:
     return found.returncode == 0
 
 
+def pending_release_info(repo: str, cfg: dict) -> tuple[str | None, str | None]:
+    """Return ``(version, commit_sha)`` of the newest untagged release merge since the last release tag."""
+    tags = _run("git", "tag", "--merged", "HEAD", "--list", f"{cfg['tag_prefix']}*").splitlines()
+    current = read_version(cfg)
+    last_tag = last_release_tag(tags, current, cfg["tag_prefix"])
+    if last_tag:
+        shas = _run("git", "rev-list", "--first-parent", f"{last_tag}..HEAD").split()
+    else:
+        limit = int(cfg.get("first_release_scan", DEFAULTS["first_release_scan"]))
+        shas = _run("git", "rev-list", "--first-parent", f"--max-count={min(limit, 50)}", "HEAD").split()
+
+    for sha in shas:
+        version = release_version_of(_pulls_of(repo, sha, cfg["branch"]))
+        if version is None:
+            continue
+        tagged = subprocess.run(
+            ["git", "rev-parse", "-q", "--verify", f"refs/tags/{cfg['tag_prefix']}{version}"],
+            cwd=REPO_ROOT, capture_output=True, text=True,
+        )
+        if tagged.returncode != 0:
+            return version, sha
+        return None, None
+    return None, None
+
+
 def pending_release(repo: str, cfg: dict) -> str | None:
-    """Version of a release merge on HEAD that has no tag yet (a run interrupted after the merge)."""
-    version = release_version_of(_pulls_of(repo, "HEAD", cfg["branch"]))
-    if version is None:
-        return None
-    tagged = subprocess.run(
-        ["git", "rev-parse", "-q", "--verify", f"refs/tags/{cfg['tag_prefix']}{version}"],
-        cwd=REPO_ROOT, capture_output=True, text=True,
-    )
-    return None if tagged.returncode == 0 else version
+    """Version of an untagged release merge reachable on the default branch."""
+    version, _sha = pending_release_info(repo, cfg)
+    return version
 
 
 # --------------------------------------------------------------------------- commands
@@ -295,10 +314,18 @@ def cmd_prepare(args: argparse.Namespace) -> int:
     old = read_version(cfg)
     tag, prs = merged_prs_since_last_tag(args.repo, cfg, old)
     bump = decide_bump(len(prs), args.bump, cfg["minor_threshold"])
-    pending = pending_release(args.repo, cfg)
+    pending, pending_commit = pending_release_info(args.repo, cfg)
     if pending:
         bump = None  # finish the interrupted release (tag + publish) before starting a new one
-    plan = {"last_tag": tag, "prs": prs, "bump": bump, "from": old, "pending_tag": pending, "version": None}
+    plan = {
+        "last_tag": tag,
+        "prs": prs,
+        "bump": bump,
+        "from": old,
+        "pending_tag": pending,
+        "pending_commit": pending_commit,
+        "version": None,
+    }
     if bump is not None:
         new = next_version(old, bump)
         if tag_exists(f"{cfg['tag_prefix']}{new}"):
