@@ -40,7 +40,8 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
    Otherwise the lines drift apart on the front and the back. `tools/check-align.mjs`
    checks this. The autofit measures the **glyphs** of a text box (`INK` in `deck.js`),
    not the inline content area of the font: a tight line-height must not shrink text
-   that has room. `tools/check-cards.mjs` uses the same measurement.
+   that has room. `tools/check-cards.mjs` uses the same measurement. `gkt align` and
+   `gkt cards` (Rust) run both checks without Node and print the same report.
 6. **Do not introduce dependencies.** No npm package, no bundler, no framework. The card
    page and the quiz must stay pages that open with a double click. `tools/build-quiz.py`
    assembles the published web versions from the same files. The Rust workspace in
@@ -114,6 +115,13 @@ All `tools/*.mjs` need a **Chrome with remote debugging on port 9222** (`CDP_POR
 overrides it); `tools/check-wasm.mjs` runs in plain Node and needs no browser.
 `tools/*.py` need Python 3 with `pymupdf`, `sheet.py` and
 `tools/make-web-banners.py` additionally Pillow.
+
+The two browser checks exist twice: `tools/check-cards.mjs` and `tools/check-align.mjs`
+(Node) and `gkt cards` and `gkt align` (Rust, in `rust/crates/gkt-cli`). They read the
+same variables (`CDP_PORT`, `VL`, `N`, `REPORT_ONLY`), drive the same Chrome over the
+DevTools protocol and print the same report; the Rust tools need no Node. The
+measurement itself stays JavaScript (`rust/crates/gkt-cli/js/`), because only the
+browser knows the layout.
 
 After producing a new print PDF always run `tools/pdfchk.py`. It checks 702 pages, the
 format of every page (69.5 x 94.9 mm), the order (instruction card, 350 fronts, 350

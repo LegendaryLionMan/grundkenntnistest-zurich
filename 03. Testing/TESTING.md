@@ -34,6 +34,14 @@ node tools/check-cards.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.htm
 node tools/check-align.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.html
 ```
 
+The same two checks run without Node; they read the same variables and print the
+same report:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- cards file:///C:/dev/grundkenntnistest-zurich/src/index.html
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- align file:///C:/dev/grundkenntnistest-zurich/src/index.html
+```
+
 - `check-cards.mjs` reports card faces and inner boxes whose content overflows
   the text area (height and width). `N=350` checks the whole set,
   `VL=58,0,31` checks several directions. The tool waits until the requested
@@ -191,6 +199,11 @@ Two native tools repeat checks of the Python and Node tools with the same output
 cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- verify
 cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- content
 ```
+
+`gkt cards` and `gkt align` repeat the two browser checks (see *Layout* above). They
+speak the DevTools protocol themselves — HTTP for the target list, a WebSocket for the
+commands — so they need no Node; the transport is covered by the tests in
+`rust/crates/gkt-cli/tests/browser.rs`, which run against a fake browser.
 
 ## Quiz app
 

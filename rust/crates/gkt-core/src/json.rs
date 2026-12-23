@@ -259,6 +259,90 @@ pub fn to_string(value: &Value) -> String {
     out
 }
 
+/// Serialises a value as indented JSON, like
+/// `JSON.stringify(value, null, indent)` in the browser.
+///
+/// One entry per line, `": "` between a key and its value, empty objects and
+/// arrays stay on one line (`{}`, `[]`). Keys keep their order and the numbers
+/// and strings are written exactly as in [`to_string`]. The writer uses an
+/// explicit stack, so even deeply nested values cannot overflow the call stack.
+pub fn to_string_pretty(value: &Value, indent: usize) -> String {
+    let mut out = String::new();
+    let mut stack = vec![PrettyTask::Value(value, 0)];
+    while let Some(task) = stack.pop() {
+        match task {
+            PrettyTask::Value(Value::Null, _) => out.push_str("null"),
+            PrettyTask::Value(Value::Bool(true), _) => out.push_str("true"),
+            PrettyTask::Value(Value::Bool(false), _) => out.push_str("false"),
+            PrettyTask::Value(Value::Number(number), _) => write_number(*number, &mut out),
+            PrettyTask::Value(Value::String(text), _) => write_string(text, &mut out),
+            PrettyTask::Value(Value::Array(items), depth) => {
+                if items.is_empty() {
+                    out.push_str("[]");
+                    continue;
+                }
+                out.push('[');
+                let child = depth + 1;
+                stack.push(PrettyTask::Close("]", depth));
+                for (index, item) in items.iter().enumerate().rev() {
+                    stack.push(PrettyTask::Value(item, child));
+                    stack.push(PrettyTask::Break {
+                        comma: index > 0,
+                        depth: child,
+                    });
+                }
+            }
+            PrettyTask::Value(Value::Object(entries), depth) => {
+                if entries.is_empty() {
+                    out.push_str("{}");
+                    continue;
+                }
+                out.push('{');
+                let child = depth + 1;
+                stack.push(PrettyTask::Close("}", depth));
+                for (index, (key, item)) in entries.iter().enumerate().rev() {
+                    stack.push(PrettyTask::Value(item, child));
+                    stack.push(PrettyTask::Key(key));
+                    stack.push(PrettyTask::Break {
+                        comma: index > 0,
+                        depth: child,
+                    });
+                }
+            }
+            PrettyTask::Key(key) => {
+                write_string(key, &mut out);
+                out.push_str(": ");
+            }
+            PrettyTask::Break { comma, depth } => {
+                if comma {
+                    out.push(',');
+                }
+                out.push('\n');
+                push_indent(&mut out, depth, indent);
+            }
+            PrettyTask::Close(text, depth) => {
+                out.push('\n');
+                push_indent(&mut out, depth, indent);
+                out.push_str(text);
+            }
+        }
+    }
+    out
+}
+
+fn push_indent(out: &mut String, depth: usize, indent: usize) {
+    for _ in 0..depth * indent {
+        out.push(' ');
+    }
+}
+
+enum PrettyTask<'a> {
+    Value(&'a Value, usize),
+    Key(&'a str),
+    Break { comma: bool, depth: usize },
+    Close(&'static str, usize),
+}
+
 enum Task<'a> {
     Value(&'a Value),
     Key(&'a str),

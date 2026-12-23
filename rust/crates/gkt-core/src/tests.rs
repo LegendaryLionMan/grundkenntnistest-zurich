@@ -682,6 +682,65 @@ fn json_writer_handles_deeply_nested_values_without_recursion() {
 }
 
 #[test]
+fn json_pretty_writer_matches_javascript_stringify() {
+    let value = Value::Object(vec![
+        ("v".to_string(), Value::String("58".to_string())),
+        ("ready".to_string(), Value::Bool(true)),
+        ("total".to_string(), Value::Number(350.0)),
+        (
+            "bad".to_string(),
+            Value::Array(vec![Value::Object(vec![
+                ("i".to_string(), Value::Number(1.0)),
+                ("why".to_string(), Value::String("no back side".to_string())),
+            ])]),
+        ),
+        ("overflow".to_string(), Value::Array(vec![])),
+        ("backBg".to_string(), Value::Null),
+    ]);
+    let expected = "{\n \"v\": \"58\",\n \"ready\": true,\n \"total\": 350,\n \"bad\": [\n  {\n   \"i\": 1,\n   \"why\": \"no back side\"\n  }\n ],\n \"overflow\": [],\n \"backBg\": null\n}";
+    assert_eq!(json::to_string_pretty(&value, 1), expected);
+    // The indented text is the same document as the compact one.
+    assert_eq!(
+        json::parse(&json::to_string_pretty(&value, 1)),
+        Ok(value.clone())
+    );
+}
+
+#[test]
+fn json_pretty_writer_keeps_empty_containers_and_scalars_inline() {
+    assert_eq!(json::to_string_pretty(&Value::Object(vec![]), 1), "{}");
+    assert_eq!(json::to_string_pretty(&Value::Array(vec![]), 1), "[]");
+    assert_eq!(json::to_string_pretty(&Value::Number(0.5), 1), "0.5");
+    assert_eq!(
+        json::to_string_pretty(&Value::String("x".to_string()), 1),
+        "\"x\""
+    );
+    assert_eq!(
+        json::to_string_pretty(
+            &Value::Array(vec![Value::Number(1.0), Value::Number(2.0)]),
+            1
+        ),
+        "[\n 1,\n 2\n]"
+    );
+    // A zero indent still breaks the lines, it only drops the spaces.
+    assert_eq!(
+        json::to_string_pretty(&Value::Array(vec![Value::Number(1.0)]), 0),
+        "[\n1\n]"
+    );
+}
+
+#[test]
+fn json_pretty_writer_handles_deeply_nested_values_without_recursion() {
+    let mut value = Value::Number(1.0);
+    for _ in 0..5_000 {
+        value = Value::Array(vec![value]);
+    }
+    let text = json::to_string_pretty(&value, 1);
+    assert!(text.starts_with("[\n [\n"));
+    assert!(text.ends_with("\n]"));
+}
+
+#[test]
 fn json_rejects_malformed_input_without_panicking() {
     let malformed = [
         "{",

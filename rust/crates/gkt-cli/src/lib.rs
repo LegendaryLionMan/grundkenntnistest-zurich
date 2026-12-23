@@ -8,15 +8,24 @@
 //! * [`content`] checks the background texts, banners, answer images and
 //!   service worker precache list (the native equivalent of
 //!   `tools/check-content.mjs`).
+//! * [`ws`] and [`cdp`] speak the DevTools protocol of a Chrome with remote
+//!   debugging, so that the browser checks run without Node.
 //!
 //! Everything is built with the Rust standard library only. The card data stays
 //! verbatim: no text is trimmed, sorted or normalised for comparison.
 
 #![forbid(unsafe_code)]
 
+pub mod align;
+pub mod base64;
+pub mod cards;
+pub mod cdp;
 pub mod cli;
 pub mod content;
 pub mod deck;
+pub mod page;
+pub mod sha1;
 pub mod sha256;
 pub mod text;
 pub mod verify;
+pub mod ws;

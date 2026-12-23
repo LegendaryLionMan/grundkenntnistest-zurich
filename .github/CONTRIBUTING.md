@@ -29,6 +29,10 @@ python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.
 node tools/check-cards.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.html
 node tools/check-align.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.html
 
+# The same two checks without Node (Rust, standard library only)
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- cards file:///C:/dev/grundkenntnistest-zurich/src/index.html
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- align file:///C:/dev/grundkenntnistest-zurich/src/index.html
+
 # After every new print PDF
 python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
 ```

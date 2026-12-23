@@ -1,11 +1,12 @@
-//! Native command line tools of the project: `gkt verify` and `gkt content`.
+//! Native command line tools of the project: `gkt verify`, `gkt content`,
+//! `gkt cards` and `gkt align`.
 
 #![forbid(unsafe_code)]
 
 use std::io::Write;
 
 use gkt_cli::cli::{self, Command};
-use gkt_cli::{content, verify};
+use gkt_cli::{align, cards, content, verify};
 
 fn main() {
     std::process::exit(run());
@@ -40,6 +41,38 @@ fn run() -> i32 {
             }
             Err(message) => {
                 eprintln!("gkt content: {message}");
+                1
+            }
+        },
+        Ok(Command::Cards(options)) => match cards::check(&options) {
+            Ok(report) => {
+                println!("{}", report.render());
+                if report.findings > 0 && !options.report_only {
+                    let _ = std::io::stdout().flush();
+                    eprintln!("{}", report.message());
+                }
+                report.exit_code(options.report_only)
+            }
+            Err(message) => {
+                eprintln!("gkt cards: {message}");
+                1
+            }
+        },
+        Ok(Command::Align(options)) => match align::check(&options) {
+            Ok(report) => {
+                println!("{}", report.render());
+                if let Err(message) = report.write(&options.out) {
+                    eprintln!("gkt align: {message}");
+                    return 1;
+                }
+                if report.findings > 0 && !options.report_only {
+                    let _ = std::io::stdout().flush();
+                    eprintln!("{}", report.message());
+                }
+                report.exit_code(options.report_only)
+            }
+            Err(message) => {
+                eprintln!("gkt align: {message}");
                 1
             }
         },
