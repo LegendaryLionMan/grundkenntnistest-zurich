@@ -98,6 +98,10 @@ withholds the feedback: no right or wrong, no intermediate result, only the verd
 Both web versions are built by `tools/build-quiz.py` from `play/`, `src/`, `web/banners/` and
 `web/splash.webp`. After changing the quiz, run it again and commit `download/`.
 
+The quiz logic runs in Rust and is compiled to WebAssembly (`rust/`, `play/wasm.js`);
+the bridge to the browser is `play/host.js`. The page still opens with a double click,
+because the module travels inside the page as base64.
+
 ---
 
 ## Cards and printing
@@ -152,6 +156,7 @@ local. Older builds in `print/archive/` are design history — do not print them
 │   ├── data/               # 350 questions, 8 files by area
 │   └── assets/             # fonts, AI artwork, banners/ and source/ images
 ├── play/                   # quiz app: same data, multiple choice, session in memory only; manifest, service worker and icons for the published site
+├── rust/                   # Rust workspace (standard library only): quiz core, WebAssembly module, PDF reader, native tools
 ├── web/                    # web images of the quiz (generated, committed): banners/ at 800 px, splash.webp
 ├── download/               # the quiz as one self-contained file (generated, committed)
 ├── tools/                  # render, measure and check tools

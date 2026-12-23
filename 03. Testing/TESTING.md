@@ -159,6 +159,30 @@ choice can be changed until «Weiter» (by click and by key), that nothing is
 revealed, that the marking has no colour transition, and that only the last choice
 counts for the result.
 
+## Rust core of the quiz
+
+```powershell
+cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+cargo clippy --manifest-path rust/Cargo.toml --locked --workspace --all-targets -- -D warnings
+cargo test --manifest-path rust/Cargo.toml --locked --workspace
+cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm --target wasm32-unknown-unknown --profile wasm
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt-wasm
+```
+
+The toolchain needs the target `wasm32-unknown-unknown`. The tests cover the data set,
+the PDF reader, the quiz rules, the native tools and the generator of `play/wasm.js`.
+The quiz tests compare the rendered DOM with the eight snapshots in
+`rust/crates/gkt-quiz/tests/fixtures/`, taken from the JavaScript implementation before
+the port. The last command rewrites `play/wasm.js`; the CI fails when the committed file
+does not match the compiled module.
+
+Two native tools repeat checks of the Python and Node tools with the same output:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- verify
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- content
+```
+
 ## Quiz app
 
 `03. Testing/test_quiz_official.py` is the tracked browser test of the quiz (see
@@ -184,6 +208,8 @@ in the release:
 - Syntax of `src/deck.js`, `src/explain.js`, `src/banners.js`,
   `src/data/*.js`, `tools/*.mjs` and `play/*.js` with `node --check`
 - Background texts and banners with `tools/check-content.mjs`
+- the Rust workspace with `cargo fmt --check`, `cargo clippy -D warnings` and
+  `cargo test`, and that `play/wasm.js` matches the compiled module
 - the print PDF with `tools/pdfchk.py`
 - the tracked tests with `python -m pytest -q "03. Testing"`; the browser test
   skips itself

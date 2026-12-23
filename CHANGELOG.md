@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Rust core of the quiz** (`rust/`): the rules, the session state and the views of the quiz run in Rust (`gkt-core`, `gkt-quiz`) and are compiled to WebAssembly (`gkt-wasm`). The workspace uses the standard library only, so the pages still open with a double click and nothing is downloaded.
+- **Native tools** (`gkt-cli`): `gkt verify` compares the card data with the original PDF and the approved answer images, `gkt content` repeats the background text and banner check, `gkt-wasm` embeds the compiled module into `play/wasm.js`.
+
+### Changed
+- **Quiz app**: `play/game.js` is replaced by `play/wasm.js` (the compiled module as base64, generated and committed) and `play/host.js` (the browser bridge). `play/sw.js` precaches both (cache `v4`), `tools/build-quiz.py` writes `window.QUIZ_ASSETS` before `host.js`. The single file and the site folder are rebuilt.
+- **CI**: `.github/actions/validate` checks the Rust workspace (format, lints, tests) and fails when `play/wasm.js` does not match the compiled module.
+
 ## [v1.2.5] - 2026-12-17
 
 ### Added
