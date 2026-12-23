@@ -14,6 +14,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Quiz app**: `play/game.js` is replaced by `play/wasm.js` (the compiled module as base64, generated and committed) and `play/host.js` (the browser bridge). `play/sw.js` precaches both (cache `v4`), `tools/build-quiz.py` writes `window.QUIZ_ASSETS` before `host.js`. The single file and the site folder are rebuilt.
 - **CI**: `.github/actions/validate` checks the Rust workspace (format, lints, tests) and fails when `play/wasm.js` behaves differently from a fresh build (`tools/check-wasm.mjs`).
 
+### Fixed
+- **`tools/check-align.mjs` with a single variant**: the tool always exited with 1, because the report of a single variant carries no `ready` field and the exit code read it from there. Readiness is now kept next to the results; the report keeps its documented shape.
+
 ## [v1.2.5] - 2026-12-17
 
 ### Added
