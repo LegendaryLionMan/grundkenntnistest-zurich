@@ -194,13 +194,20 @@ mod tests {
 
     #[test]
     fn verify_overrides_and_inline_values_are_supported() {
+        // An absolute path stays untouched; which spelling is absolute depends
+        // on the platform.
+        let absolute = if cfg!(windows) {
+            "C:\\tmp\\foo.pdf"
+        } else {
+            "/tmp/foo.pdf"
+        };
         let command = parse_args(args(&[
             "verify",
             "--deck=custom/deck",
             "--expect",
             "12",
             "--pdf",
-            "C:\\tmp\\foo.pdf",
+            absolute,
             "--images",
             "imgs",
             "--image-hashes=hashes.txt",
@@ -211,7 +218,7 @@ mod tests {
         };
         assert_eq!(options.deck, Path::new(".").join("custom/deck"));
         assert_eq!(options.expect, 12);
-        assert_eq!(options.pdf, PathBuf::from("C:\\tmp\\foo.pdf"));
+        assert_eq!(options.pdf, PathBuf::from(absolute));
         assert_eq!(options.images, Some(Path::new(".").join("imgs")));
         assert_eq!(
             options.image_hashes,

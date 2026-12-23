@@ -12,7 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - **Quiz app**: `play/game.js` is replaced by `play/wasm.js` (the compiled module as base64, generated and committed) and `play/host.js` (the browser bridge). `play/sw.js` precaches both (cache `v4`), `tools/build-quiz.py` writes `window.QUIZ_ASSETS` before `host.js`. The single file and the site folder are rebuilt.
-- **CI**: `.github/actions/validate` checks the Rust workspace (format, lints, tests) and fails when `play/wasm.js` does not match the compiled module.
+- **CI**: `.github/actions/validate` checks the Rust workspace (format, lints, tests) and fails when `play/wasm.js` behaves differently from a fresh build (`tools/check-wasm.mjs`).
 
 ## [v1.2.5] - 2026-12-17
 

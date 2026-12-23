@@ -173,8 +173,17 @@ The toolchain needs the target `wasm32-unknown-unknown`. The tests cover the dat
 the PDF reader, the quiz rules, the native tools and the generator of `play/wasm.js`.
 The quiz tests compare the rendered DOM with the eight snapshots in
 `rust/crates/gkt-quiz/tests/fixtures/`, taken from the JavaScript implementation before
-the port. The last command rewrites `play/wasm.js`; the CI fails when the committed file
-does not match the compiled module.
+the port. The last command rewrites `play/wasm.js`.
+
+`play/wasm.js` is committed, so it can go stale. `tools/check-wasm.mjs` compares it with
+a fresh build: both modules run the same events against a recording host and must issue
+the same commands. It compares behaviour, not bytes, because another Rust version
+compiles the same sources to other bytes.
+
+```powershell
+cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm --target wasm32-unknown-unknown --profile wasm
+node tools/check-wasm.mjs
+```
 
 Two native tools repeat checks of the Python and Node tools with the same output:
 
@@ -209,7 +218,8 @@ in the release:
   `src/data/*.js`, `tools/*.mjs` and `play/*.js` with `node --check`
 - Background texts and banners with `tools/check-content.mjs`
 - the Rust workspace with `cargo fmt --check`, `cargo clippy -D warnings` and
-  `cargo test`, and that `play/wasm.js` matches the compiled module
+  `cargo test`, and that `play/wasm.js` behaves like the compiled module
+  (`tools/check-wasm.mjs`)
 - the print PDF with `tools/pdfchk.py`
 - the tracked tests with `python -m pytest -q "03. Testing"`; the browser test
   skips itself

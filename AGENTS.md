@@ -111,7 +111,8 @@ text there; `src/img-desc.js` holds what the twelve images show.
 ## Tools
 
 All `tools/*.mjs` need a **Chrome with remote debugging on port 9222** (`CDP_PORT`
-overrides it). `tools/*.py` need Python 3 with `pymupdf`, `sheet.py` and
+overrides it); `tools/check-wasm.mjs` runs in plain Node and needs no browser.
+`tools/*.py` need Python 3 with `pymupdf`, `sheet.py` and
 `tools/make-web-banners.py` additionally Pillow.
 
 After producing a new print PDF always run `tools/pdfchk.py`. It checks 702 pages, the
@@ -152,7 +153,7 @@ The quiz logic lives in `rust/`: `play/index.html` loads `wasm.js` (the compiled
 as base64, written by `gkt-wasm`) and `host.js` (the browser bridge: DOM, events, timers,
 images). `play/` holds no game logic any more. After a change in `rust/` run the checks
 of `03. Testing/TESTING.md` and regenerate `play/wasm.js`; the CI fails when the
-committed file does not match the compiled module.
+committed module behaves differently from a fresh build (`tools/check-wasm.mjs`).
 
 `play/manifest.webmanifest`, `play/sw.js` and the icons in `play/assets/` make the
 published site installable as an app and usable offline; `tools/render-icons.mjs` renders

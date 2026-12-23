@@ -48,13 +48,13 @@ runs:
         cargo test --manifest-path rust/Cargo.toml --locked --workspace
 
     - name: Check that play/wasm.js matches the compiled module
+      # Behaviour, not bytes: another Rust version compiles the same sources to
+      # other bytes, while the published pages depend on what the module does.
       shell: bash
       run: |
         cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm \
           --target wasm32-unknown-unknown --profile wasm
-        cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt-wasm \
-          -- --out "$RUNNER_TEMP/wasm.js"
-        diff -u play/wasm.js "$RUNNER_TEMP/wasm.js"
+        node tools/check-wasm.mjs
 
     - name: Check the print PDF
       # pdfchk.py compares the content of the PDF with src/data and src/explain.js,

@@ -84,6 +84,7 @@ it). `tools/*.py` need Python 3 with `pymupdf`, some additionally Pillow.
 | `pdfchk.py` | check page count, format and card numbers of a PDF |
 | `check-cards.mjs` | check overflow of the card faces and inner boxes (`N=350` for the whole set) |
 | `check-content.mjs` | check background texts and banner files without a browser |
+| `check-wasm.mjs` | compare the committed quiz module `play/wasm.js` with a fresh build: both run the same events against a recording host and must issue the same commands (Node, no browser) |
 | `build-pages.py` | generate `play/pages.js` from the original question catalogue |
 | `check-align.mjs` | check the height of header and footer on both sides (`VL`, `N`) |
 | `contrast-check.mjs` | measure the text contrast of every text element of a direction on the rendered pixels, report invisible characters, write correction rules |
