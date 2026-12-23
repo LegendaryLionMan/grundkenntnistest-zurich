@@ -38,6 +38,24 @@ runs:
       shell: bash
       run: node tools/check-content.mjs
 
+    - name: Check the Rust core of the quiz
+      # The workspace uses the standard library only, so nothing is downloaded.
+      shell: bash
+      run: |
+        rustup target add wasm32-unknown-unknown
+        cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+        cargo clippy --manifest-path rust/Cargo.toml --locked --workspace --all-targets -- -D warnings
+        cargo test --manifest-path rust/Cargo.toml --locked --workspace
+
+    - name: Check that play/wasm.js matches the compiled module
+      shell: bash
+      run: |
+        cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm \
+          --target wasm32-unknown-unknown --profile wasm
+        cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt-wasm \
+          -- --out "$RUNNER_TEMP/wasm.js"
+        diff -u play/wasm.js "$RUNNER_TEMP/wasm.js"
+
     - name: Check the print PDF
       # pdfchk.py compares the content of the PDF with src/data and src/explain.js,
       # so a PDF from an older content revision fails here.
