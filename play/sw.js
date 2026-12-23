@@ -3,7 +3,7 @@
    and the twelve answer images of the picture questions are precached, the 350
    banners (20.8 MB) are cached the first time they are shown.
    Raise CACHE after a change to the shell, so that phones pick up the new files. */
-const CACHE = 'grundkenntnistest-zurich-v3';
+const CACHE = 'grundkenntnistest-zurich-v4';
 
 /* Only caches of this app are deleted or searched. Other apps on the same
    origin (other project pages of the same account) keep their caches, and
@@ -15,7 +15,8 @@ const SHELL = [
   'index.html',
   'manifest.webmanifest',
   'game.css',
-  'game.js',
+  'wasm.js',
+  'host.js',
   'pages.js',
   'explain.js',
   'banners.js',
