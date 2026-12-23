@@ -62,6 +62,13 @@ cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- align
 node tools/contrast-check.mjs file:///C:/dev/grundkenntnistest-zurich/src/index.html measure all
 ```
 
+The same measurement runs without Node; it reads the same variables, prints the same
+report and writes the same correction rules:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- contrast file:///C:/dev/grundkenntnistest-zurich/src/index.html measure all
+```
+
 The measurement is done on the rendered pixels: the card is photographed twice,
 once with and once without text. Where the two images differ, there is a glyph
 pixel; there the pixel of the second image counts as background. This way
@@ -200,10 +207,10 @@ cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- verif
 cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- content
 ```
 
-`gkt cards` and `gkt align` repeat the two browser checks (see *Layout* above). They
-speak the DevTools protocol themselves — HTTP for the target list, a WebSocket for the
-commands — so they need no Node; the transport is covered by the tests in
-`rust/crates/gkt-cli/tests/browser.rs`, which run against a fake browser.
+`gkt cards`, `gkt align` and `gkt contrast` repeat the three browser checks (see *Layout*
+and *Contrasts* above). They speak the DevTools protocol themselves — HTTP for the target
+list, a WebSocket for the commands — so they need no Node; the transport is covered by
+the tests in `rust/crates/gkt-cli/tests/browser.rs`, which run against a fake browser.
 
 ## Quiz app
 
@@ -228,7 +235,8 @@ in the release:
   images (Python 3.14, PyMuPDF)
 - credentials and personal paths with `tools/security_audit.py`
 - Syntax of `src/deck.js`, `src/explain.js`, `src/banners.js`,
-  `src/data/*.js`, `tools/*.mjs` and `play/*.js` with `node --check`
+  `src/data/*.js`, `tools/*.mjs`, `play/*.js` and `rust/crates/gkt-cli/js/*.js` with
+  `node --check`
 - Background texts and banners with `tools/check-content.mjs`
 - the Rust workspace with `cargo fmt --check`, `cargo clippy -D warnings` and
   `cargo test`, and that `play/wasm.js` behaves like the compiled module

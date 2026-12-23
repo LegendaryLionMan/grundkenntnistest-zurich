@@ -1,11 +1,13 @@
-//! The browser transport of `gkt cards` and `gkt align`, against a fake Chrome
-//! with remote debugging.
+//! The browser transport of `gkt cards`, `gkt align` and `gkt contrast`, against
+//! a fake Chrome with remote debugging.
 //!
 //! The fake browser answers by pattern: an expression that contains
 //! `data-fitted` is the question whether the page is fitted, one that contains
-//! `__inkOverflow` injects the measurement, and one that contains `maxDeltaHd`
-//! or `metricOverflow` is a measurement. Nothing is evaluated, so the tests can
-//! use a bare word as expression.
+//! `__inkOverflow` injects the measurement, one that contains `maxDeltaHd` or
+//! `metricOverflow` is a measurement of cards or alignment, one that contains
+//! `__ccEls` is the probe of the text positions and one that contains
+//! `willReadFrequently` is the pixel measurement of the contrasts. Nothing is
+//! evaluated, so the tests can use a bare word as expression.
 
 mod support;
 
@@ -16,6 +18,7 @@ use std::process::Output;
 use std::time::Duration;
 
 use gkt_cli::cdp::Session;
+use gkt_cli::contrast::{self, ContrastOptions};
 use gkt_cli::page;
 use gkt_core::json::{self, Value};
 
@@ -386,4 +389,189 @@ fn a_measurement_that_is_not_an_object_is_an_error() {
         "stderr: {}",
         stderr_of(&output)
     );
+}
+
+// ---------------------------------------------------------------------------
+// The contrast command against the fake browser
+// ---------------------------------------------------------------------------
+
+const CONTRAST_PROBE: &str = r#"{"items":[{"side":"front","sel":".q","groupSel":".q","text":"Frage","color":[120,130,140],"opacity":1,"ownOpacity":1,"size":16,"weight":400,"chars":[[1,2,3,4]],"subRects":[],"carriers":[{"rgb":[255,255,255],"sel":"","kind":"card"}],"inlineColor":false,"pseudo":"","groupAll":1,"groupText":1}],"cards":{"front":[10,20,300,400]}}"#;
+const CONTRAST_STATS: &str = r#"[{"ink":100,"invisible":0,"colours":[[255,255,255]],"hiddenColours":[],"samples":[[255,255,255]],"worst":{"ratio":3.910354872657235,"bg":[255,255,255]},"best":{"ratio":3.910354872657235,"bg":[255,255,255]}}]"#;
+
+fn contrast_scenario() -> Scenario {
+    let mut scenario = Scenario::page(measure_result("{}"));
+    scenario.probe = measure_result(CONTRAST_PROBE);
+    scenario.stats = measure_result(CONTRAST_STATS);
+    scenario.await_promise = true;
+    scenario
+}
+
+fn contrast_options(port: u16, variants: &[&str]) -> ContrastOptions {
+    ContrastOptions {
+        url: "file:///cards.html".to_string(),
+        port,
+        fix: false,
+        variants: variants
+            .iter()
+            .map(|variant| (*variant).to_string())
+            .collect(),
+        out: contrast::default_out(),
+        debug: false,
+        report_only: false,
+        ready_attempts: 2,
+    }
+}
+
+#[test]
+fn a_page_that_never_fits_is_reported() {
+    let mut scenario = Scenario::page(measure_result("{}"));
+    scenario.ready = vec![false];
+    let chrome = FakeChrome::start(scenario);
+    let mut session = connect(&chrome);
+    let ready =
+        page::open_fitted_with(&mut session, "file:///cards.html", "58", 6, 2).expect("open");
+    assert!(!ready);
+    session.close();
+}
+
+#[test]
+fn contrast_measures_a_variant_and_reports_the_findings() {
+    let chrome = FakeChrome::start(contrast_scenario());
+    let options = contrast_options(chrome.port, &["58"]);
+    let report = contrast::check(&options).expect("measurement");
+    assert_eq!(report.variants, 1);
+    assert_eq!(report.with_fix, 1);
+    assert_eq!(report.findings, 1);
+    assert_eq!(
+        report.lines,
+        vec!["v=58: 1 corrections\n  front .q  3.91 -> 4.65  [Text]  (Frage)".to_string()]
+    );
+    assert_eq!(
+        report.rules,
+        vec!["body[data-v=\"58\"] .card:not(.back):not(.rules) .q{ color:#727386; }".to_string()]
+    );
+    assert!(report.manual.is_empty());
+    assert_eq!(report.exit_code(false), 1);
+    assert_eq!(report.exit_code(true), 0);
+}
+
+#[test]
+fn contrast_measures_several_variants() {
+    let chrome = FakeChrome::start(contrast_scenario());
+    let options = contrast_options(chrome.port, &["58", "0"]);
+    let report = contrast::check(&options).expect("measurement");
+    assert_eq!(report.variants, 2);
+    assert_eq!(report.with_fix, 2);
+    assert_eq!(report.findings, 2);
+    assert_eq!(report.lines.len(), 2);
+    assert_eq!(
+        report.rules,
+        vec![
+            "body[data-v=\"58\"] .card:not(.back):not(.rules) .q{ color:#727386; }".to_string(),
+            "body:not([data-v]) .card:not(.back):not(.rules) .q{ color:#727386; }".to_string(),
+        ]
+    );
+}
+
+#[test]
+fn contrast_reports_a_variant_that_is_not_ready() {
+    let mut scenario = contrast_scenario();
+    scenario.ready = vec![false];
+    let chrome = FakeChrome::start(scenario);
+    let options = contrast_options(chrome.port, &["58"]);
+    let report = contrast::check(&options).expect("measurement");
+    assert_eq!(report.lines, vec!["v=58: NOT READY".to_string()]);
+    assert_eq!(report.findings, 0);
+    assert_eq!(report.with_fix, 0);
+    assert_eq!(report.variants, 1);
+    assert_eq!(report.exit_code(false), 0);
+}
+
+#[test]
+fn contrast_reports_a_variant_without_a_card() {
+    let mut scenario = contrast_scenario();
+    scenario.probe = measure_result("{\"items\":[],\"cards\":{}}");
+    let chrome = FakeChrome::start(scenario);
+    let options = contrast_options(chrome.port, &["58"]);
+    let report = contrast::check(&options).expect("measurement");
+    assert_eq!(report.lines, vec!["v=58: NO CARD".to_string()]);
+    assert_eq!(report.findings, 0);
+}
+
+#[test]
+fn contrast_fails_without_a_screenshot() {
+    let mut scenario = contrast_scenario();
+    scenario.screenshot = None;
+    let chrome = FakeChrome::start(scenario);
+    let options = contrast_options(chrome.port, &["58"]);
+    let error = contrast::check(&options).expect_err("no screenshot");
+    assert!(error.contains("screenshot"), "{error}");
+}
+
+#[test]
+fn contrast_prints_the_report_of_the_command() {
+    let chrome = FakeChrome::start(contrast_scenario());
+    let port = chrome.port.to_string();
+    let output = run_gkt(&[
+        "contrast",
+        "file:///cards.html",
+        "measure",
+        "58",
+        "--port",
+        &port,
+    ]);
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "stderr: {}",
+        stderr_of(&output)
+    );
+    let printed = stdout_of(&output);
+    assert!(
+        printed.starts_with("v=58: 1 corrections\n  front .q  3.91 -> 4.65  [Text]  (Frage)\n"),
+        "stdout: {printed}"
+    );
+    assert!(
+        printed.ends_with("\nVariants with corrections: 1 of 1\n"),
+        "stdout: {printed}"
+    );
+}
+
+#[test]
+fn contrast_writes_the_rules_in_the_mode_fix() {
+    let chrome = FakeChrome::start(contrast_scenario());
+    let port = chrome.port.to_string();
+    let dir = report_dir("contrast-fix");
+    let out = dir.join("rules").join("contrast-fix.css");
+    let output = run_gkt(&[
+        "contrast",
+        "file:///cards.html",
+        "fix",
+        "58",
+        out.to_str().expect("path"),
+        "--port",
+        &port,
+        "--report-only",
+    ]);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        stderr_of(&output)
+    );
+    let css = fs::read_to_string(&out).expect("the rules");
+    assert!(
+        css.starts_with("/* ---------- Contrast corrections (automatically generated)"),
+        "css: {css}"
+    );
+    assert!(
+        css.contains("body[data-v=\"58\"] .card:not(.back):not(.rules) .q{ color:#727386; }"),
+        "css: {css}"
+    );
+    let printed = stdout_of(&output);
+    assert!(
+        printed.contains(&format!("\nRules: 1 -> {}\n", out.display())),
+        "stdout: {printed}"
+    );
+    let _ = fs::remove_dir_all(&dir);
 }

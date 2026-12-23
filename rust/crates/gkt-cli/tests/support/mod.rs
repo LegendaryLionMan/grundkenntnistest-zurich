@@ -38,6 +38,15 @@ pub struct Scenario {
     pub measure: Value,
     /// The `result` of the injection of `window.__inkOverflow`.
     pub inject: Value,
+    /// The `result` of the probe of the text positions.
+    pub probe: Value,
+    /// The `result` of the pixel measurement.
+    pub stats: Value,
+    /// The `data` of a screenshot; `None` answers without data.
+    pub screenshot: Option<String>,
+    /// Answer with an error when the pixel measurement does not await its
+    /// promise.
+    pub await_promise: bool,
     /// Commands that answer with a protocol error.
     pub errors: Vec<String>,
     /// Send an event before the first answer.
@@ -59,6 +68,10 @@ impl Scenario {
             ready: vec![true],
             measure,
             inject: Value::Object(vec![("value".to_string(), Value::Null)]),
+            probe: measure_result("{\"items\":[],\"cards\":{}}"),
+            stats: measure_result("[]"),
+            screenshot: Some("iVBORw0KGgo=".to_string()),
+            await_promise: false,
             errors: Vec::new(),
             events: false,
             ping: false,
@@ -232,17 +245,27 @@ fn serve_websocket(mut stream: TcpStream, mut buffer: Vec<u8>, head: &str, scena
             }
         }
 
-        let answer = if scenario.errors.contains(&method) {
+        let missing_await = scenario.await_promise
+            && expression.contains("willReadFrequently")
+            && request
+                .get("params")
+                .and_then(|params| params.get("awaitPromise"))
+                .and_then(Value::as_bool)
+                != Some(true);
+
+        let answer = if scenario.errors.contains(&method) || missing_await {
+            let message = if missing_await {
+                format!("{method} was sent without awaitPromise")
+            } else {
+                format!("{method} is not available")
+            };
             json::to_string(&Value::Object(vec![
                 ("id".to_string(), Value::Number(id as f64)),
                 (
                     "error".to_string(),
                     Value::Object(vec![
                         ("code".to_string(), Value::Number(-32000.0)),
-                        (
-                            "message".to_string(),
-                            Value::String(format!("{method} is not available")),
-                        ),
+                        ("message".to_string(), Value::String(message)),
                     ]),
                 ),
             ]))
@@ -268,6 +291,14 @@ fn result_for(
     scenario: &Scenario,
     ready_index: &mut usize,
 ) -> Value {
+    if method == "Page.captureScreenshot" {
+        // The result of the command is the data itself, without a nested
+        // `result` like the one of `Runtime.evaluate`.
+        return match &scenario.screenshot {
+            Some(data) => Value::Object(vec![("data".to_string(), Value::String(data.clone()))]),
+            None => Value::Object(Vec::new()),
+        };
+    }
     if method != "Runtime.evaluate" {
         return Value::Object(Vec::new());
     }
@@ -285,6 +316,22 @@ fn result_for(
     }
     if expression.contains("__inkOverflow =") {
         return Value::Object(vec![("result".to_string(), scenario.inject.clone())]);
+    }
+    if expression.contains("__ccEls") {
+        return Value::Object(vec![("result".to_string(), scenario.probe.clone())]);
+    }
+    if expression.contains("willReadFrequently") {
+        let mut outer = vec![("result".to_string(), scenario.stats.clone())];
+        if scenario.exception {
+            outer.push((
+                "exceptionDetails".to_string(),
+                Value::Object(vec![(
+                    "text".to_string(),
+                    Value::String("Uncaught".to_string()),
+                )]),
+            ));
+        }
+        return Value::Object(outer);
     }
     if expression.contains("maxDeltaHd") || expression.contains("metricOverflow") {
         let mut outer = vec![("result".to_string(), scenario.measure.clone())];

@@ -30,7 +30,7 @@ runs:
     - name: Check the syntax of the scripts
       shell: bash
       run: |
-        for f in src/deck.js src/explain.js src/banners.js src/data/*.js tools/*.mjs play/*.js; do
+        for f in src/deck.js src/explain.js src/banners.js src/data/*.js tools/*.mjs play/*.js rust/crates/gkt-cli/js/*.js; do
           if [ -f "$f" ]; then node --check "$f"; fi
         done
 

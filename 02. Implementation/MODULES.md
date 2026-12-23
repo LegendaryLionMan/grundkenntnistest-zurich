@@ -48,7 +48,7 @@ testable without a browser: the core talks to the page through a `Host` trait.
 | `gkt-quiz` | rules, session state and views of the quiz (the port of the former `play/game.js`) |
 | `gkt-wasm` | browser bindings for `wasm32-unknown-unknown`: `alloc`, `dealloc`, `init`, `dispatch` |
 | `gkt-pdf` | PDF reader (xref, object streams, Flate and the other filters, ToUnicode text) used by the checks |
-| `gkt-cli` | native tools: `gkt verify`, `gkt content`, `gkt cards`, `gkt align` (the browser checks over the DevTools protocol; the measurement scripts are in `crates/gkt-cli/js/`), `gkt-wasm` |
+| `gkt-cli` | native tools: `gkt verify`, `gkt content`, `gkt cards`, `gkt align`, `gkt contrast` (the browser checks over the DevTools protocol; the measurement scripts are in `crates/gkt-cli/js/`), `gkt-wasm` |
 
 ## web/ - web images of the quiz
 

@@ -22,6 +22,7 @@ pub mod cards;
 pub mod cdp;
 pub mod cli;
 pub mod content;
+pub mod contrast;
 pub mod deck;
 pub mod page;
 pub mod sha1;

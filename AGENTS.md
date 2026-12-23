@@ -116,10 +116,11 @@ overrides it); `tools/check-wasm.mjs` runs in plain Node and needs no browser.
 `tools/*.py` need Python 3 with `pymupdf`, `sheet.py` and
 `tools/make-web-banners.py` additionally Pillow.
 
-The two browser checks exist twice: `tools/check-cards.mjs` and `tools/check-align.mjs`
-(Node) and `gkt cards` and `gkt align` (Rust, in `rust/crates/gkt-cli`). They read the
-same variables (`CDP_PORT`, `VL`, `N`, `REPORT_ONLY`), drive the same Chrome over the
-DevTools protocol and print the same report; the Rust tools need no Node. The
+The three browser checks exist twice: `tools/check-cards.mjs`, `tools/check-align.mjs`
+and `tools/contrast-check.mjs` (Node) and `gkt cards`, `gkt align` and `gkt contrast`
+(Rust, in `rust/crates/gkt-cli`). Each one reads the variables of its Node twin
+(`CDP_PORT`, `VL`, `N`, `CC_DEBUG`, `REPORT_ONLY`), drives the same Chrome over the
+DevTools protocol and prints the same report; the Rust tools need no Node. The
 measurement itself stays JavaScript (`rust/crates/gkt-cli/js/`), because only the
 browser knows the layout.
 
@@ -149,6 +150,9 @@ pseudo-elements; invisible characters are reported. Every element with its own t
 all four card sides is covered. Text in pseudo-elements and text with an inline colour
 value is only reported, never corrected automatically: both need a change in the source
 (CSS or `src/deck.js`).
+
+`gkt contrast` (Rust) repeats both modes without Node, prints the same report and writes
+the same correction rules.
 
 ## Quiz app
 

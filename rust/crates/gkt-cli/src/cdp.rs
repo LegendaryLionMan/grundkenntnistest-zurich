@@ -239,14 +239,26 @@ impl Session {
     /// (what the Node tools read as `r.result`). An exception in the page
     /// becomes an `Err`.
     pub fn evaluate(&mut self, expression: &str) -> Result<Value, String> {
-        let params = Value::Object(vec![
+        self.evaluate_with(expression, false)
+    }
+
+    /// Runs an expression in the page, optionally waiting for a promise.
+    pub fn evaluate_with(
+        &mut self,
+        expression: &str,
+        await_promise: bool,
+    ) -> Result<Value, String> {
+        let mut params = vec![
             (
                 "expression".to_string(),
                 Value::String(expression.to_string()),
             ),
             ("returnByValue".to_string(), Value::Bool(true)),
-        ]);
-        let answer = self.send("Runtime.evaluate", params)?;
+        ];
+        if await_promise {
+            params.push(("awaitPromise".to_string(), Value::Bool(true)));
+        }
+        let answer = self.send("Runtime.evaluate", Value::Object(params))?;
         if let Some(details) = answer.get("exceptionDetails") {
             return Err(format!(
                 "the page threw an exception: {}",
@@ -260,6 +272,22 @@ impl Session {
     pub fn evaluate_value(&mut self, expression: &str) -> Result<Value, String> {
         let result = self.evaluate(expression)?;
         Ok(result.get("value").cloned().unwrap_or(Value::Null))
+    }
+
+    /// Runs an expression that returns a promise and waits for its result.
+    pub fn evaluate_awaiting(&mut self, expression: &str) -> Result<Value, String> {
+        self.evaluate_with(expression, true)
+    }
+
+    /// The `value` of [`Session::evaluate_awaiting`] parsed as JSON.
+    pub fn evaluate_json_awaiting(&mut self, expression: &str) -> Result<Value, String> {
+        let result = self.evaluate_awaiting(expression)?;
+        let value = result.get("value").cloned().unwrap_or(Value::Null);
+        let Some(text) = value.as_str() else {
+            return Err("the measurement of the page is not a string".to_string());
+        };
+        json::parse(text)
+            .map_err(|error| format!("the measurement of the page is not JSON: {error}"))
     }
 
     /// The `value` of [`Session::evaluate`] parsed as JSON. The measurements of

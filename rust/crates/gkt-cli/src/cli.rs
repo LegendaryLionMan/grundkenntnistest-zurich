@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use crate::align::{self, AlignOptions};
 use crate::cards::CardsOptions;
 use crate::cdp;
+use crate::contrast::{self, ContrastOptions};
 use crate::verify::VerifyOptions;
 
 /// Usage text printed for `--help` and argument errors.
@@ -16,12 +17,15 @@ Usage:
   gkt cards <url> [--port <n>] [--variants <list>] [--cards <n>] [--report-only]
   gkt align <url> [out.json] [--port <n>] [--variants <list>] [--cards <n>]
              [--report-only]
+  gkt contrast <url> [measure|fix] [dirs] [out.css] [--port <n>]
+             [--variants <list>] [--out <file>] [--debug] [--report-only]
 
 Commands:
   verify   Extract the official catalogue and compare it with the deck
   content  Check background texts, banners, answer images and the service worker
   cards    Check overflow and banners of the cards in a Chrome (DevTools)
   align    Check the height of header and footer on both card sides
+  contrast Measure the text contrasts of the cards and write correction rules
 
 Options:
   --root <dir>          Repository root for the default paths (default: .)
@@ -31,12 +35,16 @@ Options:
   --images <dir>        Answer images of the picture questions (default: src/assets/source)
   --image-hashes <file> Approved SHA-256 list (default: 04. Documentation/source-images.sha256)
   --port <n>            DevTools port of the Chrome (default: 9222, or $CDP_PORT)
-  --variants <list>     Design variants, comma separated (default: 58, or $VL)
+  --variants <list>     Design variants, comma separated (default: 58, or $VL;
+                        contrast measures all 59 directions)
   --cards <n>           Number of cards (default: 6 for cards, 350 for align, or $N)
+  --out <file>          Where contrast writes the correction rules
+                        (default: tools/.demo/contrast-fix.css)
+  --debug               Print the measured background colours per finding (or $CC_DEBUG)
   --report-only         Print the report, but always exit with 0 (or $REPORT_ONLY;
                         an empty value, 0, false and no count as unset)
 
-Relative paths are resolved below --root. The two browser commands need a
+Relative paths are resolved below --root. The three browser commands need a
 Chrome with remote debugging, like the tools in tools/*.mjs.";
 
 /// Options of `gkt content`.
@@ -53,6 +61,7 @@ pub enum Command {
     Content(ContentOptions),
     Cards(CardsOptions),
     Align(AlignOptions),
+    Contrast(ContrastOptions),
 }
 
 /// Parses the arguments after the program name, with the environment of the
@@ -67,7 +76,8 @@ where
 /// Parses the arguments after the program name with an explicit environment.
 ///
 /// `cards` and `align` read the same variables as the Node tools: `CDP_PORT`,
-/// `VL`, `N` and `REPORT_ONLY`.
+/// `VL`, `N` and `REPORT_ONLY`. `contrast` reads `CDP_PORT`, `CC_DEBUG` and
+/// `REPORT_ONLY`.
 pub fn parse_args_with<I, F>(args: I, env: F) -> Result<Command, String>
 where
     I: IntoIterator<Item = String>,
@@ -83,6 +93,7 @@ where
         "content" => parse_content(rest),
         "cards" => parse_cards(rest, &env),
         "align" => parse_align(rest, &env),
+        "contrast" => parse_contrast(rest, &env),
         other => Err(format!("unknown command '{other}'")),
     }
 }
@@ -187,6 +198,111 @@ fn parse_align(args: &[String], env: &dyn Fn(&str) -> Option<String>) -> Result<
         out: parsed
             .out
             .unwrap_or_else(|| PathBuf::from(align::DEFAULT_OUT)),
+    }))
+}
+
+/// The arguments of `gkt contrast`: the URL, the mode, the directions and the
+/// output file, in the order of `tools/contrast-check.mjs`.
+fn parse_contrast(
+    args: &[String],
+    env: &dyn Fn(&str) -> Option<String>,
+) -> Result<Command, String> {
+    if args.iter().any(|arg| arg == "-h" || arg == "--help") {
+        return Ok(Command::Help);
+    }
+    let mut positionals: Vec<String> = Vec::new();
+    let mut port: Option<u16> = None;
+    let mut variants: Option<String> = None;
+    let mut out: Option<PathBuf> = None;
+    let mut debug = false;
+    let mut report_only = false;
+
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if !arg.starts_with("--") {
+            positionals.push(arg.clone());
+            index += 1;
+            continue;
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--port" => {
+                let value = take_value(args, &mut index, inline, flag)?;
+                port = Some(
+                    value
+                        .parse::<u16>()
+                        .map_err(|_| format!("invalid value for --port: '{value}'"))?,
+                );
+            }
+            "--variants" => {
+                variants = Some(take_value(args, &mut index, inline, flag)?);
+            }
+            "--out" => {
+                let value = take_value(args, &mut index, inline, flag)?;
+                out = Some(PathBuf::from(value));
+            }
+            "--debug" => debug = true,
+            "--report-only" => report_only = true,
+            other => return Err(format!("unknown option '{other}' for contrast")),
+        }
+        index += 1;
+    }
+
+    let mut positionals = positionals.into_iter();
+    let Some(url) = positionals.next() else {
+        return Err("contrast needs the URL of the card page".to_string());
+    };
+    let mut rest: Vec<String> = positionals.collect();
+    /* The second positional is the mode when it names one; otherwise it is the
+    list of directions, the way the Node tool treats an unknown mode. */
+    let mut fix = false;
+    if let Some(first) = rest.first() {
+        if first == "measure" || first == "fix" {
+            fix = first == "fix";
+            rest.remove(0);
+        }
+    }
+    let mut rest = rest.into_iter();
+    let dirs = rest.next();
+    let out_positional = rest.next();
+    if rest.next().is_some() {
+        return Err("too many arguments for contrast".to_string());
+    }
+
+    let variants = match variants {
+        Some(value) => contrast_variants(&value).unwrap_or_default(),
+        None => match dirs {
+            Some(value) => contrast_variants(&value).unwrap_or_else(contrast::all_variants),
+            None => contrast::all_variants(),
+        },
+    };
+    if variants.is_empty() {
+        return Err("no design variant given".to_string());
+    }
+
+    let port = match port {
+        Some(port) => port,
+        None => match env("CDP_PORT") {
+            Some(value) if !value.trim().is_empty() => value
+                .trim()
+                .parse::<u16>()
+                .map_err(|_| format!("invalid CDP_PORT: '{value}'"))?,
+            _ => cdp::DEFAULT_PORT,
+        },
+    };
+
+    Ok(Command::Contrast(ContrastOptions {
+        url,
+        port,
+        fix,
+        variants,
+        out: out
+            .or_else(|| out_positional.map(PathBuf::from))
+            .unwrap_or_else(contrast::default_out),
+        debug: debug || env_flag(env("CC_DEBUG")),
+        report_only: report_only || env_flag(env("REPORT_ONLY")),
+        ready_attempts: contrast::READY_ATTEMPTS,
     }))
 }
 
@@ -309,6 +425,18 @@ fn split_variants(value: &str) -> Vec<String> {
         .filter(|part| !part.is_empty())
         .map(str::to_string)
         .collect()
+}
+
+/// The directions of `gkt contrast`: `all` stands for every variant, an empty
+/// value for none at all.
+fn contrast_variants(value: &str) -> Option<Vec<String>> {
+    if value.trim().is_empty() {
+        return None;
+    }
+    if value == "all" {
+        return Some(contrast::all_variants());
+    }
+    Some(split_variants(value))
 }
 
 /// `REPORT_ONLY` counts as set unless it is empty, `0`, `false` or `no` — the
@@ -539,6 +667,129 @@ mod tests {
         );
         assert_eq!(
             parse_args_with(args(&["align", "-h"]), no_env),
+            Ok(Command::Help)
+        );
+    }
+
+    #[test]
+    fn contrast_takes_the_arguments_of_the_node_tool() {
+        let command = parse_args_with(
+            args(&["contrast", "file:///cards.html", "measure", "58"]),
+            no_env,
+        )
+        .expect("command");
+        let Command::Contrast(options) = command else {
+            panic!("expected contrast");
+        };
+        assert_eq!(options.url, "file:///cards.html");
+        assert!(!options.fix);
+        assert_eq!(options.variants, vec!["58".to_string()]);
+        assert_eq!(options.port, 9222);
+        assert_eq!(options.out, contrast::default_out());
+        assert!(!options.debug);
+        assert!(!options.report_only);
+        assert_eq!(options.ready_attempts, contrast::READY_ATTEMPTS);
+    }
+
+    #[test]
+    fn contrast_measures_all_directions_by_default() {
+        let command = parse_args_with(args(&["contrast", "url"]), no_env).expect("command");
+        let Command::Contrast(options) = command else {
+            panic!("expected contrast");
+        };
+        assert_eq!(options.variants.len(), 59);
+        assert_eq!(options.variants[0], "0");
+        assert_eq!(options.variants[58], "58");
+        assert!(!options.fix);
+    }
+
+    #[test]
+    fn contrast_writes_the_rules_in_the_mode_fix() {
+        let command = parse_args_with(args(&["contrast", "url", "fix", "0,1", "out.css"]), no_env)
+            .expect("command");
+        let Command::Contrast(options) = command else {
+            panic!("expected contrast");
+        };
+        assert!(options.fix);
+        assert_eq!(options.variants, vec!["0".to_string(), "1".to_string()]);
+        assert_eq!(options.out, PathBuf::from("out.css"));
+    }
+
+    #[test]
+    fn contrast_reads_an_unknown_mode_as_the_directions() {
+        // `node tools/contrast-check.mjs <url> all` measures every direction.
+        let command = parse_args_with(args(&["contrast", "url", "all"]), no_env).expect("command");
+        let Command::Contrast(options) = command else {
+            panic!("expected contrast");
+        };
+        assert!(!options.fix);
+        assert_eq!(options.variants.len(), 59);
+    }
+
+    #[test]
+    fn contrast_flags_win_over_the_positionals() {
+        let command = parse_args_with(
+            args(&[
+                "contrast",
+                "url",
+                "fix",
+                "58",
+                "a.css",
+                "--port=1234",
+                "--variants",
+                "0,31",
+                "--out",
+                "b.css",
+                "--debug",
+                "--report-only",
+            ]),
+            no_env,
+        )
+        .expect("command");
+        let Command::Contrast(options) = command else {
+            panic!("expected contrast");
+        };
+        assert!(options.fix);
+        assert_eq!(options.port, 1234);
+        assert_eq!(options.variants, vec!["0".to_string(), "31".to_string()]);
+        assert_eq!(options.out, PathBuf::from("b.css"));
+        assert!(options.debug);
+        assert!(options.report_only);
+    }
+
+    #[test]
+    fn contrast_reads_the_environment_of_the_node_tool() {
+        let env = |name: &str| match name {
+            "CDP_PORT" => Some("9333".to_string()),
+            "CC_DEBUG" => Some("1".to_string()),
+            "REPORT_ONLY" => Some("1".to_string()),
+            _ => None,
+        };
+        let command = parse_args_with(args(&["contrast", "url"]), env).expect("command");
+        let Command::Contrast(options) = command else {
+            panic!("expected contrast");
+        };
+        assert_eq!(options.port, 9333);
+        assert!(options.debug);
+        assert!(options.report_only);
+    }
+
+    #[test]
+    fn contrast_arguments_are_checked() {
+        assert!(parse_args_with(args(&["contrast"]), no_env).is_err());
+        assert!(
+            parse_args_with(
+                args(&["contrast", "url", "measure", "58", "a.css", "b.css"]),
+                no_env
+            )
+            .is_err()
+        );
+        assert!(parse_args_with(args(&["contrast", "url", "--unknown"]), no_env).is_err());
+        assert!(parse_args_with(args(&["contrast", "url", "--port", "many"]), no_env).is_err());
+        assert!(parse_args_with(args(&["contrast", "url", "--variants", " , "]), no_env).is_err());
+        assert!(parse_args_with(args(&["contrast", "url", "--out"]), no_env).is_err());
+        assert_eq!(
+            parse_args_with(args(&["contrast", "--help"]), no_env),
             Ok(Command::Help)
         );
     }
