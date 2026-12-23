@@ -71,3 +71,6 @@ tools/.demo/
 # Druck-PDF in voller Aufloesung (234 MB; GitHub nimmt keine Dateien ueber 100 MB).
 # Im Repository liegt print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf.
 print/Grundkenntnistest-Zuerich-Karten-V58.pdf
+
+# Rust-Build-Ausgaben (Cargo)
+rust/target/

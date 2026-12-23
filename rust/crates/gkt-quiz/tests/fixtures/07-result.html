@@ -1,0 +1,294 @@
+
+
+<noscript>
+  <p style="padding:20px;font-family:sans-serif">
+    Dieses Quiz wird im Browser erzeugt und braucht JavaScript. Bitte aktivieren Sie JavaScript und laden Sie die Seite neu.
+    Die Fragen stehen auch als Kartenspiel und als Druck-PDF zur Verfügung:
+    <a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/raw/main/print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf">Druck-PDF mit 702 Seiten</a>.
+  </p>
+</noscript>
+
+<!-- ================= STARTKARTE ================= -->
+<div class="splash js out" id="splash" role="img" aria-label="Grundkenntnistest Zürich – Kanton Zürich, Einbürgerungsverfahren, 350 Fragen" hidden="">
+  <div class="splash-card">
+    <div class="splash-face">
+      <div class="splash-rb">
+        <div class="splash-cross">✚</div>
+        <div class="splash-title">Grundkenntnistest<br>Zürich</div>
+        <div class="splash-rule"></div>
+        <div class="splash-sub">Kanton Zürich<br>Einbürgerungsverfahren · <span id="splashCount">350</span> Fragen</div>
+      </div>
+      <div class="splash-art" id="splashArt" style="background-image: url(&quot;../src/assets/explore/mosaik/explore-mosaik-querschnitt.jpg&quot;);"></div>
+    </div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand" id="brand">
+    <span class="cross">✚</span>
+    <div class="brand-t">
+      <h1><a href="#" id="brandHome">Grundkenntnistest Zürich</a></h1>
+      <p>
+        <span>Quiz</span>
+        <!-- Die Fortschrittsleiste ist ein Knopf: sie oeffnet den Zwischenstand. -->
+        <button type="button" class="progress" id="progressWrap" aria-label="Zwischenstand anzeigen" hidden="">
+          <span class="bar"><i id="bar" style="width: 100%;"></i></span>
+          <span class="counter"><span id="counter">10 / 10</span><span class="fr">Fragen</span></span>
+        </button>
+        <span id="deckWrap"><span class="dot">·</span> <span id="deckSize">10</span> Fragen</span>
+      </p>
+    </div>
+  </div>
+  <button type="button" class="info" id="btnInfo" aria-label="Mehr über dieses Quiz" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+      <path d="M12 11v6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      <circle cx="12" cy="7.4" r="1.35" fill="currentColor"></circle>
+    </svg>
+  </button>
+</header>
+
+<main>
+  <p class="sr-only" id="live" aria-live="polite">Richtig! Richtige Antwort: muss das Schweizer Bürgerrecht haben.</p>
+  <!-- ================= START ================= -->
+  <section class="screen" id="screen-start" hidden="">
+    <!-- Erscheint nur, solange eine Runde offen ist: der Titel fuehrt hierher, ohne die Runde zu verlieren. -->
+    <button type="button" class="primary big stack resume" id="btnResume" hidden="">
+      <span>Runde fortsetzen</span>
+      <small id="resumeInfo">Frage 1 von 10 · 1 beantwortet</small>
+    </button>
+    <h2>Anzahl Fragen</h2>
+    <div class="counts" id="counts">
+      <button type="button" class="count sel" data-count="10" aria-pressed="true">10</button>
+      <button type="button" class="count" data-count="20" aria-pressed="false">20</button>
+      <button type="button" class="count" data-count="30" aria-pressed="false">30</button>
+      <button type="button" class="count" data-count="0" aria-pressed="false">Alle</button>
+      <!-- "Offiziell" ist eine Voreinstellung: 50 Fragen, zufaellig, alle Kapitel, 35 Bund / 10 Kanton / 5 Gemeinde. -->
+      <button type="button" class="count official" data-count="50" data-official="1" aria-pressed="false" title="50 Fragen: 35 Bund, 10 Kanton, 5 Gemeinde">Offiziell</button>
+    </div>
+
+    <h2>Reihenfolge</h2>
+    <div class="modes" id="modes">
+      <button type="button" class="mode sel" data-mode="seq" aria-pressed="true">Sequenziell</button>
+      <button type="button" class="mode" data-mode="random" aria-pressed="false">Zufällig</button>
+    </div>
+
+    <h2>Wähle deine Kapitel</h2>
+    <div class="chapters" id="chapters"><label class="chapter"><input type="checkbox" value="1" checked=""><span><b>1 · Demokratie und Föderalismus</b><small>1.1 Bund · 1.2 Kanton · 1.3 Gemeinde</small></span><span class="n">127</span></label><label class="chapter"><input type="checkbox" value="2" checked=""><span><b>2 · Sozialstaat und Zivilgesellschaft</b><small>2.1 Bund · 2.2 Kanton · 2.3 Gemeinde</small></span><span class="n">81</span></label><label class="chapter"><input type="checkbox" value="3" checked=""><span><b>3 · Geschichte</b><small>3.1 Bund · 3.2 Kanton</small></span><span class="n">48</span></label><label class="chapter"><input type="checkbox" value="4" checked=""><span><b>4 · Geografie</b><small>4.1 Bund · 4.2 Kanton</small></span><span class="n">48</span></label><label class="chapter"><input type="checkbox" value="5" checked=""><span><b>5 · Kultur und Alltagskultur</b><small>5.1 Bund · 5.2 Kanton</small></span><span class="n">46</span></label></div>
+    <div class="row">
+      <button type="button" class="ghost on" id="btnAll" aria-pressed="true">Alle auswählen</button>
+      <button type="button" class="ghost" id="btnNone" aria-pressed="false">Keine</button>
+    </div>
+
+    <button class="primary big stack" id="btnStart">
+      <span>Quiz starten</span>
+      <small id="startHint">10 Fragen in Reihenfolge aus 5 Kapiteln</small>
+    </button>
+  </section>
+
+  <!-- ================= PLAY ================= -->
+  <section class="screen" id="screen-play" hidden="">
+    <div class="cardwrap enter">
+      <div class="card turnable" id="card" style="transform: rotateY(0deg);">
+        <div class="face front" id="front" style="display: none;"><div class="hd"><div class="hd-l"><div class="num">10<span class="tot">/350</span></div></div><div class="tag">1.1<span class="lv">BUND</span></div></div><div class="qtext">Wer in der Schweiz wählen und abstimmen will, ...</div><ul class="opts"><li><button class="opt right" data-i="0" disabled=""><span class="k">a</span><span>muss das Schweizer Bürgerrecht haben.</span></button></li><li><button class="opt" data-i="1" disabled=""><span class="k">b</span><span>muss einen Computer haben.</span></button></li><li><button class="opt" data-i="2" disabled=""><span class="k">c</span><span>muss in der Schweiz geboren sein.</span></button></li><li><button class="opt" data-i="3" disabled=""><span class="k">d</span><span>muss mehr Steuern zahlen.</span></button></li></ul><div class="ft"><span class="ch">Grundkenntnistest</span><span>Frage</span></div><div class="art" style="background-image:url(../src/assets/banners/banner-010.jpg)"></div></div>
+        <div class="face back" id="back" style="display: block;"><div class="hd"><div class="hd-l"><div class="num">10<span class="tot">/350</span></div></div><div class="tag">1.1<span class="lv">BUND</span></div></div><div class="badge ok">✓ Richtig</div><div class="plate"><div class="lbl">Richtige Antwort</div><div class="ans"><span class="kk">a</span><span>muss das Schweizer Bürgerrecht haben.</span></div></div><div class="ex"><span class="exl">Hintergrund</span>Mit dem Schweizer Bürgerrecht erwirbt man das Wahl- und Stimmrecht. Kinder und Jugendliche bis 18 Jahre dürfen bei politischen Entscheidungen nicht mitentscheiden.</div><div class="ft"><span class="ch">Grundkenntnistest</span><span>Antwort</span></div><div class="art" style="background-image:url(../src/assets/banners/banner-010.jpg)"></div></div>
+      </div>
+    </div>
+    <!-- Wendeknopf ohne sichtbaren Text: er erscheint nur mit Tastaturfokus. -->
+    <button type="button" class="fliphint" id="flipHint">Karte wenden</button>
+    <!-- "Zwischenstand" links, "Weiter" rechts; die Zeile erscheint erst nach dem Antworten. -->
+    <div class="playrow" id="playRow">
+      <button type="button" class="ghost" id="btnQuit" hidden="">Zwischenstand</button>
+      <button class="primary" id="btnNext">Resultat anzeigen</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="screen" id="screen-result">
+    <h2 id="resultHeading" tabindex="-1">Resultat</h2>
+    <!-- Nur nach einer Runde "Offiziell": Quadrat mit Wilhelm Tell, Prozentzahl und Urteil. -->
+    <div class="verdict" id="verdict" hidden="">
+      <div class="v-art" id="verdictArt" role="img" aria-label="Wilhelm Tell"></div>
+      <div class="v-fx" id="verdictFx" aria-hidden="true"></div>
+      <div class="v-body">
+        <div class="v-pct"><b id="verdictPct">0</b><span>%</span></div>
+        <div class="v-label" id="verdictLabel"></div>
+        <div class="v-note" id="verdictNote"></div>
+      </div>
+    </div>
+    <!-- Anteil richtiger Antworten: immer sichtbar, unabhaengig von der Auswahl. -->
+    <p class="pctline" id="pctLine"><b>30 %</b> der Fragen richtig</p>
+    <!-- Eine Balken statt drei Zahlen: richtig, falsch, offen und die Zahl der beantworteten Fragen. -->
+    <div class="chart" id="chart"><div class="track" role="img" aria-label="3 richtig, 7 falsch, 0 offen von 10 Fragen"><i class="seg ok" style="width:30%"></i><i class="seg bad" style="width:70%"></i><i class="seg open" style="width:0%"></i></div><ul class="legend"><li><span class="dot ok"></span><b>3</b> richtig</li><li><span class="dot bad"></span><b>7</b> falsch</li><li><span class="dot open"></span><b>0</b> offen</li></ul><p class="sum"><b>10</b> von <b>10</b> Fragen beantwortet</p></div>
+    <div class="row" id="resultRow">
+      
+      
+      
+    <button class="primary big" id="btnResumeResult" hidden="">Runde fortsetzen</button><button class="primary big" id="btnRetry">Fehler wiederholen (7)</button><button class="ghost big" id="btnNew">Neue Runde</button></div>
+    <h3 id="statsHeading">Richtig / Falsch pro Abschnitt</h3>
+    <table class="stats" id="stats"><tbody><tr><th>Abschnitt</th><th>Richtig</th><th>Falsch</th></tr><tr><td>1.1 BUND</td><td>3</td><td>7</td></tr><tr class="sum"><td>Total</td><td>3</td><td>7</td></tr></tbody></table>
+    <p class="hint" id="statsHint">Abschnitte wie auf den Karten</p>
+  </section>
+</main>
+
+<!-- Nur auf dem Startbildschirm sichtbar; der Link zum Druck-PDF steht im Info-Fenster. -->
+<footer class="foot" id="foot" hidden="">Privates Lernmaterial · Fragen gemäss kantonalem Grundkenntnistest · Kein offizielles Angebot</footer>
+
+<!-- ================= MEHR ERFAHREN ================= -->
+<dialog class="sheet" id="infoDialog" aria-labelledby="infoTitle">
+  <div class="sheet-head">
+    <h2 id="infoTitle">Über dieses Quiz</h2>
+    <button type="button" class="sheet-close" id="infoClose" aria-label="Schliessen">✕</button>
+  </div>
+
+  <h3>Hinweis</h3>
+  <p>Privates Lernmaterial ohne Verbindung zum Kanton Zürich oder zur Stadt Zürich. Kein offizielles Angebot: massgeblich sind allein die offiziellen Vorgaben.</p>
+  <p>Die Fragen und Antworten sind wortgetreu aus dem offiziellen Fragenkatalog übernommen. Es gibt kein Konto und keine Speicherung; die Runde lebt nur im Speicher.</p>
+
+  <h3>Version</h3>
+  <p>Version 1.2.5 vom 17.12.2026 · <a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/releases/tag/v1.2.5">Release auf GitHub</a></p>
+
+  <h3>Drucken</h3>
+  <ul>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/raw/main/print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf">Druck-PDF mit 702 Seiten (20 MB) im Repository</a></li>
+  </ul>
+
+  <h3>Originaldokumente</h3>
+  <p>Die Fragen und die Hintergrundtexte stammen aus diesen Fassungen:</p>
+  <ul>
+    <li><a href="https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/migration-integration/einbuergerung/gkt/grundkenntnistest_kanton_zuerich.pdf">Fragenkatalog des Kantons Zürich (PDF)</a> – PDF vom 15.05.2025, 78 Seiten, 350 Fragen</li>
+    <li><a href="https://www.zh.ch/de/migration-integration/einbuergerung/grundkenntnistest.html">Themenseite des Kantons Zürich</a></li>
+    <li><a href="https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2024/einbuergerung-lernbroschuere-grundkenntnistest/lernbroschuere-grundkenntnistest.pdf">Lernbroschüre der Stadt Zürich (PDF)</a> – Ausgabe Dezember 2024, 76 Seiten</li>
+  </ul>
+
+  <h3>Projekt und Kontakt</h3>
+  <ul>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich">Quelltext und Karten auf GitHub</a></li>
+    <li><a href="https://github.com/LegendaryLionMan">LegendaryLionMan auf GitHub</a></li>
+    <li><a href="https://github.com/LegendaryLionMan/grundkenntnistest-zurich/blob/main/download/Grundkenntnistest-Zuerich-Quiz.html">Einzeldatei-Version (29 MB) im Repository</a></li>
+  </ul>
+
+  <h3>Bedienung</h3>
+  <p>Tasten 1–4 antworten. Nach dem Antworten: Enter geht weiter, Tippen auf die Karte wendet sie.</p>
+
+  <h3>Lizenz</h3>
+  <p>Der Code steht unter der MIT-Lizenz. Die amtlichen Dokumente und die daraus übernommenen Texte sind nicht Teil davon.</p>
+</dialog>
+
+<!-- Kartendaten, dieselben Dateien wie das Kartenspiel -->
+<script src="../src/data/00-core.js"></script>
+<script src="../src/data/01-demokratie-bund.js"></script>
+<script src="../src/data/02-demokratie-kanton.js"></script>
+<script src="../src/data/04-sozialstaat-bund-a.js"></script>
+<script src="../src/data/05-sozialstaat-bund-b.js"></script>
+<script src="../src/data/08-geschichte-bund-b-kanton.js"></script>
+<script src="../src/data/09-geografie-bund.js"></script>
+<script src="../src/data/11-kultur-bund.js"></script>
+<script src="../src/explain.js"></script>
+<script src="../src/banners.js"></script>
+<script src="../src/img-desc.js"></script>
+<script src="pages.js"></script>
+<script src="game.js"></script>
+<!-- PWA-BEGIN -->
+<style>
+#installDialog .install-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+#installDialog .install-row button{ flex:1 1 150px; }
+</style>
+<dialog class="sheet" id="installDialog" aria-labelledby="installTitle">
+  <div class="sheet-head">
+    <h2 id="installTitle">Als App installieren?</h2>
+    <button type="button" class="sheet-close" id="installClose" aria-label="Schliessen">✕</button>
+  </div>
+  <p id="installText">Das Quiz als App auf diesem Gerät installieren? Es startet dann ohne Browserleiste und funktioniert auch offline, sobald die Bilder einmal geladen sind.</p>
+  <div class="install-row">
+    <button type="button" class="primary" id="installYes" autofocus="">Ja, installieren</button>
+    <button type="button" class="ghost" id="installNo">Nein, danke</button>
+  </div>
+</dialog>
+<script>
+/* Service worker: makes the published site installable and usable offline.
+   Only a built deployment registers it (window.QUIZ_ASSETS comes from assets.js):
+   the development folder has other paths, and the worker precaches the built ones. */
+if ('serviceWorker' in navigator && window.QUIZ_ASSETS && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (error) {
+      console.warn('Service worker registration failed:', error);
+    });
+  });
+}
+/* Install dialog: asks once per visit whether the app should be installed. The
+   browser's own confirmation always follows; a web page cannot install itself.
+   Nothing is stored: the answer counts for this visit only. */
+(function () {
+  var dialog = document.getElementById('installDialog');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  var title = document.getElementById('installTitle');
+  var text = document.getElementById('installText');
+  var yes = document.getElementById('installYes');
+  var no = document.getElementById('installNo');
+  var asked = false;
+  var pending = null;
+  var waits = 0;
+
+  function installed() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+  function afterSplash(callback) {
+    var splash = document.getElementById('splash');
+    if (splash && !splash.hidden) { window.setTimeout(function () { afterSplash(callback); }, 400); return; }
+    callback();
+  }
+  /* The question is asked on the start screen only and never while another
+     window is open: keys and clicks then belong to that window. */
+  function mayAsk() {
+    var start = document.getElementById('screen-start');
+    var splash = document.getElementById('splash');
+    return !!start && !start.hidden && !(splash && !splash.hidden) &&
+      !document.querySelector('dialog[open]');
+  }
+
+  function ask() {
+    if (asked || installed()) return;
+    if (!mayAsk()) {
+      /* Try again for a minute; after that the browser keeps its own install entry. */
+      if (++waits > 60) return;
+      window.setTimeout(ask, 1000);
+      return;
+    }
+    asked = true;
+    try { dialog.showModal(); } catch (error) { /* already open */ }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault(); /* keep the browser prompt for our own button */
+    pending = event;
+    afterSplash(ask);
+  });
+  yes.addEventListener('click', function () {
+    dialog.close();
+    if (!pending) return;
+    var event = pending;
+    pending = null;
+    var shown = event.prompt(); /* the browser shows its own confirmation */
+    if (shown && typeof shown.catch === 'function') shown.catch(function () {});
+  });
+  no.addEventListener('click', function () { dialog.close(); });
+  document.getElementById('installClose').addEventListener('click', function () { dialog.close(); });
+
+  /* iOS Safari has no beforeinstallprompt: show the manual way instead. */
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS && !installed()) {
+    window.setTimeout(function () {
+      if (asked || pending) return;
+      title.textContent = 'Als App installieren';
+      text.textContent = 'Tippe auf «Teilen» und dann auf «Zum Home-Bildschirm». Das Quiz startet dann ohne Browserleiste und funktioniert auch offline, sobald die Bilder einmal geladen sind.';
+      yes.hidden = true;
+      no.textContent = 'OK';
+      afterSplash(ask);
+    }, 1500);
+  }
+})();
+</script>
+<!-- PWA-END -->
+
+
