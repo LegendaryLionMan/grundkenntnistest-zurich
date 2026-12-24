@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **CI**: `.github/actions/validate` checks the Rust workspace (format, lints, tests), runs the Rust print PDF check `gkt pdf` next to `tools/pdfchk.py`, runs the Rust release gate `gkt gate` next to `tools/security_gate.py`, runs the Rust documentation check `gkt docs` next to `tools/check_documentation.py`, builds the web versions with `gkt build` and checks that the committed single file stays unchanged, fails when `play/wasm.js` or `src/wasm.js` behaves differently from a fresh build (`tools/check-wasm.mjs`, `tools/check-cards-wasm.mjs`), and checks the syntax of `src/host.js` and `src/wasm.js`.
 
 ### Fixed
+- **`gkt docs` parity test on Linux**: the test expected the Windows file order of the reported errors. Python sorts `Path` objects through `PurePath._str_normcase`, which is lower-cased on Windows and case-sensitive elsewhere, so the test failed on Linux while `gkt docs` itself was right. The expectation now follows the platform, like `tools/check_documentation.py`.
 - **`tools/check-align.mjs` with a single variant**: the tool always exited with 1, because the report of a single variant carries no `ready` field and the exit code read it from there. Readiness is now kept next to the results; the report keeps its documented shape.
 
 ## [v1.2.5] - 2026-12-17

@@ -222,10 +222,9 @@ fn broken_links_images_and_anchors_match_python() {
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(stdout_of(&output), "");
 
-    let mut errors = vec![
-        "badutf.md:3: missing local image nope.png",
-        "crlf.md:3 -> missing nope.md",
-        "dup.md:5 -> missing anchor #dup-3 in dup.md",
+    // Python sorts `Path` objects with `PurePath._str_normcase`: lower-cased on
+    // Windows and case-sensitive elsewhere.
+    let readme_errors = [
         "README.md:6 -> missing NOPE.md",
         "README.md:7 -> missing anchor #missing-section in GUIDE.md",
         "README.md:9 -> missing anchor #Foo in GUIDE.md",
@@ -241,8 +240,28 @@ fn broken_links_images_and_anchors_match_python() {
         "README.md:38: HTML <img> img.png is missing non-empty alt text.",
         "README.md:39: missing local HTML image missing.png",
         "README.md:40: HTML <img> (no src) is missing non-empty alt text.",
-        "sub/other.md:4 -> missing ../missing.md",
     ];
+    let short_errors = [
+        "badutf.md:3: missing local image nope.png",
+        "crlf.md:3 -> missing nope.md",
+        "dup.md:5 -> missing anchor #dup-3 in dup.md",
+    ];
+    let other_errors = ["sub/other.md:4 -> missing ../missing.md"];
+    let mut errors: Vec<&str> = if cfg!(windows) {
+        short_errors
+            .iter()
+            .chain(readme_errors.iter())
+            .chain(other_errors.iter())
+            .copied()
+            .collect()
+    } else {
+        readme_errors
+            .iter()
+            .chain(short_errors.iter())
+            .chain(other_errors.iter())
+            .copied()
+            .collect()
+    };
     // `Path.rglob("*.md")` matches the extension case-insensitively on Windows.
     if cfg!(windows) {
         errors.push("UPPER.MD:1 -> missing nope.md");
