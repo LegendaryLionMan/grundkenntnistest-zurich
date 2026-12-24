@@ -54,6 +54,10 @@ card renderer are testable without a browser: the cores talk to the page through
 | `gkt-pdf` | PDF reader (xref, object streams, Flate and the other filters, ToUnicode text, PNG and JPEG images, a small grayscale page rasterizer) used by the checks |
 | `gkt-cli` | native tools: `gkt verify`, `gkt content`, `gkt build` (the single-file quiz and the site folder, the port of `tools/build-quiz.py`), `gkt cards`, `gkt align`, `gkt contrast` (the browser checks over the DevTools protocol; the measurement scripts are in `crates/gkt-cli/js/`), `gkt audit` (the scan for secrets, private keys and personal paths), `gkt gate` (the release security, credentials, `.gitignore` and SBOM gate, the port of `tools/security_gate.py`), `gkt pdf` (the print PDF check, the port of `tools/pdfchk.py`), `gkt docs` (the documentation check and its advisory review, the port of `tools/check_documentation.py`), `gkt-wasm`, `gkt-cards-wasm` (they write `play/wasm.js` and `src/wasm.js`) |
 
+The card module keeps the renderer in a `RefCell` while an event is handled,
+so a host import must never call `dispatch` again before it returns; `src/host.js`
+dispatches from event listeners and promise callbacks only.
+
 ## web/ - web images of the quiz
 
 | File | Role |

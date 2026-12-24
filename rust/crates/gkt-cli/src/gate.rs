@@ -649,16 +649,7 @@ fn has_skipped_part(path: &Path) -> bool {
 /// Resolves the root like `Path(root).resolve()`: absolute, symlinks resolved,
 /// without the Windows verbatim prefix.
 fn resolve_root(root: &Path) -> PathBuf {
-    let absolute = if root.is_absolute() {
-        root.to_path_buf()
-    } else {
-        match env::current_dir() {
-            Ok(current) => current.join(root),
-            Err(_) => root.to_path_buf(),
-        }
-    };
-    let canonical = fs::canonicalize(&absolute).unwrap_or(absolute);
-    strip_verbatim(&canonical)
+    resolve_path(root)
 }
 
 fn strip_verbatim(path: &Path) -> PathBuf {
@@ -670,6 +661,22 @@ fn strip_verbatim(path: &Path) -> PathBuf {
         return PathBuf::from(rest);
     }
     path.to_path_buf()
+}
+
+/// A path like Python `Path.resolve()`: absolute, symlinks resolved, without
+/// the Windows verbatim prefix. `Path.resolve()` is not strict, so a path that
+/// cannot be resolved stays as it is.
+fn resolve_path(path: &Path) -> PathBuf {
+    let absolute = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        match env::current_dir() {
+            Ok(current) => current.join(path),
+            Err(_) => path.to_path_buf(),
+        }
+    };
+    let canonical = fs::canonicalize(&absolute).unwrap_or(absolute);
+    strip_verbatim(&canonical)
 }
 
 /// The root-relative path in POSIX form, as the Python tool reports it.
@@ -1015,6 +1022,8 @@ fn has_http_cred_uri(line: &str) -> bool {
             && !is_py_space(chars[at])
             && chars[at] != '"'
             && chars[at] != '\''
+            && chars[at] != '<'
+            && chars[at] != '>'
         {
             at += 1;
         }
@@ -2511,13 +2520,23 @@ fn tracked_files(root: &Path) -> Vec<PathBuf> {
                 .collect();
         }
     }
+    // Python `_tracked_files` drops every path with a component in SKIP_DIRS.
     all_files_python_order(root)
+        .into_iter()
+        .filter(|path| match path.strip_prefix(root) {
+            Ok(relative) => !has_skipped_part(relative),
+            Err(_) => true,
+        })
+        .collect()
 }
 
 fn check_credentials(root: &Path) -> Vec<Finding> {
     let mut findings = Vec::new();
+    let resolved_root = resolve_root(root);
     for path in tracked_files(root) {
-        let Some(rel) = relative_posix(root, &path) else {
+        // Python reports `path.resolve().relative_to(root.resolve())` and skips
+        // everything that leaves the root through a symlink.
+        let Some(rel) = relative_posix(&resolved_root, &resolve_path(&path)) else {
             continue;
         };
         if is_forbidden_secret_filename(&rel) {

@@ -948,3 +948,51 @@ fn markdown_and_json_reports_match_the_python_format() {
         expected_json
     );
 }
+
+#[test]
+fn credentials_password_class_matches_the_python_regex() {
+    let root = clean_root("cred-class");
+    root.write("app/angle.txt", "url = https://user:abcd<x@y.z\n");
+    root.write("app/plain.txt", "url = https://user:abcdefgh@y.z\n");
+    let (_, report) = run_with_json(root.path(), |_| {});
+    assert_eq!(findings_for(&report, "app/angle.txt"), pairs(&[]));
+    assert_eq!(
+        findings_for(&report, "app/plain.txt"),
+        pairs(&[("credentials.http_basic_auth_uri", Some(1))])
+    );
+}
+
+#[test]
+fn credentials_fallback_skips_the_directories_of_the_python_reference() {
+    let root = clean_root("cred-skip-dirs");
+    let uri = "url = https://user:abcdefgh@y.z\n";
+    root.write("__pycache__/leak.txt", uri);
+    root.write(".venv/leak.txt", uri);
+    root.write("app/keep.txt", uri);
+    let (_, report) = run_with_json(root.path(), |_| {});
+    assert_eq!(findings_for(&report, "__pycache__/leak.txt"), pairs(&[]));
+    assert_eq!(findings_for(&report, ".venv/leak.txt"), pairs(&[]));
+    assert_eq!(
+        findings_for(&report, "app/keep.txt"),
+        pairs(&[("credentials.http_basic_auth_uri", Some(1))])
+    );
+}
+
+#[test]
+fn credentials_skip_files_that_resolve_outside_the_root() {
+    let root = clean_root("cred-symlink");
+    let outside = TempRoot::new("cred-symlink-outside");
+    outside.write("leak.txt", "url = https://user:abcdefgh@y.z\n");
+    let link = root.path().join("app/link.txt");
+    fs::create_dir_all(link.parent().expect("link parent")).expect("parent directory");
+    #[cfg(windows)]
+    let created = std::os::windows::fs::symlink_file(outside.path().join("leak.txt"), &link);
+    #[cfg(not(windows))]
+    let created = std::os::unix::fs::symlink(outside.path().join("leak.txt"), &link);
+    if created.is_err() {
+        eprintln!("no symlink privilege on this machine; the case is not exercised here");
+        return;
+    }
+    let (_, report) = run_with_json(root.path(), |_| {});
+    assert_eq!(findings_for(&report, "app/link.txt"), pairs(&[]));
+}

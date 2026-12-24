@@ -501,9 +501,21 @@ fn image_xobjects_report_dimensions_and_boxes() {
 
 #[test]
 fn extract_source_matches_reference_json_field_by_field() {
+    // The reference JSON is generated and never committed (AGENTS.md). The CI
+    // writes it in the step before `cargo test`, so a missing file is an error
+    // there; locally the comparison is skipped with a note.
+    let source_json = repo_path(SOURCE_JSON);
+    if !source_json.is_file() {
+        assert!(
+            std::env::var_os("CI").is_none(),
+            "{SOURCE_JSON} is missing; run extract_source.py before cargo test"
+        );
+        eprintln!("skipped: {SOURCE_JSON} is missing (run extract_source.py to compare)");
+        return;
+    }
     let catalogue = Document::open(repo_path(CATALOGUE)).expect("open catalogue");
     let records = extract_source(&catalogue).expect("extract source");
-    let json_text = fs::read_to_string(repo_path(SOURCE_JSON)).expect("read source.json");
+    let json_text = fs::read_to_string(&source_json).expect("read source.json");
     let parsed = JsonParser::new(&json_text).parse();
     let root = json_object(&parsed);
     let truth = match root.get("records").expect("records key") {

@@ -319,6 +319,69 @@ The installability of the site folder (manifest, service worker, icons, offline 
 checked with a CDP script against a local server; it lives in `tools/.demo/` and is not
 part of the repository. The CI checks the syntax of `play/sw.js` with `node --check`.
 
+## Clean-checkout validation
+
+A fresh clone outside the repository proves that the toolchain, the generated
+artefacts and the checks work without local state
+(`git clone --local --branch codex/rust-wasm-migration <repo> <tmp>\clean`).
+The prerequisites are the Rust toolchain with the target
+`wasm32-unknown-unknown`, Node, Python 3 with PyMuPDF and a Chrome with remote
+debugging on port 9222 and its own `--user-data-dir`. All commands run inside
+the checkout; reports go outside it (for example to the parent temporary
+folder). `cargo test` compares the extracted cards with `tools/.demo/source.json`
+from `extract_source.py` (see *Card data*), which is not tracked: without that
+file the comparison test skips itself locally and fails in the CI, where the
+step before `cargo test` writes it.
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+cargo clippy --manifest-path rust/Cargo.toml --locked --workspace --all-targets -- -D warnings
+cargo test --manifest-path rust/Cargo.toml --locked --workspace
+cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm --target wasm32-unknown-unknown --profile wasm
+node tools/check-wasm.mjs
+cargo build --manifest-path rust/Cargo.toml --locked -p gkt-cards-wasm --target wasm32-unknown-unknown --profile wasm
+node tools/check-cards-wasm.mjs
+cargo build --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt
+rust\target\debug\gkt.exe verify
+rust\target\debug\gkt.exe content
+rust\target\debug\gkt.exe audit
+rust\target\debug\gkt.exe gate --profile webapp --offline --fail-on high
+rust\target\debug\gkt.exe docs
+rust\target\debug\gkt.exe pdf print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf ..\gkt-pdf-report.txt
+rust\target\debug\gkt.exe build
+git status --porcelain
+python tools/security_audit.py
+python tools/check_documentation.py
+python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf ..\py-pdf-report.txt
+python tools/build-quiz.py
+git status --porcelain
+python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out ..\source.json
+python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source ..\source.json --deck src/data --expect 350 --images src/assets/source --image-hashes "04. Documentation/source-images.sha256"
+node tools/check-content.mjs
+```
+
+The three browser checks run twice, as the Rust twins and as the Node originals,
+against the card page of the checkout while Chrome is running:
+
+```powershell
+chrome --headless=new --remote-debugging-port=9222 --disable-gpu --user-data-dir=<tmp>\chrome-profile about:blank
+$Page = "file:///" + ((Resolve-Path .\src\index.html).Path -replace '\\', '/')
+rust\target\debug\gkt.exe cards $Page
+rust\target\debug\gkt.exe align $Page ..\rust-align.json
+rust\target\debug\gkt.exe contrast $Page measure
+node tools/check-cards.mjs $Page
+node tools/check-align.mjs $Page ..\node-align.json
+node tools/contrast-check.mjs $Page measure
+```
+
+Expected: every command exits with 0, `gkt verify` and `verify_cards.py` print
+`matched: 350/350` and `Deviations: 0  Notes: 0`, both `git status --porcelain`
+runs print nothing (the builds rebuild tracked files identically and `site/` is
+ignored), `check-wasm.mjs` and `check-cards-wasm.mjs` print `ok`, `gkt align`
+and `check-align.mjs` report `"bad": []`, and both contrast runs end with
+`Variants with corrections: 0 of 59`.
+
 ## What the CI checks
 
 `.github/actions/validate` runs the same checks in the CI, in the Pages build and
