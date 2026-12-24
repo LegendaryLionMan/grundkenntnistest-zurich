@@ -30,9 +30,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
       - name: Detect repository profile
         id: cfg
         run: |
@@ -41,6 +38,8 @@ jobs:
           else
             echo "profile=webapp" >> "$GITHUB_OUTPUT"
           fi
+      - name: Build the native dependency check
+        run: cargo build --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt
       - name: Evaluate dependency health & licenses
         id: deps
         env:
@@ -49,11 +48,11 @@ jobs:
           VARS_DEPS_AUTO_PR: ${{ vars.DEPS_AUTO_PR }}
         run: |
           mkdir -p .tmp
-          python tools/deps_check.py --profile "$PROFILE" --markdown --json-out .tmp/deps-report.json > .tmp/DEPS-REPORT.md
+          rust/target/debug/gkt deps --profile "$PROFILE" --markdown --json-out .tmp/deps-report.json > .tmp/DEPS-REPORT.md
           cat .tmp/DEPS-REPORT.md >> "$GITHUB_STEP_SUMMARY"
-          echo "open_pr=$(python tools/deps_check.py --should-open-pr)" >> "$GITHUB_OUTPUT"
-          echo "updates=$(python -c "import json; print(json.load(open('.tmp/deps-report.json'))['updates_available'])")" >> "$GITHUB_OUTPUT"
-          echo "safe=$(python -c "import json; print(len(json.load(open('.tmp/deps-report.json'))['safe_candidates']))")" >> "$GITHUB_OUTPUT"
+          echo "open_pr=$(rust/target/debug/gkt deps --should-open-pr)" >> "$GITHUB_OUTPUT"
+          echo "updates=$(jq -r '.updates_available' .tmp/deps-report.json)" >> "$GITHUB_OUTPUT"
+          echo "safe=$(jq -r '.safe_candidates | length' .tmp/deps-report.json)" >> "$GITHUB_OUTPUT"
       - name: Update rolling Dependency Health issue
         if: steps.deps.outputs.updates != '0'
         env:
@@ -87,7 +86,7 @@ jobs:
             fi
           fi
           git checkout -B "$branch"
-          python tools/deps_check.py --profile "$PROFILE" --apply-safe-updates
+          rust/target/debug/gkt deps --profile "$PROFILE" --apply-safe-updates
           rm -rf .tmp
           if [ -z "$(git status --porcelain)" ]; then
             echo "No safe pinned-version edits applicable automatically; see report issue."

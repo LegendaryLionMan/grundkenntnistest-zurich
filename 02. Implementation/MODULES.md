@@ -52,7 +52,7 @@ card renderer are testable without a browser: the cores talk to the page through
 | `gkt-cards` | card renderer: parsing of deck, explanations, banners and picture descriptions, card markup, filters, autofit, print state and instruction card (the port of the former `src/deck.js`) |
 | `gkt-cards-wasm` | browser bindings of the card renderer for `wasm32-unknown-unknown`: `alloc`, `dealloc`, `init`, `dispatch` |
 | `gkt-pdf` | PDF reader (xref, object streams, Flate and the other filters, ToUnicode text, PNG and JPEG images, a small grayscale page rasterizer) used by the checks |
-| `gkt-cli` | native tools: `gkt verify`, `gkt content`, `gkt build` (the single-file quiz and the site folder, the port of `tools/build-quiz.py`), `gkt cards`, `gkt align`, `gkt contrast` (the browser checks over the DevTools protocol; the measurement scripts are in `crates/gkt-cli/js/`), `gkt audit` (the scan for secrets, private keys and personal paths), `gkt gate` (the release security, credentials, `.gitignore` and SBOM gate, the port of `tools/security_gate.py`), `gkt pdf` (the print PDF check, the port of `tools/pdfchk.py`), `gkt docs` (the documentation check and its advisory review, the port of `tools/check_documentation.py`), `gkt-wasm`, `gkt-cards-wasm` (they write `play/wasm.js` and `src/wasm.js`) |
+| `gkt-cli` | native tools: `gkt verify`, `gkt content`, `gkt build` (the single-file quiz and the site folder, the port of `tools/build-quiz.py`), `gkt cards`, `gkt align`, `gkt contrast` (the browser checks over the DevTools protocol; the measurement scripts are in `crates/gkt-cli/js/`), `gkt audit` (the scan for secrets, private keys and personal paths), `gkt gate` (the release security, credentials, `.gitignore` and SBOM gate, the port of `tools/security_gate.py`), `gkt pdf` (the print PDF check, the port of `tools/pdfchk.py`), `gkt docs` (the documentation check and its advisory review, the port of `tools/check_documentation.py`), `gkt deps` (dependency health, licence policy, cooldown and the safe update rewrites, the port of `tools/deps_check.py`; online lookups use `curl`), `gkt-wasm`, `gkt-cards-wasm` (they write `play/wasm.js` and `src/wasm.js`) |
 
 The card module keeps the renderer in a `RefCell` while an event is handled,
 so a host import must never call `dispatch` again before it returns; `src/host.js`
@@ -105,6 +105,7 @@ it). `tools/*.py` need Python 3 with `pymupdf`, some additionally Pillow.
 | `fetch_fonts.py` | download the fonts into `src/assets/fonts/` |
 | `make-web-banners.py` | write the web banner set `web/banners/` from the print banners and `web/splash.webp` (Pillow; `--splash` writes only the latter) |
 | `build-quiz.py` | build the single-file quiz and the `site/` folder (standard library only); the reference of `gkt build` |
+| `deps_check.py` | check dependency health, licences and the cooldown policy, write the Markdown/JSON reports and apply safe updates (standard library only); the reference of `gkt deps` (online runs need `curl`) |
 | `build-banner-prompts.mjs` | derive the banner prompts from the questions |
 | `generate-banners.mjs` | generate and download single banners |
 | `generate-banner-sheets.mjs` | generate sheets with nine banners each |

@@ -158,6 +158,16 @@ the other native tools, `--root` defaults to the repository of the working direc
 the Python tool defaults to the repository. `tools/check_documentation.py` stays the
 reference.
 
+`tools/deps_check.py` is the opt-in dependency health, licence and cooldown check
+(standard library only). `gkt deps` (Rust) repeats it with the same flags, console output,
+JSON report, exit codes and `--apply-safe-updates` rewrites; `--root` defaults to the
+repository of the working directory like the other native tools, while the Python tool
+defaults to the repository that contains `tools/`. Online lookups of the registries need
+the system `curl`; `--offline` skips them and needs neither curl nor network.
+Two edge cases differ from the reference: a policy number written as a float
+(`5.0`) is written back as `5` in the JSON report, and the version patterns
+match ASCII digits only. `tools/deps_check.py` stays the reference.
+
 `03. Testing/test_*.py` are the tracked tests (`python -m pytest -q "03. Testing"`).
 They check the checkers: a negative test breaks one thing in a temporary copy and
 expects a non-zero exit code. `test_quiz_official.py` needs Playwright and skips

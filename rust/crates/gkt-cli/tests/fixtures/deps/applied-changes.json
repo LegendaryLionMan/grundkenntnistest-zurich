@@ -1,0 +1,7 @@
+{
+  "changed": [
+    "platformio.ini",
+    "pyproject.toml",
+    ".github/workflows/ci.yml"
+  ]
+}

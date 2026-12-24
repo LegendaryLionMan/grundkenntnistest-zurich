@@ -20,6 +20,7 @@ changes the version fails CI.
 - [ ] `check-align.mjs` (or `gkt align`) reports `"bad": []`
 - [ ] `node tools/check-content.mjs` (or `gkt content`) reports no problem (the quiz texts match the card data)
 - [ ] `python tools/security_audit.py` (or `gkt audit`) reports no finding (the tracked files of the current tree)
+- [ ] `python tools/deps_check.py --offline` (or `gkt deps --offline`) reports no licence violation; online runs need `curl`
 - [ ] the CI is green
 
 ## 2. Produce the print PDF

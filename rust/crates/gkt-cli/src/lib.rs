@@ -17,6 +17,8 @@
 //! * [`docs`] checks documentation links, anchors, Mermaid text equivalents
 //!   and the offline HTML surfaces (the native equivalent of
 //!   `tools/check_documentation.py`).
+//! * [`deps`] checks dependency health, licences and the cooldown policy and
+//!   applies safe updates (the native equivalent of `tools/deps_check.py`).
 //!
 //! Everything is built with the Rust standard library only. The card data stays
 //! verbatim: no text is trimmed, sorted or normalised for comparison.
@@ -33,6 +35,7 @@ pub mod cli;
 pub mod content;
 pub mod contrast;
 pub mod deck;
+pub mod deps;
 pub mod docs;
 pub mod gate;
 pub mod page;

@@ -1,0 +1,22 @@
+{
+  "pypi": {
+    "latest": "2.32.3",
+    "age_days": 391,
+    "license": "Apache-2.0 AND MIT — a very long first line that must be cut"
+  },
+  "pypi_license_only": {
+    "latest": "1.0.0",
+    "age_days": null,
+    "license": "GPL-3.0-only"
+  },
+  "npm": {
+    "latest": "5.4.0",
+    "age_days": 410,
+    "license": "MIT and a long suffix that will be cut at sixty characters i"
+  },
+  "platformio": {
+    "latest": "0.2.0",
+    "age_days": 401,
+    "license": "MIT"
+  }
+}

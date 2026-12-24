@@ -251,6 +251,11 @@ it); the Python tools need `pymupdf`, some additionally Pillow. Every tool with 
 in the [module map](02.%20Implementation/MODULES.md), the test procedures in
 [TESTING.md](03.%20Testing/TESTING.md).
 
+`tools/deps_check.py` checks dependency health, licences and the cooldown policy; the native
+`gkt deps` repeats it with the same flags, reports, exit codes and safe update rewrites. Online
+lookups need the system `curl`; `--offline` skips them. `tools/deps_check.py` stays the
+reference.
+
 ```powershell
 chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 node tools/print-pdf.mjs "file:///C:/dev/grundkenntnistest-zurich/src/index.html" print/Grundkenntnistest-Zuerich-Karten-V58.pdf

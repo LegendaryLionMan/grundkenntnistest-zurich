@@ -1,0 +1,17 @@
+{
+  "info": {
+    "version": "2.32.3",
+    "license_expression": "Apache-2.0 AND MIT — a very long first line that must be cut at sixty characters exactly\nsecond line",
+    "license": "IGNORED"
+  },
+  "releases": {
+    "2.32.3": [
+      {
+        "upload_time_iso_8601": "2024-12-20T12:34:56.789012Z"
+      },
+      {
+        "upload_time_iso_8601": "2020-01-01T00:00:00Z"
+      }
+    ]
+  }
+}

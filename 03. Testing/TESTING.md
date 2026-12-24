@@ -187,6 +187,30 @@ cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- docs
 cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- docs --advisory
 ```
 
+## Dependency health and licence policy
+
+```powershell
+python tools/deps_check.py --offline --markdown
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- deps --offline --markdown
+```
+
+Reads `tools/deps-policy.json` (merged over the defaults), `pyproject.toml`,
+`platformio.ini`, every `package.json` below the root and the GitHub workflows. `--profile`
+selects `webapp` or `stopwatch`, `--offline` skips the registry lookups, `--markdown` prints
+the table, `--json-out` writes the JSON report, `--check-policy` prints the loaded policy,
+`--should-open-pr` prints whether automated dependency PRs are enabled and
+`--apply-safe-updates` rewrites safe minor/patch updates in place. The exit code is 1 when
+there are licence violations, otherwise 0.
+
+`gkt deps` (Rust) repeats the check with the same flags, reports, exit codes and rewrites.
+Online lookups go through the system `curl` (the Python tool uses `urllib`); `--offline`
+needs neither curl nor network. Like the other native tools, `--root` defaults to the
+repository of the working directory; the Python tool defaults to the repository that
+contains `tools/`. `tools/deps_check.py` stays the reference. The fixtures in
+`rust/crates/gkt-cli/tests/fixtures/deps/` were captured from it and
+`rust/crates/gkt-cli/tests/deps.rs` covers policy loading, parsing, evaluation, the reports,
+registry payloads and the safe rewrites without network or Python.
+
 ## Reduced PDF
 
 ```powershell
@@ -305,6 +329,13 @@ StopWatch profiles and the Python AST edge cases.
 cover broken links, anchors, Mermaid equivalents, HTML surfaces and the advisory review.
 They also cover the truncated advisory list, the JSON outputs and the real repository.
 
+`rust/crates/gkt-cli/tests/deps.rs` covers `gkt deps` with a throwaway tree and the
+fixtures captured from `tools/deps_check.py`: the policy defaults, merge and validation,
+`--check-policy`, `--should-open-pr`, all four dependency sources, the version and
+cooldown/licence gating, the offline and stubbed evaluations, the Markdown and JSON
+reports, registry payload parsing, percent-encoding and `--apply-safe-updates` (including
+the no-op case). No test touches the network or needs Python.
+
 ## Quiz app
 
 `03. Testing/test_quiz_official.py` is the tracked browser test of the quiz (see
@@ -400,6 +431,7 @@ in the release:
   modules (`tools/check-wasm.mjs`, `tools/check-cards-wasm.mjs`)
 - the print PDF with `tools/pdfchk.py` and its Rust twin `gkt pdf`
 - the documentation with `tools/check_documentation.py` and its Rust twin `gkt docs`
+- the dependency health and licence policy with `tools/deps_check.py` and its Rust twin `gkt deps` (online lookups through `curl`)
 - the web versions with the Rust twin `gkt build`; the committed single file
   must stay unchanged
 - the tracked tests with `python -m pytest -q "03. Testing"`; the browser test

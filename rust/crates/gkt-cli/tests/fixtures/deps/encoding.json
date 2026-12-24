@@ -1,0 +1,42 @@
+[
+  {
+    "input": "@scope/pkg",
+    "default": "%40scope/pkg",
+    "npm": "%40scope%2Fpkg"
+  },
+  {
+    "input": "a b",
+    "default": "a%20b",
+    "npm": "a%20b"
+  },
+  {
+    "input": "grüße",
+    "default": "gr%C3%BC%C3%9Fe",
+    "npm": "gr%C3%BC%C3%9Fe"
+  },
+  {
+    "input": "x/y",
+    "default": "x/y",
+    "npm": "x%2Fy"
+  },
+  {
+    "input": "a~b",
+    "default": "a~b",
+    "npm": "a~b"
+  },
+  {
+    "input": "UPPER_Case.name-1",
+    "default": "UPPER_Case.name-1",
+    "npm": "UPPER_Case.name-1"
+  },
+  {
+    "input": "a+b",
+    "default": "a%2Bb",
+    "npm": "a%2Bb"
+  },
+  {
+    "input": "a%20b",
+    "default": "a%2520b",
+    "npm": "a%2520b"
+  }
+]

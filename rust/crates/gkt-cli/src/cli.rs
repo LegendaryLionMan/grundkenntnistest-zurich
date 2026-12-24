@@ -8,6 +8,7 @@ use crate::build::BuildOptions;
 use crate::cards::CardsOptions;
 use crate::cdp;
 use crate::contrast::{self, ContrastOptions};
+use crate::deps::DepsOptions;
 use crate::docs::DocsOptions;
 use crate::gate::{self, GateOptions, Profile};
 use crate::pdf::{self, PdfOptions};
@@ -32,6 +33,9 @@ Usage:
              [--release-version <tag>] [--commit <sha>] [--validate-sbom]
   gkt pdf [pdf] [report.txt] [--root <dir>] [--no-images] [--no-render]
   gkt docs [--root <dir>] [--advisory] [--json]
+  gkt deps [--root <dir>] [--profile webapp|stopwatch] [--offline]
+           [--markdown] [--json-out <file>] [--check-policy]
+           [--should-open-pr] [--apply-safe-updates]
 
 Commands:
   verify   Extract the official catalogue and compare it with the deck
@@ -44,6 +48,7 @@ Commands:
   gate     Run the release security, credentials, .gitignore and SBOM gate
   pdf      Check the print PDF against the card data
   docs     Check documentation links, anchors, Mermaid text and site assets
+  deps     Check dependency health, licences and the cooldown policy
 
 Options:
   --root <dir>          Repository root for the default paths (default: .)
@@ -66,16 +71,20 @@ Options:
   --no-render           Skip the rendered contrast spot check (pdf)
   --download            Build only the single-file HTML file (build)
   --site                Build only the site folder (build)
-  --profile <name>      Gate profile: webapp or stopwatch (default: webapp)
+  --profile <name>      Profile for gate and deps: webapp or stopwatch (default: webapp)
   --fail-on <level>     Gate threshold: critical, high, medium or low (default: high)
-  --offline             Skip online dependency audits and optional tools (gate)
-  --json-out <file>     Write the JSON report (gate)
+  --offline             Skip online dependency audits and optional tools (gate, deps)
+  --json-out <file>     Write the JSON report (gate, deps)
   --sbom-out <file>     Write the CycloneDX 1.5 SBOM (gate)
   --release-version <v> Release tag or version for the SBOM metadata (gate)
   --commit <sha>        Commit SHA for the SBOM metadata (gate)
   --validate-sbom       Validate the CycloneDX 1.5 SBOM (gate)
   --advisory            Review readability instead of the blocking checks (docs)
   --json                Emit JSON results to stdout (docs)
+  --markdown            Print the dependency report as a Markdown table (deps)
+  --check-policy        Print the loaded dependency policy and exit (deps)
+  --should-open-pr      Print whether automated dependency PRs are enabled (deps)
+  --apply-safe-updates  Apply safe minor and patch updates to pinned files (deps)
 
 Relative paths are resolved below --root. The three browser commands need a
 Chrome with remote debugging, like the tools in tools/*.mjs.";
@@ -100,6 +109,7 @@ pub enum Command {
     Gate(GateOptions),
     Pdf(PdfOptions),
     Docs(DocsOptions),
+    Deps(DepsOptions),
 }
 
 /// Parses the arguments after the program name, with the environment of the
@@ -137,6 +147,7 @@ where
         "gate" => parse_gate(rest),
         "pdf" => parse_pdf(rest, &env),
         "docs" => parse_docs(rest),
+        "deps" => parse_deps(rest),
         other => Err(format!("unknown command '{other}'")),
     }
 }
@@ -468,6 +479,84 @@ fn parse_docs(args: &[String]) -> Result<Command, String> {
         root: root.unwrap_or_else(audit::default_root),
         advisory,
         json,
+    }))
+}
+
+/// `gkt deps` mirrors the flags of `tools/deps_check.py`; without `--root` it
+/// uses the repository above the working directory like the other native
+/// tools (the Python tool defaults to the repository that contains `tools/`).
+fn parse_deps(args: &[String]) -> Result<Command, String> {
+    let mut root: Option<PathBuf> = None;
+    let mut profile = Profile::Webapp;
+    let mut offline = false;
+    let mut markdown = false;
+    let mut json_out: Option<PathBuf> = None;
+    let mut check_policy = false;
+    let mut should_open_pr = false;
+    let mut apply_safe_updates = false;
+
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-h" || arg == "--help" {
+            return Ok(Command::Help);
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?)),
+            "--profile" => {
+                let value = take_value(args, &mut index, inline, flag)?;
+                profile = Profile::parse(&value).ok_or_else(|| {
+                    format!("invalid value for --profile: '{value}' (expected webapp or stopwatch)")
+                })?;
+            }
+            "--json-out" => {
+                json_out = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?));
+            }
+            "--offline" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                offline = true;
+            }
+            "--markdown" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                markdown = true;
+            }
+            "--check-policy" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                check_policy = true;
+            }
+            "--should-open-pr" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                should_open_pr = true;
+            }
+            "--apply-safe-updates" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                apply_safe_updates = true;
+            }
+            other => return Err(format!("unknown option '{other}' for deps")),
+        }
+        index += 1;
+    }
+
+    Ok(Command::Deps(DepsOptions {
+        root: root.unwrap_or_else(audit::default_root),
+        profile,
+        offline,
+        markdown,
+        json_out,
+        check_policy,
+        should_open_pr,
+        apply_safe_updates,
     }))
 }
 
@@ -1219,5 +1308,62 @@ mod tests {
         assert!(parse_args(args(&["docs", "--json=1"])).is_err());
         assert_eq!(parse_args(args(&["docs", "--help"])), Ok(Command::Help));
         assert_eq!(parse_args(args(&["docs", "-h"])), Ok(Command::Help));
+    }
+
+    #[test]
+    fn deps_takes_the_flags_and_the_defaults() {
+        let command = parse_args(args(&["deps"])).expect("command");
+        let Command::Deps(options) = command else {
+            panic!("expected deps");
+        };
+        assert_eq!(options.root, audit::default_root());
+        assert_eq!(options.profile, Profile::Webapp);
+        assert!(!options.offline);
+        assert!(!options.markdown);
+        assert_eq!(options.json_out, None);
+        assert!(!options.check_policy);
+        assert!(!options.should_open_pr);
+        assert!(!options.apply_safe_updates);
+
+        let command = parse_args(args(&[
+            "deps",
+            "--root=repo",
+            "--profile",
+            "stopwatch",
+            "--offline",
+            "--markdown",
+            "--json-out",
+            "reports/deps.json",
+            "--check-policy",
+            "--should-open-pr",
+            "--apply-safe-updates",
+        ]))
+        .expect("command");
+        let Command::Deps(options) = command else {
+            panic!("expected deps");
+        };
+        assert_eq!(options.root, PathBuf::from("repo"));
+        assert_eq!(options.profile, Profile::Stopwatch);
+        assert!(options.offline);
+        assert!(options.markdown);
+        assert_eq!(options.json_out, Some(PathBuf::from("reports/deps.json")));
+        assert!(options.check_policy);
+        assert!(options.should_open_pr);
+        assert!(options.apply_safe_updates);
+    }
+
+    #[test]
+    fn deps_arguments_are_checked() {
+        assert!(parse_args(args(&["deps", "--unknown"])).is_err());
+        assert!(parse_args(args(&["deps", "--root"])).is_err());
+        assert!(parse_args(args(&["deps", "positional"])).is_err());
+        assert!(parse_args(args(&["deps", "--profile", "nope"])).is_err());
+        assert!(parse_args(args(&["deps", "--offline=1"])).is_err());
+        assert!(parse_args(args(&["deps", "--markdown=1"])).is_err());
+        assert!(parse_args(args(&["deps", "--check-policy=1"])).is_err());
+        assert!(parse_args(args(&["deps", "--should-open-pr=1"])).is_err());
+        assert!(parse_args(args(&["deps", "--apply-safe-updates=1"])).is_err());
+        assert!(parse_args(args(&["deps", "--json-out"])).is_err());
+        assert_eq!(parse_args(args(&["deps", "--help"])), Ok(Command::Help));
     }
 }
