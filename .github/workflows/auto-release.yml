@@ -51,12 +51,11 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
+      - name: Build the native release tool
+        run: cargo build --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt
       - name: Install what the version bump needs
         run: |
-          setup="$(python tools/auto_release.py get setup)"
+          setup="$(rust/target/debug/gkt release get setup)"
           if [ -n "$setup" ]; then bash -c "$setup"; fi
       - name: Pick the version and update files
         id: plan
@@ -64,19 +63,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUMP: ${{ inputs.bump || 'auto' }}
         run: |
-          plan="$(python tools/auto_release.py prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
+          plan="$(rust/target/debug/gkt release prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
           echo "$plan"
-          echo "version=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["version"] or "")')" >> "$GITHUB_OUTPUT"
-          echo "pending=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["pending_tag"] or "")')" >> "$GITHUB_OUTPUT"
-          echo "pending_commit=$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin).get("pending_commit") or "")')" >> "$GITHUB_OUTPUT"
-          echo "prefix=$(python tools/auto_release.py get tag_prefix)" >> "$GITHUB_OUTPUT"
+          echo "version=$(printf '%s' "$plan" | jq -r '.version // ""')" >> "$GITHUB_OUTPUT"
+          echo "pending=$(printf '%s' "$plan" | jq -r '.pending_tag // ""')" >> "$GITHUB_OUTPUT"
+          echo "pending_commit=$(printf '%s' "$plan" | jq -r '.pending_commit // ""')" >> "$GITHUB_OUTPUT"
+          echo "prefix=$(rust/target/debug/gkt release get tag_prefix)" >> "$GITHUB_OUTPUT"
       - name: Nothing to release
         if: steps.plan.outputs.version == '' && steps.plan.outputs.pending == ''
         run: echo "No pull requests merged since the last tag; no release."
       - name: Check the bumped files
         if: steps.plan.outputs.version != ''
         run: |
-          verify="$(python tools/auto_release.py get verify)"
+          verify="$(rust/target/debug/gkt release get verify)"
           if [ -n "$verify" ]; then bash -c "$verify"; fi
       - name: Open the release pull request
         id: pr
@@ -150,10 +149,10 @@ jobs:
                 echo "Base branch moved while #$cur_number was open ($status); replanning on latest origin/$BASE."
                 git fetch origin "$BASE" --tags
                 git checkout --detach "origin/$BASE"
-                plan="$(python tools/auto_release.py prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
-                new_ver="$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["version"] or "")')"
-                pending_replan="$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin)["pending_tag"] or "")')"
-                pending_replan_sha="$(echo "$plan" | python -c 'import json,sys; print(json.load(sys.stdin).get("pending_commit") or "")')"
+                plan="$(rust/target/debug/gkt release prepare --repo "$GITHUB_REPOSITORY" --bump "$BUMP")"
+                new_ver="$(printf '%s' "$plan" | jq -r '.version // ""')"
+                pending_replan="$(printf '%s' "$plan" | jq -r '.pending_tag // ""')"
+                pending_replan_sha="$(printf '%s' "$plan" | jq -r '.pending_commit // ""')"
                 if [ -n "$pending_replan" ] || [ -z "$new_ver" ]; then
                   gh pr close "$cur_number" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "Closed after base branch moved; re-evaluating pending release."
                   cur_number=""
@@ -162,7 +161,7 @@ jobs:
                   cur_pending_commit="$pending_replan_sha"
                   break
                 fi
-                verify="$(python tools/auto_release.py get verify)"
+                verify="$(rust/target/debug/gkt release get verify)"
                 if [ -n "$verify" ]; then bash -c "$verify"; fi
                 new_branch="release/$PREFIX$new_ver"
                 git fetch origin "$cur_branch"
@@ -242,10 +241,10 @@ jobs:
           BASE: ${{ github.event.repository.default_branch }}
         run: |
           # Tags pushed with GITHUB_TOKEN start no workflows: start each publish workflow here.
-          python tools/auto_release.py get publish | while read -r wf ref; do
+          rust/target/debug/gkt release get publish | while read -r wf ref; do
             if [ "$ref" = "tag" ]; then gh workflow run "$wf" --ref "$TAG"; else gh workflow run "$wf" --ref "$BASE"; fi
           done
-          if [ -z "$(python tools/auto_release.py get publish)" ]; then
-            python tools/auto_release.py notes "$TAG" > notes.md
+          if [ -z "$(rust/target/debug/gkt release get publish)" ]; then
+            rust/target/debug/gkt release notes "$TAG" > notes.md
             gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
           fi

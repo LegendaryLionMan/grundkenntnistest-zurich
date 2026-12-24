@@ -211,6 +211,20 @@ contains `tools/`. `tools/deps_check.py` stays the reference. The fixtures in
 `rust/crates/gkt-cli/tests/deps.rs` covers policy loading, parsing, evaluation, the reports,
 registry payloads and the safe rewrites without network or Python.
 
+## Release tool
+
+```powershell
+python tools/auto_release.py get tag_prefix
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- release get tag_prefix
+```
+
+`gkt release` (Rust) repeats `tools/auto_release.py` with the sub-commands `prepare`, `guard`,
+`get`, `check-tag` and `notes`, the same console output, plan JSON, rewritten files and exit
+codes. Never run `prepare` against the repository: it rewrites the version fields and rolls the
+CHANGELOG; try it in a scratch clone only. The patterns of `tools/release.json` run on a small
+hand-written regex engine whose fixtures were captured from Python. `tools/auto_release.py`
+stays the reference.
+
 ## Reduced PDF
 
 ```powershell
@@ -336,6 +350,12 @@ cooldown/licence gating, the offline and stubbed evaluations, the Markdown and J
 reports, registry payload parsing, percent-encoding and `--apply-safe-updates` (including
 the no-op case). No test touches the network or needs Python.
 
+`rust/crates/gkt-cli/tests/release.rs` covers `gkt release` on temporary trees: the config
+merge, the release rule and tag selection, version and CHANGELOG rewriting, `tag_mismatches`,
+`get` and `notes`, and `prepare` and `guard` end to end in a temporary git repository with a
+stub `gh` on `PATH`. The regex engine is checked against results captured from Python in
+`rust/crates/gkt-cli/tests/fixtures/release/regex.json`.
+
 ## Quiz app
 
 `03. Testing/test_quiz_official.py` is the tracked browser test of the quiz (see
@@ -432,6 +452,7 @@ in the release:
 - the print PDF with `tools/pdfchk.py` and its Rust twin `gkt pdf`
 - the documentation with `tools/check_documentation.py` and its Rust twin `gkt docs`
 - the dependency health and licence policy with `tools/deps_check.py` and its Rust twin `gkt deps` (online lookups through `curl`)
+- the release rule and the version guard with `tools/auto_release.py` and its Rust twin `gkt release`
 - the web versions with the Rust twin `gkt build`; the committed single file
   must stay unchanged
 - the tracked tests with `python -m pytest -q "03. Testing"`; the browser test

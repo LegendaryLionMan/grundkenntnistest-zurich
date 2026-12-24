@@ -21,6 +21,7 @@ changes the version fails CI.
 - [ ] `node tools/check-content.mjs` (or `gkt content`) reports no problem (the quiz texts match the card data)
 - [ ] `python tools/security_audit.py` (or `gkt audit`) reports no finding (the tracked files of the current tree)
 - [ ] `python tools/deps_check.py --offline` (or `gkt deps --offline`) reports no licence violation; online runs need `curl`
+- [ ] `python tools/auto_release.py get tag_prefix` (or `gkt release get tag_prefix`) prints the configured tag prefix
 - [ ] the CI is green
 
 ## 2. Produce the print PDF
@@ -55,7 +56,8 @@ stays out of the repository.
 
 ## 5. After the merge (automatic)
 
-`.github/workflows/auto-release.yml` counts the pull requests merged since the last tag
+`.github/workflows/auto-release.yml` runs the native `gkt release` tool (the twin of
+`tools/auto_release.py`): it counts the pull requests merged since the last tag
 (1–4 → patch, 5+ → minor), updates the version fields listed in `tools/release.json`,
 rebuilds the single file, rolls the CHANGELOG and opens `release: vX.Y.Z`. It waits for the
 required check `pruefen` on that pull request, merges it once it passes, tags the merge

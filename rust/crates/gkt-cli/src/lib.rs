@@ -19,6 +19,10 @@
 //!   `tools/check_documentation.py`).
 //! * [`deps`] checks dependency health, licences and the cooldown policy and
 //!   applies safe updates (the native equivalent of `tools/deps_check.py`).
+//! * [`release`] bumps the version from the merged pull requests, guards
+//!   against version changes, checks release tags and prints CHANGELOG
+//!   sections (the native equivalent of `tools/auto_release.py`), using the
+//!   small [`regex`] engine for the patterns of `tools/release.json`.
 //!
 //! Everything is built with the Rust standard library only. The card data stays
 //! verbatim: no text is trimmed, sorted or normalised for comparison.
@@ -40,6 +44,8 @@ pub mod docs;
 pub mod gate;
 pub mod page;
 pub mod pdf;
+pub mod regex;
+pub mod release;
 pub mod sha1;
 pub mod sha256;
 pub mod text;

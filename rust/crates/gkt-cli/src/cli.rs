@@ -12,6 +12,7 @@ use crate::deps::DepsOptions;
 use crate::docs::DocsOptions;
 use crate::gate::{self, GateOptions, Profile};
 use crate::pdf::{self, PdfOptions};
+use crate::release::ReleaseCommand;
 use crate::verify::VerifyOptions;
 
 /// Usage text printed for `--help` and argument errors.
@@ -36,6 +37,12 @@ Usage:
   gkt deps [--root <dir>] [--profile webapp|stopwatch] [--offline]
            [--markdown] [--json-out <file>] [--check-policy]
            [--should-open-pr] [--apply-safe-updates]
+  gkt release prepare --repo <owner/name> [--bump auto|patch|minor|major]
+                       [--root <dir>]
+  gkt release guard --base <git ref> [--root <dir>]
+  gkt release get <dotted.key> [--root <dir>]
+  gkt release check-tag <tag> [--root <dir>]
+  gkt release notes <version-or-tag> [--root <dir>]
 
 Commands:
   verify   Extract the official catalogue and compare it with the deck
@@ -49,6 +56,7 @@ Commands:
   pdf      Check the print PDF against the card data
   docs     Check documentation links, anchors, Mermaid text and site assets
   deps     Check dependency health, licences and the cooldown policy
+  release  Bump versions from merged pull requests, guard, inspect config and notes
 
 Options:
   --root <dir>          Repository root for the default paths (default: .)
@@ -85,6 +93,9 @@ Options:
   --check-policy        Print the loaded dependency policy and exit (deps)
   --should-open-pr      Print whether automated dependency PRs are enabled (deps)
   --apply-safe-updates  Apply safe minor and patch updates to pinned files (deps)
+  --repo <owner/name>   GitHub repository of the merged pull requests (release prepare)
+  --bump <part>         Version part: auto, patch, minor or major (default: auto)
+  --base <git ref>      Base ref of the pull request to compare with (release guard)
 
 Relative paths are resolved below --root. The three browser commands need a
 Chrome with remote debugging, like the tools in tools/*.mjs.";
@@ -110,6 +121,7 @@ pub enum Command {
     Pdf(PdfOptions),
     Docs(DocsOptions),
     Deps(DepsOptions),
+    Release(ReleaseCommand),
 }
 
 /// Parses the arguments after the program name, with the environment of the
@@ -148,6 +160,7 @@ where
         "pdf" => parse_pdf(rest, &env),
         "docs" => parse_docs(rest),
         "deps" => parse_deps(rest),
+        "release" => parse_release(rest),
         other => Err(format!("unknown command '{other}'")),
     }
 }
@@ -558,6 +571,131 @@ fn parse_deps(args: &[String]) -> Result<Command, String> {
         should_open_pr,
         apply_safe_updates,
     }))
+}
+
+/// `gkt release` mirrors `tools/auto_release.py`: the sub-commands prepare,
+/// guard, get, check-tag and notes. Without `--root` it uses the repository
+/// of the working directory like the other native tools.
+fn parse_release(args: &[String]) -> Result<Command, String> {
+    let Some((subcommand, rest)) = args.split_first() else {
+        return Err(
+            "release needs a subcommand (prepare, guard, get, check-tag or notes)".to_string(),
+        );
+    };
+    if subcommand == "-h" || subcommand == "--help" {
+        return Ok(Command::Help);
+    }
+    match subcommand.as_str() {
+        "prepare" => parse_release_prepare(rest),
+        "guard" => parse_release_guard(rest),
+        "get" => {
+            parse_release_positional(rest, "get", |key, root| ReleaseCommand::Get { key, root })
+        }
+        "check-tag" => parse_release_positional(rest, "check-tag", |tag, root| {
+            ReleaseCommand::CheckTag { tag, root }
+        }),
+        "notes" => parse_release_positional(rest, "notes", |version, root| ReleaseCommand::Notes {
+            version,
+            root,
+        }),
+        other => Err(format!("unknown release subcommand '{other}'")),
+    }
+}
+
+fn parse_release_prepare(args: &[String]) -> Result<Command, String> {
+    let mut root: Option<PathBuf> = None;
+    let mut repo: Option<String> = None;
+    let mut bump = "auto".to_string();
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-h" || arg == "--help" {
+            return Ok(Command::Help);
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?)),
+            "--repo" => repo = Some(take_value(args, &mut index, inline, flag)?),
+            "--bump" => {
+                let value = take_value(args, &mut index, inline, flag)?;
+                if !crate::release::BUMPS.contains(&value.as_str()) {
+                    return Err(format!(
+                        "invalid value for --bump: '{value}' (expected auto, patch, minor or major)"
+                    ));
+                }
+                bump = value;
+            }
+            other => return Err(format!("unknown option '{other}' for release prepare")),
+        }
+        index += 1;
+    }
+    let repo = repo.ok_or_else(|| "release prepare needs --repo <owner/name>".to_string())?;
+    Ok(Command::Release(ReleaseCommand::Prepare {
+        repo,
+        bump,
+        root: root.unwrap_or_else(audit::default_root),
+    }))
+}
+
+fn parse_release_guard(args: &[String]) -> Result<Command, String> {
+    let mut root: Option<PathBuf> = None;
+    let mut base: Option<String> = None;
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-h" || arg == "--help" {
+            return Ok(Command::Help);
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?)),
+            "--base" => base = Some(take_value(args, &mut index, inline, flag)?),
+            other => return Err(format!("unknown option '{other}' for release guard")),
+        }
+        index += 1;
+    }
+    let base = base.ok_or_else(|| "release guard needs --base <git ref>".to_string())?;
+    Ok(Command::Release(ReleaseCommand::Guard {
+        base,
+        root: root.unwrap_or_else(audit::default_root),
+    }))
+}
+
+fn parse_release_positional<F>(args: &[String], command: &str, build: F) -> Result<Command, String>
+where
+    F: FnOnce(String, PathBuf) -> ReleaseCommand,
+{
+    let mut root: Option<PathBuf> = None;
+    let mut positionals: Vec<String> = Vec::new();
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-h" || arg == "--help" {
+            return Ok(Command::Help);
+        }
+        if !arg.starts_with("--") {
+            positionals.push(arg.clone());
+            index += 1;
+            continue;
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?)),
+            other => return Err(format!("unknown option '{other}' for release {command}")),
+        }
+        index += 1;
+    }
+    let mut positionals = positionals.into_iter();
+    let Some(value) = positionals.next() else {
+        return Err(format!("release {command} needs an argument"));
+    };
+    if positionals.next().is_some() {
+        return Err(format!("too many arguments for release {command}"));
+    }
+    Ok(Command::Release(build(
+        value,
+        root.unwrap_or_else(audit::default_root),
+    )))
 }
 
 fn parse_cards(args: &[String], env: &dyn Fn(&str) -> Option<String>) -> Result<Command, String> {
@@ -1365,5 +1503,110 @@ mod tests {
         assert!(parse_args(args(&["deps", "--apply-safe-updates=1"])).is_err());
         assert!(parse_args(args(&["deps", "--json-out"])).is_err());
         assert_eq!(parse_args(args(&["deps", "--help"])), Ok(Command::Help));
+    }
+
+    #[test]
+    fn release_takes_the_subcommands_and_their_flags() {
+        let command =
+            parse_args(args(&["release", "prepare", "--repo", "owner/name"])).expect("prepare");
+        assert_eq!(
+            command,
+            Command::Release(ReleaseCommand::Prepare {
+                repo: "owner/name".to_string(),
+                bump: "auto".to_string(),
+                root: audit::default_root(),
+            })
+        );
+
+        let command = parse_args(args(&[
+            "release",
+            "prepare",
+            "--repo",
+            "owner/name",
+            "--bump=minor",
+            "--root",
+            "repo",
+        ]))
+        .expect("prepare");
+        assert_eq!(
+            command,
+            Command::Release(ReleaseCommand::Prepare {
+                repo: "owner/name".to_string(),
+                bump: "minor".to_string(),
+                root: PathBuf::from("repo"),
+            })
+        );
+
+        let command = parse_args(args(&["release", "guard", "--base", "main", "--root=repo"]))
+            .expect("guard");
+        assert_eq!(
+            command,
+            Command::Release(ReleaseCommand::Guard {
+                base: "main".to_string(),
+                root: PathBuf::from("repo"),
+            })
+        );
+
+        let command = parse_args(args(&["release", "get", "changelog.path"])).expect("get");
+        assert_eq!(
+            command,
+            Command::Release(ReleaseCommand::Get {
+                key: "changelog.path".to_string(),
+                root: audit::default_root(),
+            })
+        );
+
+        let command = parse_args(args(&["release", "check-tag", "v1.2.3", "--root", "repo"]))
+            .expect("check-tag");
+        assert_eq!(
+            command,
+            Command::Release(ReleaseCommand::CheckTag {
+                tag: "v1.2.3".to_string(),
+                root: PathBuf::from("repo"),
+            })
+        );
+
+        let command =
+            parse_args(args(&["release", "notes", "--root", "repo", "v1.2.3"])).expect("notes");
+        assert_eq!(
+            command,
+            Command::Release(ReleaseCommand::Notes {
+                version: "v1.2.3".to_string(),
+                root: PathBuf::from("repo"),
+            })
+        );
+    }
+
+    #[test]
+    fn release_arguments_are_checked() {
+        assert!(parse_args(args(&["release"])).is_err());
+        assert!(parse_args(args(&["release", "nope"])).is_err());
+        assert!(parse_args(args(&["release", "prepare"])).is_err());
+        assert!(parse_args(args(&["release", "prepare", "--repo"])).is_err());
+        assert!(
+            parse_args(args(&[
+                "release", "prepare", "--repo", "o/n", "--bump", "nope"
+            ]))
+            .is_err()
+        );
+        assert!(parse_args(args(&["release", "prepare", "--repo", "o/n", "extra"])).is_err());
+        assert!(parse_args(args(&["release", "guard"])).is_err());
+        assert!(parse_args(args(&["release", "guard", "--base"])).is_err());
+        assert!(parse_args(args(&["release", "get"])).is_err());
+        assert!(parse_args(args(&["release", "get", "a", "b"])).is_err());
+        assert!(parse_args(args(&["release", "check-tag"])).is_err());
+        assert!(parse_args(args(&["release", "notes"])).is_err());
+        assert!(parse_args(args(&["release", "get", "tag_prefix", "--unknown"])).is_err());
+        assert!(parse_args(args(&["release", "get", "--root"])).is_err());
+        assert_eq!(parse_args(args(&["release", "--help"])), Ok(Command::Help));
+        assert_eq!(parse_args(args(&["release", "-h"])), Ok(Command::Help));
+        assert_eq!(
+            parse_args(args(&["release", "prepare", "--help"])),
+            Ok(Command::Help)
+        );
+        assert_eq!(
+            parse_args(args(&["release", "get", "--help"])),
+            Ok(Command::Help)
+        );
     }
 }

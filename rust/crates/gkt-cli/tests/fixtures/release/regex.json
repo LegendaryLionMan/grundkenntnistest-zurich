@@ -1,0 +1,892 @@
+[
+  {
+    "name": "literal_escaped_dot",
+    "pattern": "a\\.b",
+    "multiline": false,
+    "text": "a.b axb",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "a.b",
+      "groups": []
+    }
+  },
+  {
+    "name": "literal_escaped_backslash",
+    "pattern": "a\\\\b",
+    "multiline": false,
+    "text": "a\\b",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "a\\b",
+      "groups": []
+    }
+  },
+  {
+    "name": "literal_escaped_quote",
+    "pattern": "\\\"q\\\"",
+    "multiline": false,
+    "text": "say \"q\" now",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        4,
+        7
+      ],
+      "full": "\"q\"",
+      "groups": []
+    }
+  },
+  {
+    "name": "escape_space",
+    "pattern": "Version\\ 1\\.2\\.3",
+    "multiline": false,
+    "text": "Version 1.2.3 vom",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        13
+      ],
+      "full": "Version 1.2.3",
+      "groups": []
+    }
+  },
+  {
+    "name": "digits",
+    "pattern": "\\d+",
+    "multiline": false,
+    "text": "abc123def",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        3,
+        6
+      ],
+      "full": "123",
+      "groups": []
+    }
+  },
+  {
+    "name": "words_unicode",
+    "pattern": "\\w+",
+    "multiline": false,
+    "text": "héllo_1!",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        7
+      ],
+      "full": "héllo_1",
+      "groups": []
+    }
+  },
+  {
+    "name": "spaces",
+    "pattern": "\\s+",
+    "multiline": false,
+    "text": "a  \tb",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        1,
+        4
+      ],
+      "full": "  \t",
+      "groups": []
+    }
+  },
+  {
+    "name": "dot_not_newline",
+    "pattern": "a.b",
+    "multiline": false,
+    "text": "a\nb",
+    "op": "search",
+    "repl": null,
+    "expected": null
+  },
+  {
+    "name": "dot_any_char",
+    "pattern": "a.b",
+    "multiline": false,
+    "text": "axb",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "axb",
+      "groups": []
+    }
+  },
+  {
+    "name": "class_range",
+    "pattern": "[0-9]+",
+    "multiline": false,
+    "text": "x42y",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        1,
+        3
+      ],
+      "full": "42",
+      "groups": []
+    }
+  },
+  {
+    "name": "class_negated",
+    "pattern": "[^0-9]+",
+    "multiline": false,
+    "text": "ab12cd",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        2
+      ],
+      "full": "ab",
+      "groups": []
+    }
+  },
+  {
+    "name": "class_multi",
+    "pattern": "[a-f_]+",
+    "multiline": false,
+    "text": "zz_abcz",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        2,
+        6
+      ],
+      "full": "_abc",
+      "groups": []
+    }
+  },
+  {
+    "name": "class_dash_end",
+    "pattern": "[a-]+",
+    "multiline": false,
+    "text": "xxa-a-yy",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        2,
+        6
+      ],
+      "full": "a-a-",
+      "groups": []
+    }
+  },
+  {
+    "name": "group_optional",
+    "pattern": "(a)(b)?",
+    "multiline": false,
+    "text": "a",
+    "op": "match",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        1
+      ],
+      "full": "a",
+      "groups": [
+        "a",
+        null
+      ]
+    }
+  },
+  {
+    "name": "group_numbering",
+    "pattern": "((a)(b))",
+    "multiline": false,
+    "text": "zab",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        1,
+        3
+      ],
+      "full": "ab",
+      "groups": [
+        "ab",
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "name": "non_capturing",
+    "pattern": "(?:ab)+",
+    "multiline": false,
+    "text": "ababab",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        6
+      ],
+      "full": "ababab",
+      "groups": []
+    }
+  },
+  {
+    "name": "alternation_first",
+    "pattern": "(foo|foobar)",
+    "multiline": false,
+    "text": "foobar",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "foo",
+      "groups": [
+        "foo"
+      ]
+    }
+  },
+  {
+    "name": "alternation_long_first",
+    "pattern": "(foobar|foo)",
+    "multiline": false,
+    "text": "foobar",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        6
+      ],
+      "full": "foobar",
+      "groups": [
+        "foobar"
+      ]
+    }
+  },
+  {
+    "name": "alternation_backtrack",
+    "pattern": "(a|ab)c",
+    "multiline": false,
+    "text": "abc",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "abc",
+      "groups": [
+        "ab"
+      ]
+    }
+  },
+  {
+    "name": "greedy_star",
+    "pattern": "a*",
+    "multiline": false,
+    "text": "aaab",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "aaa",
+      "groups": []
+    }
+  },
+  {
+    "name": "greedy_plus",
+    "pattern": "a+",
+    "multiline": false,
+    "text": "aaa",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "aaa",
+      "groups": []
+    }
+  },
+  {
+    "name": "lazy_plus",
+    "pattern": "a+?",
+    "multiline": false,
+    "text": "aaa",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        1
+      ],
+      "full": "a",
+      "groups": []
+    }
+  },
+  {
+    "name": "lazy_dot_star",
+    "pattern": "a.*?b",
+    "multiline": false,
+    "text": "axbxb",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "axb",
+      "groups": []
+    }
+  },
+  {
+    "name": "brace_exact",
+    "pattern": "a{2}",
+    "multiline": false,
+    "text": "aaa",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        2
+      ],
+      "full": "aa",
+      "groups": []
+    }
+  },
+  {
+    "name": "brace_min",
+    "pattern": "a{2,}",
+    "multiline": false,
+    "text": "aaaa",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        4
+      ],
+      "full": "aaaa",
+      "groups": []
+    }
+  },
+  {
+    "name": "brace_range",
+    "pattern": "a{2,3}",
+    "multiline": false,
+    "text": "aaaa",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        3
+      ],
+      "full": "aaa",
+      "groups": []
+    }
+  },
+  {
+    "name": "brace_lazy",
+    "pattern": "a{2,3}?",
+    "multiline": false,
+    "text": "aaaa",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        2
+      ],
+      "full": "aa",
+      "groups": []
+    }
+  },
+  {
+    "name": "brace_literal",
+    "pattern": "a{",
+    "multiline": false,
+    "text": "xa{y",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        1,
+        3
+      ],
+      "full": "a{",
+      "groups": []
+    }
+  },
+  {
+    "name": "date_regex",
+    "pattern": "\"\\d{4}-\\d{2}-\\d{2}\"",
+    "multiline": false,
+    "text": "{\"updated\": \"2026-12-24\"}",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        12,
+        24
+      ],
+      "full": "\"2026-12-24\"",
+      "groups": []
+    }
+  },
+  {
+    "name": "semver",
+    "pattern": "v(\\d+\\.\\d+\\.\\d+)",
+    "multiline": false,
+    "text": "release v1.2.3",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        8,
+        14
+      ],
+      "full": "v1.2.3",
+      "groups": [
+        "1.2.3"
+      ]
+    }
+  },
+  {
+    "name": "lookahead_blocks_digit",
+    "pattern": "1\\.2\\.3(?![0-9])",
+    "multiline": false,
+    "text": "version 1.2.34",
+    "op": "search",
+    "repl": null,
+    "expected": null
+  },
+  {
+    "name": "lookahead_allows_other",
+    "pattern": "1\\.2\\.3(?![0-9])",
+    "multiline": false,
+    "text": "version 1.2.3.",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        8,
+        13
+      ],
+      "full": "1.2.3",
+      "groups": []
+    }
+  },
+  {
+    "name": "anchor_multiline_start",
+    "pattern": "^## \\[v(\\d+\\.\\d+\\.\\d+)\\] - .+?",
+    "multiline": true,
+    "text": "# Changelog\n\n## [v1.2.3] - 2026-01-02\n\n### Added\n",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        13,
+        28
+      ],
+      "full": "## [v1.2.3] - 2",
+      "groups": [
+        "1.2.3"
+      ]
+    }
+  },
+  {
+    "name": "anchor_multiline_search",
+    "pattern": "^v(\\d+\\.\\d+\\.\\d+)$",
+    "multiline": true,
+    "text": "x\nv1.2.3\nv4.5.6\n",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        2,
+        8
+      ],
+      "full": "v1.2.3",
+      "groups": [
+        "1.2.3"
+      ]
+    }
+  },
+  {
+    "name": "anchor_multiline_all",
+    "pattern": "^v(\\d+\\.\\d+\\.\\d+)$",
+    "multiline": true,
+    "text": "x\nv1.2.3\nv4.5.6\n",
+    "op": "finditer",
+    "repl": null,
+    "expected": [
+      {
+        "span": [
+          2,
+          8
+        ],
+        "full": "v1.2.3",
+        "groups": [
+          "1.2.3"
+        ]
+      },
+      {
+        "span": [
+          9,
+          15
+        ],
+        "full": "v4.5.6",
+        "groups": [
+          "4.5.6"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "anchor_dollar_before_newline",
+    "pattern": "v1\\.2\\.3$",
+    "multiline": true,
+    "text": "v1.2.3\nx",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        6
+      ],
+      "full": "v1.2.3",
+      "groups": []
+    }
+  },
+  {
+    "name": "anchor_multiline_inner",
+    "pattern": "^b",
+    "multiline": true,
+    "text": "a\nb\n",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        2,
+        3
+      ],
+      "full": "b",
+      "groups": []
+    }
+  },
+  {
+    "name": "match_anchored",
+    "pattern": "b",
+    "multiline": false,
+    "text": "ab",
+    "op": "match",
+    "repl": null,
+    "expected": null
+  },
+  {
+    "name": "search_finds_b",
+    "pattern": "b",
+    "multiline": false,
+    "text": "ab",
+    "op": "search",
+    "repl": null,
+    "expected": {
+      "span": [
+        1,
+        2
+      ],
+      "full": "b",
+      "groups": []
+    }
+  },
+  {
+    "name": "fullmatch_tag",
+    "pattern": "v\\d+\\.\\d+\\.\\d+",
+    "multiline": false,
+    "text": "v1.2.3",
+    "op": "fullmatch",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        6
+      ],
+      "full": "v1.2.3",
+      "groups": []
+    }
+  },
+  {
+    "name": "fullmatch_trailing",
+    "pattern": "v\\d+\\.\\d+\\.\\d+",
+    "multiline": false,
+    "text": "v1.2.3x",
+    "op": "fullmatch",
+    "repl": null,
+    "expected": null
+  },
+  {
+    "name": "release_pr_match",
+    "pattern": "release: v?\\d+\\.\\d+\\.\\d+$",
+    "multiline": false,
+    "text": "release: v1.2.3",
+    "op": "match",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        15
+      ],
+      "full": "release: v1.2.3",
+      "groups": []
+    }
+  },
+  {
+    "name": "release_pr_extra",
+    "pattern": "release: v?\\d+\\.\\d+\\.\\d+$",
+    "multiline": false,
+    "text": "release: v1.2.3 extra",
+    "op": "match",
+    "repl": null,
+    "expected": null
+  },
+  {
+    "name": "release_pr_no_v",
+    "pattern": "release: v?\\d+\\.\\d+\\.\\d+$",
+    "multiline": false,
+    "text": "release: 1.2.3",
+    "op": "match",
+    "repl": null,
+    "expected": {
+      "span": [
+        0,
+        14
+      ],
+      "full": "release: 1.2.3",
+      "groups": []
+    }
+  },
+  {
+    "name": "finditer_digits",
+    "pattern": "\\d+",
+    "multiline": false,
+    "text": "a12b345c",
+    "op": "finditer",
+    "repl": null,
+    "expected": [
+      {
+        "span": [
+          1,
+          3
+        ],
+        "full": "12",
+        "groups": []
+      },
+      {
+        "span": [
+          4,
+          7
+        ],
+        "full": "345",
+        "groups": []
+      }
+    ]
+  },
+  {
+    "name": "finditer_empty",
+    "pattern": "x*",
+    "multiline": false,
+    "text": "abxd",
+    "op": "finditer",
+    "repl": null,
+    "expected": [
+      {
+        "span": [
+          0,
+          0
+        ],
+        "full": "",
+        "groups": []
+      },
+      {
+        "span": [
+          1,
+          1
+        ],
+        "full": "",
+        "groups": []
+      },
+      {
+        "span": [
+          2,
+          3
+        ],
+        "full": "x",
+        "groups": []
+      },
+      {
+        "span": [
+          3,
+          3
+        ],
+        "full": "",
+        "groups": []
+      },
+      {
+        "span": [
+          4,
+          4
+        ],
+        "full": "",
+        "groups": []
+      }
+    ]
+  },
+  {
+    "name": "finditer_nonoverlap",
+    "pattern": "aa",
+    "multiline": false,
+    "text": "aaaa",
+    "op": "finditer",
+    "repl": null,
+    "expected": [
+      {
+        "span": [
+          0,
+          2
+        ],
+        "full": "aa",
+        "groups": []
+      },
+      {
+        "span": [
+          2,
+          4
+        ],
+        "full": "aa",
+        "groups": []
+      }
+    ]
+  },
+  {
+    "name": "finditer_multiline",
+    "pattern": "^v\\d+\\.\\d+\\.\\d+$",
+    "multiline": true,
+    "text": "v1.2.3\nx\nv4.5.6\n",
+    "op": "finditer",
+    "repl": null,
+    "expected": [
+      {
+        "span": [
+          0,
+          6
+        ],
+        "full": "v1.2.3",
+        "groups": []
+      },
+      {
+        "span": [
+          9,
+          15
+        ],
+        "full": "v4.5.6",
+        "groups": []
+      }
+    ]
+  },
+  {
+    "name": "subn_backrefs",
+    "pattern": "(\\d+)\\.(\\d+)",
+    "multiline": false,
+    "text": "12.34 56.78",
+    "op": "subn",
+    "repl": "\\2.\\1",
+    "expected": {
+      "result": "34.12 78.56",
+      "count": 2
+    }
+  },
+  {
+    "name": "subn_empty_matches",
+    "pattern": "x*",
+    "multiline": false,
+    "text": "abxd",
+    "op": "subn",
+    "repl": "-",
+    "expected": {
+      "result": "-a-b--d-",
+      "count": 5
+    }
+  },
+  {
+    "name": "subn_date",
+    "pattern": "\"\\d{4}-\\d{2}-\\d{2}\"",
+    "multiline": false,
+    "text": "{\"updated\": \"2020-01-01\"}",
+    "op": "subn",
+    "repl": "\"updated\": \"2026-12-24\"",
+    "expected": {
+      "result": "{\"updated\": \"updated\": \"2026-12-24\"}",
+      "count": 1
+    }
+  },
+  {
+    "name": "subn_optional_group",
+    "pattern": "(a)(b)?",
+    "multiline": false,
+    "text": "a ab",
+    "op": "subn",
+    "repl": "[\\1|\\2]",
+    "expected": {
+      "result": "[a|] [a|b]",
+      "count": 2
+    }
+  },
+  {
+    "name": "subn_escaped_brace_literal",
+    "pattern": "a",
+    "multiline": false,
+    "text": "a a",
+    "op": "subn",
+    "repl": "\\\\1",
+    "expected": {
+      "result": "\\1 \\1",
+      "count": 2
+    }
+  }
+]

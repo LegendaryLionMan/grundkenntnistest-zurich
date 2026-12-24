@@ -256,6 +256,13 @@ in the [module map](02.%20Implementation/MODULES.md), the test procedures in
 lookups need the system `curl`; `--offline` skips them. `tools/deps_check.py` stays the
 reference.
 
+`tools/auto_release.py` picks the release bump from the pull requests merged since the last
+tag, rewrites the version fields, rolls the CHANGELOG and prints its sections; the native
+`gkt release` repeats it with the sub-commands `prepare`, `guard`, `get`, `check-tag` and
+`notes`, the same console output, plan JSON and exit codes. It reads `tools/release.json` and
+uses a small hand-written regular expression engine for its patterns. `tools/auto_release.py`
+stays the reference.
+
 ```powershell
 chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank
 node tools/print-pdf.mjs "file:///C:/dev/grundkenntnistest-zurich/src/index.html" print/Grundkenntnistest-Zuerich-Karten-V58.pdf

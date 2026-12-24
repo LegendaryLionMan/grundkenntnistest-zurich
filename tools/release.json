@@ -27,7 +27,7 @@
     "heading": "## [v{version}] - {date}"
   },
   "after_bump": [
-    "python tools/build-quiz.py --download"
+    "cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- build --download"
   ],
   "check_workflows": [
     "ci.yml"

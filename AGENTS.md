@@ -168,6 +168,14 @@ Two edge cases differ from the reference: a policy number written as a float
 (`5.0`) is written back as `5` in the JSON report, and the version patterns
 match ASCII digits only. `tools/deps_check.py` stays the reference.
 
+`tools/auto_release.py` is the release-on-merge tool configured by `tools/release.json`.
+`gkt release` (Rust) repeats it with the sub-commands `prepare`, `guard`, `get`, `check-tag`
+and `notes`, the same console output, plan JSON, rewritten files and exit codes. It needs no
+Python and uses a small hand-written regex engine for the patterns of `tools/release.json`;
+`--root` defaults to the repository of the working directory like the other native tools.
+Never run `prepare` against this repository — it rewrites the version fields and rolls the
+CHANGELOG (test it in a scratch clone only). `tools/auto_release.py` stays the reference.
+
 `03. Testing/test_*.py` are the tracked tests (`python -m pytest -q "03. Testing"`).
 They check the checkers: a negative test breaks one thing in a temporary copy and
 expects a non-zero exit code. `test_quiz_official.py` needs Playwright and skips
@@ -257,8 +265,9 @@ GitHub does not accept files over 100 MB.
 
 Every pull request merged into `main` publishes a release: fewer than 5 pull requests in the release → patch (`v1.2.0` → `v1.2.1`), 5 or more → minor (`v1.2.4` → `v1.3.0`); the major number changes only with the owner's approval (Actions → *Release on merge* → Run workflow → `bump: major`).
 
-`.github/workflows/auto-release.yml` and `tools/auto_release.py` (from the WebApp Boilerplate)
-do it after each merge, configured by `tools/release.json`: they bump `project-status.json`
+`.github/workflows/auto-release.yml` drives the native `gkt release` tool (the twin of
+`tools/auto_release.py` from the WebApp Boilerplate, which stays the reference), configured by
+`tools/release.json`: it bumps `project-status.json`
 (`version`, `updated`) and the info panel of `play/index.html`, rebuild
 `download/Grundkenntnistest-Zuerich-Quiz.html`, move the CHANGELOG `[Unreleased]` notes into
 `## [vX.Y.Z] - YYYY-MM-DD` with the list of pull requests, open and merge the pull request
