@@ -21,16 +21,26 @@ runs:
           --expect 350 --images src/assets/source \
           --image-hashes "04. Documentation/source-images.sha256"
 
+    - name: Check card data against the original with the Rust tool
+      # gkt verify is the native twin of extract_source.py + verify_cards.py and uses the same defaults.
+      shell: bash
+      run: cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- verify
+
     - name: Scan the tracked files for credentials and personal paths
       shell: bash
       run: |
         python tools/security_audit.py
         python tools/security_gate.py --profile webapp --offline --fail-on high
 
+    - name: Run the security gate with the Rust tool
+      # gkt gate is the native twin of security_gate.py: same flags, output and exit code.
+      shell: bash
+      run: cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- gate --profile webapp --offline --fail-on high
+
     - name: Check the syntax of the scripts
       shell: bash
       run: |
-        for f in src/deck.js src/explain.js src/banners.js src/data/*.js tools/*.mjs play/*.js; do
+        for f in src/host.js src/wasm.js src/explain.js src/banners.js src/data/*.js tools/*.mjs play/*.js rust/crates/gkt-cli/js/*.js; do
           if [ -f "$f" ]; then node --check "$f"; fi
         done
 
@@ -38,17 +48,66 @@ runs:
       shell: bash
       run: node tools/check-content.mjs
 
+    - name: Check background texts and banners with the Rust tool
+      # gkt content is the native twin of tools/check-content.mjs.
+      shell: bash
+      run: cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- content
+
+    - name: Check the Rust core of the quiz
+      # The workspace uses the standard library only, so nothing is downloaded.
+      shell: bash
+      run: |
+        rustup target add wasm32-unknown-unknown
+        cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+        cargo clippy --manifest-path rust/Cargo.toml --locked --workspace --all-targets -- -D warnings
+        cargo test --manifest-path rust/Cargo.toml --locked --workspace
+
+    - name: Check that play/wasm.js matches the compiled module
+      # Behaviour, not bytes: another Rust version compiles the same sources to
+      # other bytes, while the published pages depend on what the module does.
+      shell: bash
+      run: |
+        cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm \
+          --target wasm32-unknown-unknown --profile wasm
+        node tools/check-wasm.mjs
+
+    - name: Check that src/wasm.js matches the compiled card module
+      shell: bash
+      run: |
+        cargo build --manifest-path rust/Cargo.toml --locked -p gkt-cards-wasm \
+          --target wasm32-unknown-unknown --profile wasm
+        node tools/check-cards-wasm.mjs
+
     - name: Check the print PDF
       # pdfchk.py compares the content of the PDF with src/data and src/explain.js,
       # so a PDF from an older content revision fails here.
       shell: bash
       run: python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf tools/.demo/pdfchk.txt
 
+    - name: Check the print PDF with the Rust tool
+      # gkt pdf is the native twin of pdfchk.py and must report the same result.
+      shell: bash
+      run: cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- pdf print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf tools/.demo/pdfchk-rust.txt
+
+    - name: Build the web versions with the Rust tool
+      # gkt build is the native twin of build-quiz.py and must write the same files.
+      shell: bash
+      run: |
+        cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- build
+        git diff --exit-code -- download/
+
     - name: Run documentation quality & readability checks
       shell: bash
       run: |
         python tools/check_documentation.py
         python tools/check_documentation.py --advisory >> "$GITHUB_STEP_SUMMARY" || true
+
+    - name: Run documentation quality & readability checks with the Rust tool
+      # gkt docs is the native twin of check_documentation.py: same flags, output and exit code.
+      shell: bash
+      run: |
+        cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- docs
+        cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- docs --advisory >> "$GITHUB_STEP_SUMMARY" || true
 
     - name: Run the tracked tests
       # The browser test of the official round skips itself: no Playwright here.

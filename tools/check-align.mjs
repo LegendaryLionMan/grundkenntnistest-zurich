@@ -44,6 +44,9 @@ await send('Emulation.setDeviceMetricsOverride', {
   width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
 
 const results = [];
+/* Readiness is kept next to the results: the report of a single variant has the
+   shape { total, bad, maxDeltaHd, maxDeltaFt } and carries no `ready` field. */
+const readiness = [];
 for (const v of list) {
   const want = v === '0' ? null : v;
   await send('Page.navigate', { url: baseUrl + '?v=' + v + '&n=' + N });
@@ -86,6 +89,7 @@ for (const v of list) {
       return JSON.stringify(out);
     })()`, returnByValue: true });
   const parsed = JSON.parse(r.result.value);
+  readiness.push(ready);
   results.push(list.length > 1 ? { v, ready, ...parsed } : parsed);
 }
 const payload = results.length === 1 ? results[0] : results;
@@ -96,7 +100,7 @@ mkdirSync(path.dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(payload, null, 1));
 ws.close();
 /* Findings make the exit code 1; REPORT_ONLY=1 keeps the old behaviour. */
-const findings = results.filter((r) => !r.ready || (r.bad && r.bad.length));
+const findings = results.filter((r, i) => !readiness[i] || (r.bad && r.bad.length));
 if (findings.length && !process.env.REPORT_ONLY) {
   console.error('Findings: ' + findings.length + ' variant(s) not ready or with a header/footer offset.');
   process.exit(1);

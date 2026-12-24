@@ -36,7 +36,7 @@ LINK_RE = re.compile(r'<link rel="stylesheet" href="([^"]+)">')
 FONT_RE = re.compile(r"url\('([^']+\.woff2)'\)")
 BANNER_RE = re.compile(r'"(assets/banners/[^"]+)"')
 
-# Mosaic band of the quiz start card (play/game.js resolves it through the map).
+# Mosaic band of the quiz start card (play/host.js resolves it through the map).
 SPLASH_SRC = "assets/explore/mosaik/explore-mosaik-querschnitt.jpg"
 SPLASH_WEB = os.path.join(ROOT, "web", "splash.webp")
 
@@ -96,7 +96,7 @@ def source_images():
 
 
 def asset_map(resolve):
-    """window.QUIZ_ASSETS: key = path used by play/game.js, value = final address."""
+    """window.QUIZ_ASSETS: key = path used by play/host.js, value = final address."""
     assets = {}
     for path in banner_paths():
         assets["../src/" + path] = resolve("banner", path)
@@ -145,7 +145,7 @@ def build_download(assets):
         code = read(os.path.normpath(os.path.join(PLAY, match.group(1))))
         code = code.replace("</script", "<\\/script")
         head = ""
-        if match.group(1).endswith("game.js"):
+        if match.group(1).endswith("host.js"):
             head = "<script>window.QUIZ_ASSETS = %s;</script>\n" % json.dumps(assets, sort_keys=True)
         return head + "<script>\n" + code + "\n</script>"
 
@@ -177,7 +177,7 @@ def build_site(assets):
         copy(os.path.normpath(os.path.join(PLAY, source)),
              os.path.join(SITE, target.replace("/", os.sep)))
         head = ""
-        if source.endswith("game.js"):
+        if source.endswith("host.js"):
             write(os.path.join(SITE, "assets.js"),
                   "window.QUIZ_ASSETS = %s;\n" % json.dumps(assets, sort_keys=True))
             head = '<script src="assets.js"></script>\n'

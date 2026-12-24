@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/gkt-core",
+    "crates/gkt-pdf",
+    "crates/gkt-quiz",
+    "crates/gkt-wasm",
+    "crates/gkt-cards",
+    "crates/gkt-cards-wasm",
+    "crates/gkt-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.85"
+
+# No external crates: the repository keeps its zero-dependency rule.
+# Everything below is built with the Rust standard library only.
+
+[profile.release]
+opt-level = 2
+strip = true
+
+# Small, panic-free controller for the browser build.
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+panic = "abort"
+strip = "symbols"
+codegen-units = 1

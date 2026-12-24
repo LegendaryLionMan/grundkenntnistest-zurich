@@ -95,8 +95,17 @@ Two things differ from a native app: a round lives in memory only, so closing th
 the cached files stay, the progress does not. And in the official round of 50 questions the quiz
 withholds the feedback: no right or wrong, no intermediate result, only the verdict at the end.
 
-Both web versions are built by `tools/build-quiz.py` from `play/`, `src/`, `web/banners/` and
-`web/splash.webp`. After changing the quiz, run it again and commit `download/`.
+Both web versions are built by `tools/build-quiz.py` (or the native `gkt build`) from `play/`,
+`src/`, `web/banners/` and `web/splash.webp`. After changing the quiz, run it again and commit
+`download/`.
+
+The quiz logic runs in Rust and is compiled to WebAssembly (`rust/`, `play/wasm.js`);
+the bridge to the browser is `play/host.js`. The page still opens with a double click,
+because the module travels inside the page as base64.
+
+The card renderer runs in Rust as well (`rust/`, `src/wasm.js`, `src/host.js`). Its module
+travels inside the page in the same way, and the rendered DOM stays byte-identical to the
+former `src/deck.js`.
 
 ---
 
@@ -148,10 +157,11 @@ local. Older builds in `print/archive/` are design history — do not print them
 
 ```text
 .
-├── src/                    # the card page: index.html, deck.js, explain.js, banners.js, style.css, variants.css, fonts.css
+├── src/                    # the card page: index.html, wasm.js, host.js, explain.js, banners.js, style.css, variants.css, fonts.css
 │   ├── data/               # 350 questions, 8 files by area
 │   └── assets/             # fonts, AI artwork, banners/ and source/ images
 ├── play/                   # quiz app: same data, multiple choice, session in memory only; manifest, service worker and icons for the published site
+├── rust/                   # Rust workspace (standard library only): quiz and card core, WebAssembly modules, PDF reader, native tools
 ├── web/                    # web images of the quiz (generated, committed): banners/ at 800 px, splash.webp
 ├── download/               # the quiz as one self-contained file (generated, committed)
 ├── tools/                  # render, measure and check tools
@@ -187,11 +197,17 @@ Section|Level|Question|a|b|c|d|IndexOfCorrectAnswer[|img]
 | 8 | `img` | optional: picture question, options are images from the official PDF |
 
 The `verify-quiz-cards` skill checks the card data **word for word** against the original PDF
-(requirement: Python 3 with `pymupdf`):
+(requirement: Python 3 with `pymupdf`, or the native `gkt verify`, which needs no Python):
 
 ```powershell
 python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
 python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data --expect 350 --images src/assets/source --image-hashes "04. Documentation/source-images.sha256"
+```
+
+The native equivalent reads the PDF itself and needs no intermediate file:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- verify
 ```
 
 Both reports are written to `tools/.demo/`, which stays outside the repository. The checker
@@ -199,11 +215,10 @@ compares position by position: 350 records on each side, no moved rows, every fi
 index, and the 12 answer images against the approved crops (SHA-256 list in
 `04. Documentation/source-images.sha256`).
 
-**Current state of the repository:** `matched: 350/350`, `Deviations: 0`, 12 notes. The notes
-concern the three picture questions (cards 55, 110, 289): the original contains only images
-there, so the four hidden option placeholders of each card (12 strings) cannot be compared with
-the source. The visible question, the key, section and level of these cards are checked like
-every other card, and their images are checked by hash.
+**Current state of the repository:** `matched: 350/350`, `Deviations: 0`, `Notes: 0`. The three
+picture questions (cards 55, 110, 289) carry no option text in the deck either, so there is
+nothing to note: the visible question, the key, section and level of these cards are checked
+like every other card, and their answer images are checked by hash.
 
 ---
 
@@ -235,6 +250,18 @@ The tools in `tools/` drive a **Chrome with remote debugging on port 9222** (`CD
 it); the Python tools need `pymupdf`, some additionally Pillow. Every tool with its purpose is listed
 in the [module map](02.%20Implementation/MODULES.md), the test procedures in
 [TESTING.md](03.%20Testing/TESTING.md).
+
+`tools/deps_check.py` checks dependency health, licences and the cooldown policy; the native
+`gkt deps` repeats it with the same flags, reports, exit codes and safe update rewrites. Online
+lookups need the system `curl`; `--offline` skips them. `tools/deps_check.py` stays the
+reference.
+
+`tools/auto_release.py` picks the release bump from the pull requests merged since the last
+tag, rewrites the version fields, rolls the CHANGELOG and prints its sections; the native
+`gkt release` repeats it with the sub-commands `prepare`, `guard`, `get`, `check-tag` and
+`notes`, the same console output, plan JSON and exit codes. It reads `tools/release.json` and
+uses a small hand-written regular expression engine for its patterns. `tools/auto_release.py`
+stays the reference.
 
 ```powershell
 chrome --headless=new --remote-debugging-port=9222 --disable-gpu about:blank

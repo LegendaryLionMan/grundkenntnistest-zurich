@@ -1,6 +1,6 @@
 # Project skills
 
-Two skills live in `.github/skills/` and are intended only for this project.
+Two skills live in `.github/skills/` and in `.agents/skills/`, as identical copies, and are intended only for this project.
 
 ## verify-quiz-cards
 

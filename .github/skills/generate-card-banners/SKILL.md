@@ -66,6 +66,12 @@ motif and a card about the Gotthard shows a tunnel.
    $env:VL = '58'; node tools/check-cards.mjs "file:///C:/dev/grundkenntnistest-zurich/src/index.html"
    ```
 
+   `gkt cards` is the native equivalent with the same report:
+
+   ```powershell
+   cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- cards "file:///C:/dev/grundkenntnistest-zurich/src/index.html"
+   ```
+
    Look at `bannerCount` (number of distinct banner files on the page) and
    `overflow` (must be empty).
 

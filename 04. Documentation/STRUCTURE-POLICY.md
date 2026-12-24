@@ -10,6 +10,7 @@ go-live. The code still lives in `src/` and `tools/`.
 | :--- | :--- |
 | `src/` | the application, without build step |
 | `play/` | the quiz app on the same data: German interface, session in memory only |
+| `rust/` | Rust workspace (standard library only): quiz and card cores, WebAssembly bindings, PDF reader, native tools |
 | `tools/` | render, measurement and check tools |
 | `print/` | print PDFs |
 | `source/` | official original documents, unchanged |
@@ -42,9 +43,12 @@ go-live. The code still lives in `src/` and `tools/`.
 2. **Do not check in generated files.** Check reports (`align.json`,
    `source.json`), runtime files (`tools/.demo/`, `tools/.sheets/`), the
    `site/` folder and the large print PDF stay outside the repository. The
-   web banner set (`web/banners/`) and the single-file quiz (`download/`) are
-   generated too, but committed on purpose: both web versions must use the
-   same images, and the single file has to be downloadable from the repository. The README banner
+   web banner set (`web/banners/`), the single-file quiz (`download/`) and the
+   compiled modules (`play/wasm.js`, written by `gkt-wasm`, and `src/wasm.js`,
+   written by `gkt-cards-wasm`) are generated too, but committed on purpose:
+   both web versions must use the same images, the single file has to be
+   downloadable from the repository, and `play/index.html` and `src/index.html`
+   have to open without a build step. The README banner
    (`04. Documentation/header-banner.png`, written by `tools/render-banner.mjs`) is generated as
    well and committed on purpose, so that the README shows it on GitHub. Reports and temporary files
    (`align.json`, `source.json`, `contrast-fix.css`, `pdfchk.txt`, drafts, test scripts, browser

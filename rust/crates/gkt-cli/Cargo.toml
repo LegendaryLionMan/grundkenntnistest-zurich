@@ -1,0 +1,28 @@
+[package]
+name = "gkt-cli"
+description = "Native tools: data verification, content checks, builds and browser checks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "gkt_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gkt"
+path = "src/main.rs"
+
+[[bin]]
+name = "gkt-wasm"
+path = "src/bin/gkt-wasm.rs"
+
+[[bin]]
+name = "gkt-cards-wasm"
+path = "src/bin/gkt-cards-wasm.rs"
+
+[dependencies]
+gkt-core = { path = "../gkt-core" }
+gkt-pdf = { path = "../gkt-pdf" }

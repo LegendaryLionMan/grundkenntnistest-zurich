@@ -1,0 +1,10 @@
+{
+  "info": {
+    "version": "1.0.0",
+    "license_expression": "",
+    "license": "GPL-3.0-only\nmore text"
+  },
+  "releases": {
+    "1.0.0": []
+  }
+}

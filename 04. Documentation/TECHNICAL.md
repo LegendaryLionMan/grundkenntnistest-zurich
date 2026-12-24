@@ -51,22 +51,30 @@ Set in `src/style.css` via `@page{size:69.5mm 94.9mm;margin:0}`. The PDF
 export is done with `Page.printToPDF` and `preferCSSPageSize: true` by
 `tools/print-pdf.mjs`.
 
+## Renderer
+
+`src/index.html` loads `src/wasm.js` (the compiled card renderer as base64) and
+`src/host.js` (the browser bridge). The renderer in `rust/crates/gkt-cards` parses the
+deck, the background texts, the banners and the picture descriptions, builds the card
+markup and decides filters, numbering, print state and the autofit. The host stores the
+nodes built from templates, applies the commands of the renderer, measures the glyphs of
+a text box and sets `--fit`. The card page still needs no server and no build step.
+
 ## Autofit
 
-The autofit in `src/deck.js` shrinks text until every card face fits into the
-text area - front and back of a card always with the **same** factor, so that
-header and footer stay at the same height. Header and footer themselves do
-not scale (`.hd, .ft{--fit:1}`).
+The autofit in `rust/crates/gkt-cards` shrinks text until every card face fits into the
+text area. Every `.card` node holds one face (front or back) and gets its own factor
+`--fit`. Header and footer do not scale (`.hd, .ft{--fit:1}`), so they stay at the same
+height on every card.
 
 The instruction card with the number 00 does not need the autofit: its text is
 set so that it fits into the text area at factor 1. The two mini cards lie on
 the graphic band at the lower card edge.
 
-The whole set is built once when the page loads (`build()`). A filter change
-only re-hangs the finished cards and numbers them again (`render()`); the
-factor `--fit` stays on the boxes, so a change does not calculate an autofit.
-After the fonts have loaded, the autofit runs once over all cards, so that the
-line heights are measured with the correct fonts.
+The whole set is built once when the page loads. A filter change only re-hangs the
+finished cards and numbers them again; the factor `--fit` stays on the boxes, so a
+change does not calculate an autofit. After the fonts have loaded, the autofit runs once
+over all cards, so that the line heights are measured with the correct fonts.
 
 ## Design directions
 
@@ -79,8 +87,8 @@ line heights are measured with the correct fonts.
 - Direction 58 uses one banner per card from `src/assets/banners/`; the
   assignment is in `src/banners.js`.
 - Directions 51-58 use their own sets of graphics from
-  `src/assets/explore/`; the assignment is in `VARIANT_ART` in
-  `src/deck.js`.
+  `src/assets/explore/`; the assignment is in `art_set_name` in
+  `rust/crates/gkt-cards/src/markup.rs`.
 
 ## Tools
 

@@ -1,0 +1,15 @@
+[package]
+name = "gkt-quiz"
+description = "Quiz rules, session state and view decisions of the browser quiz"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "gkt_quiz"
+path = "src/lib.rs"
+
+[dependencies]
+gkt-core = { path = "../gkt-core" }
