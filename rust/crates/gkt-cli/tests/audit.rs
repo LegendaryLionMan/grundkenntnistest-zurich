@@ -564,3 +564,294 @@ fn without_a_repository_every_file_of_the_tree_is_scanned() {
         vec!["a/b/dirty.txt:1:hardcoded_linux_user_path"]
     );
 }
+
+#[test]
+fn the_marker_check_keeps_every_match() {
+    /* Assembled at run time: a literal path in a tracked file would be a
+    finding of the audit itself. */
+    let windows_path =
+        |drive: &str, colon: &str, first: &str, users: &str, second: &str, user: &str| {
+            format!("{drive}{colon}{first}{users}{second}{user}")
+        };
+    let slash_path =
+        |first: &str, name: &str, second: &str, user: &str| format!("{first}{name}{second}{user}");
+    let backslash = "\\";
+    for line in [
+        windows_path("C", ":", backslash, "Users", backslash, "zoe"),
+        windows_path("c", ":", backslash, "users", backslash, "zoe"),
+        windows_path("C", ":", backslash, "USERS", backslash, "zoe"),
+        windows_path("C", ":", backslash, "uSeRs", backslash, "zoe"),
+        windows_path("C", ":", "/", "Users", "/", "zoe"),
+        format!(
+            "prefix {} suffix",
+            windows_path("C", ":", backslash, "Users", backslash, "zoe")
+        ),
+        format!(
+            "the users: {}",
+            windows_path("C", ":", backslash, "Users", backslash, "zoe")
+        ),
+        format!(
+            "uuusers {}",
+            windows_path("C", ":", backslash, "Users", backslash, "zoe")
+        ),
+    ] {
+        assert_eq!(
+            audit::user_segments(&line, Rule::WindowsUserPath),
+            vec!["zoe"],
+            "{line}"
+        );
+    }
+    /* Without a colon or without `users` the Windows rule cannot match. */
+    assert!(
+        audit::user_segments(
+            &windows_path("C", "", backslash, "Users", backslash, "zoe"),
+            Rule::WindowsUserPath
+        )
+        .is_empty()
+    );
+    assert!(audit::user_segments("users", Rule::WindowsUserPath).is_empty());
+    assert!(
+        audit::user_segments(
+            &windows_path("C", ":", backslash, "Program", backslash, "zoe"),
+            Rule::WindowsUserPath
+        )
+        .is_empty()
+    );
+    /* A line that is not ASCII is left to the exact matcher. */
+    let accented = format!(
+        "gr\u{00fc}\u{00df}e {}",
+        windows_path("C", ":", backslash, "Users", backslash, "zoe")
+    );
+    assert_eq!(
+        audit::user_segments(&accented, Rule::WindowsUserPath),
+        vec!["zoe"]
+    );
+    for rule in [
+        Rule::WindowsUserPath,
+        Rule::MacosUserPath,
+        Rule::LinuxUserPath,
+    ] {
+        assert!(
+            audit::user_segments("gr\u{00fc}\u{00df}e ohne Pfad", rule).is_empty(),
+            "{rule:?}"
+        );
+    }
+    /* The markers of the other two rules are case-sensitive. */
+    assert!(
+        audit::user_segments(&slash_path("/", "users", "/", "zoe"), Rule::MacosUserPath).is_empty()
+    );
+    assert!(
+        audit::user_segments(&slash_path("/", "Home", "/", "zoe"), Rule::LinuxUserPath).is_empty()
+    );
+    assert_eq!(
+        audit::user_segments(&slash_path("/", "Users", "/", "zoe"), Rule::MacosUserPath),
+        vec!["zoe"]
+    );
+    assert_eq!(
+        audit::user_segments(&slash_path("/", "home", "/", "zoe"), Rule::LinuxUserPath),
+        vec!["zoe"]
+    );
+}
+
+#[test]
+fn the_console_text_uses_the_platform_line_endings() {
+    let findings = vec![Finding {
+        file: "a.txt".to_string(),
+        line: 1,
+        rule: Rule::MacosUserPath,
+    }];
+    let plain = audit::render(&findings, false);
+    let text = audit::render_text(&findings, false);
+    if cfg!(windows) {
+        assert_eq!(text, plain.replace('\n', "\r\n"));
+    } else {
+        assert_eq!(text, plain);
+    }
+    assert_eq!(audit::render_text(&[], true), "");
+}
+
+/// The token rule of the first port, position by position. It stays the
+/// oracle of the differential test below.
+fn reference_has_api_key_or_token(line: &str) -> bool {
+    fn is_word(character: char) -> bool {
+        character.is_alphanumeric() || character == '_'
+    }
+    fn is_boundary(chars: &[char], index: usize) -> bool {
+        let before = index > 0 && is_word(chars[index - 1]);
+        let after = index < chars.len() && is_word(chars[index]);
+        before != after
+    }
+    fn starts_with_at(chars: &[char], start: usize, text: &str) -> bool {
+        text.chars()
+            .enumerate()
+            .all(|(offset, wanted)| chars.get(start + offset) == Some(&wanted))
+    }
+    fn in_class(class: u8, character: char) -> bool {
+        match class {
+            0 => character.is_ascii_alphanumeric() || character == '_' || character == '-',
+            1 => character.is_ascii_alphanumeric() || character == '_',
+            _ => character.is_ascii_uppercase() || character.is_ascii_digit(),
+        }
+    }
+    const SHAPES: [(&str, u8, usize, bool); 13] = [
+        ("sk-", 0, 20, false),
+        ("sk-or-", 0, 20, false),
+        ("sk-proj-", 0, 20, false),
+        ("ghp_", 1, 20, false),
+        ("gho_", 1, 20, false),
+        ("ghu_", 1, 20, false),
+        ("ghs_", 1, 20, false),
+        ("ghr_", 1, 20, false),
+        ("github_pat_", 1, 20, false),
+        ("AIzaSy", 0, 20, false),
+        ("xai-", 0, 20, false),
+        ("AKIA", 2, 16, true),
+        ("ASIA", 2, 16, true),
+    ];
+    let chars: Vec<char> = line.chars().collect();
+    for (prefix, class, minimum, exact) in SHAPES {
+        let prefix_len = prefix.chars().count();
+        for start in 0..chars.len() {
+            if !starts_with_at(&chars, start, prefix) || !is_boundary(&chars, start) {
+                continue;
+            }
+            let body_start = start + prefix_len;
+            let mut run = body_start;
+            while run < chars.len() && in_class(class, chars[run]) {
+                run += 1;
+            }
+            let longest = run - body_start;
+            if exact {
+                if longest >= minimum && is_boundary(&chars, body_start + minimum) {
+                    return true;
+                }
+            } else {
+                for length in (minimum..=longest).rev() {
+                    if is_boundary(&chars, body_start + length) {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+/// A reproducible sequence of numbers for the generated lines.
+struct Sequence(u64);
+
+impl Sequence {
+    fn next(&mut self) -> u32 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (self.0 >> 33) as u32
+    }
+
+    fn below(&mut self, bound: usize) -> usize {
+        (self.next() % bound as u32) as usize
+    }
+}
+
+#[test]
+fn the_token_rule_agrees_with_the_position_by_position_reference() {
+    /* The lines that the two implementations could tell apart. */
+    let fixed = [
+        String::from("AKIAKIAKIAKIA"),
+        String::from("AKIAKIAKIAKIAKIAKIA"),
+        format!("AKIA{}", body(16, 'A')),
+        format!("AKIA{}", body(17, 'A')),
+        format!("AKIA{}", body(15, 'A')),
+        format!(" {} ", token("AKIA", &body(16, 'A'))),
+        format!("{}é", token("AKIA", &body(16, 'A'))),
+        format!("é{}", token("AKIA", &body(16, 'A'))),
+        token("AKIA", &body(16, 'A')),
+        token("ASIA", &body(16, '9')),
+        token("ASIA", &body(15, '9')),
+        token("sk-", &body(20, 'a')),
+        token("sk-", &body(19, 'a')),
+        token("sk-", &format!("{}-", body(19, 'a'))),
+        token("sk-", &format!("{}-{}", body(19, 'a'), body(1, 'a'))),
+        format!("x{}", token("sk-", &body(20, 'a'))),
+        token("github_pat_", &body(20, 'a')),
+        token("AIzaSy", &body(20, 'a')),
+        token("xai-", &body(20, 'a')),
+        String::new(),
+    ];
+    for line in &fixed {
+        assert_eq!(
+            audit::has_api_key_or_token(line),
+            reference_has_api_key_or_token(line),
+            "{line:?}"
+        );
+    }
+
+    /* Generated lines: the alphabet holds every character of every prefix,
+    the separators of the runs and two letters outside ASCII. */
+    const ALPHABET: [char; 32] = [
+        's', 'k', '-', 'g', 'h', 'p', 'o', 'u', 'r', 'j', 'i', 't', 'b', '_', 'A', 'I', 'z', 'a',
+        'S', 'y', 'x', 'K', '9', '0', ' ', '/', '+', '=', 'é', 'ü', 'Z', 'P',
+    ];
+    const PREFIXES: [&str; 13] = [
+        "sk-",
+        "sk-or-",
+        "sk-proj-",
+        "ghp_",
+        "gho_",
+        "ghu_",
+        "ghs_",
+        "ghr_",
+        "github_pat_",
+        "AIzaSy",
+        "xai-",
+        "AKIA",
+        "ASIA",
+    ];
+    let mut sequence = Sequence(20_261_223);
+    for round in 0..6000 {
+        let length = if round < 5000 {
+            sequence.below(64)
+        } else {
+            200 + sequence.below(400)
+        };
+        let mut line = String::new();
+        while line.chars().count() < length {
+            if sequence.below(6) == 0 {
+                line.push_str(PREFIXES[sequence.below(PREFIXES.len())]);
+            } else {
+                line.push(ALPHABET[sequence.below(ALPHABET.len())]);
+            }
+        }
+        assert_eq!(
+            audit::has_api_key_or_token(&line),
+            reference_has_api_key_or_token(&line),
+            "round {round}: {line:?}"
+        );
+    }
+}
+
+#[test]
+fn a_line_of_many_megabytes_is_scanned_like_a_short_one() {
+    /* The single-file build holds its payload in one line; the rule has to
+    reach the same verdict there as on a short line. */
+    const CHUNK: &str = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo0NTY3ODkw";
+    let payload: String = std::iter::repeat_n(CHUNK, 20_000).collect();
+    assert!(!audit::has_api_key_or_token(&payload));
+    let short: String = std::iter::repeat_n(CHUNK, 2_000).collect();
+    /* Assembled at run time: a literal identifier in a tracked file would be
+    a finding of the audit itself. */
+    let identifier = token("AKIA", "0123456789ABCDEF");
+    let planted = format!("{short} {identifier} {short}");
+    assert!(audit::has_api_key_or_token(&planted));
+    assert_eq!(
+        audit::has_api_key_or_token(&planted),
+        reference_has_api_key_or_token(&planted)
+    );
+    let glued = format!("{short}{identifier}{short}");
+    assert!(!audit::has_api_key_or_token(&glued));
+    assert_eq!(
+        audit::has_api_key_or_token(&glued),
+        reference_has_api_key_or_token(&glued)
+    );
+}

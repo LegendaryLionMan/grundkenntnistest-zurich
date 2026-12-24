@@ -23,7 +23,7 @@ fn run() -> i32 {
         }
         Ok(Command::Verify(options)) => match verify::verify(&options) {
             Ok(report) => {
-                print!("{}", report.render());
+                print!("{}", report.render_text());
                 report.exit_code()
             }
             Err(message) => {
@@ -114,7 +114,7 @@ fn run() -> i32 {
         Ok(Command::Audit(options)) => {
             /* The audit writes nothing to stderr, like the Python tool. */
             let findings = audit::scan(&options.root);
-            print!("{}", audit::render(&findings, options.quiet));
+            print!("{}", audit::render_text(&findings, options.quiet));
             audit::exit_code(&findings)
         }
         Ok(Command::Gate(options)) => {

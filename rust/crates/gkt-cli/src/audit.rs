@@ -191,10 +191,16 @@ fn simple_lower(character: char) -> char {
     }
 }
 
-/// `\b` at a position: exactly one of the two neighbours is a word character.
-fn is_boundary(chars: &[char], index: usize) -> bool {
-    let before = index > 0 && is_word(chars[index - 1]);
-    let after = index < chars.len() && is_word(chars[index]);
+/// The character in front of a byte position.
+fn char_before(line: &str, index: usize) -> Option<char> {
+    line[..index].chars().next_back()
+}
+
+/// `\b` at a byte position: exactly one of the two neighbours is a word
+/// character.
+fn is_boundary_at(line: &str, index: usize) -> bool {
+    let before = char_before(line, index).is_some_and(is_word);
+    let after = line[index..].chars().next().is_some_and(is_word);
     before != after
 }
 
@@ -277,39 +283,59 @@ pub fn decode_utf8_ignore(bytes: &[u8]) -> String {
     text
 }
 
-/// Whether a line contains an API key or an access token.
-pub fn has_api_key_or_token(line: &str) -> bool {
-    if !TOKEN_SHAPES
-        .iter()
-        .any(|(prefix, ..)| line.contains(prefix))
-    {
-        return false;
+/// Whether the run behind a prefix ends in a word boundary at a length the
+/// rule accepts: the minimum length for the two identifiers with an exact
+/// length, any length from the minimum up to the end of the run otherwise.
+///
+/// The run is walked once and the walk stops at the first boundary that
+/// counts, so a long run behind a false alarm costs a few characters instead
+/// of the whole line.
+fn token_run_hit(
+    line: &str,
+    body_start: usize,
+    class: BodyClass,
+    minimum: usize,
+    exact: bool,
+) -> bool {
+    let mut before = char_before(line, body_start);
+    let mut length = 0usize;
+    let mut rest = &line[body_start..];
+    loop {
+        let mut characters = rest.chars();
+        let after = characters.next();
+        if length >= minimum {
+            if before.is_some_and(is_word) != after.is_some_and(is_word) {
+                return true;
+            }
+            if exact {
+                /* Only the minimum length counts, and it has been checked. */
+                return false;
+            }
+        }
+        match after {
+            Some(character) if class.contains(character) => {
+                before = Some(character);
+                length += 1;
+                rest = characters.as_str();
+            }
+            _ => return false,
+        }
     }
-    let chars: Vec<char> = line.chars().collect();
+}
+
+/// Whether a line contains an API key or an access token.
+///
+/// The prefixes are looked up with the substring search of the standard
+/// library and only their occurrences are inspected, so a line of many
+/// megabytes costs a few passes instead of one per position.
+pub fn has_api_key_or_token(line: &str) -> bool {
     for (prefix, class, minimum, exact) in TOKEN_SHAPES {
-        let prefix_len = prefix.chars().count();
-        for start in 0..chars.len() {
-            if !starts_with_at(&chars, start, prefix) || !is_boundary(&chars, start) {
+        for (start, _) in line.match_indices(prefix) {
+            if !is_boundary_at(line, start) {
                 continue;
             }
-            let body_start = start + prefix_len;
-            let mut run = body_start;
-            while run < chars.len() && class.contains(chars[run]) {
-                run += 1;
-            }
-            let longest = run - body_start;
-            if exact {
-                if longest >= minimum && is_boundary(&chars, body_start + minimum) {
-                    return true;
-                }
-            } else {
-                /* The repetition is greedy and gives back one character at a
-                time until the boundary behind it holds. */
-                for length in (minimum..=longest).rev() {
-                    if is_boundary(&chars, body_start + length) {
-                        return true;
-                    }
-                }
+            if token_run_hit(line, start + prefix.len(), class, minimum, exact) {
+                return true;
             }
         }
     }
@@ -480,10 +506,32 @@ fn match_linux(chars: &[char], index: usize) -> Option<(usize, usize)> {
     Some((segment_start, end))
 }
 
+/// Whether a line can hold a match of a path rule at all. Every rule needs
+/// its literal marker, so a line without it is skipped before its characters
+/// are collected — that is what the scan spends its time on otherwise.
+fn may_contain_path_rule(line: &str, rule: Rule) -> bool {
+    match rule {
+        Rule::MacosUserPath => line.contains("/Users/"),
+        Rule::LinuxUserPath => line.contains("/home/"),
+        _ => {
+            /* The Windows rule compares `users` without case; a line that is
+            not ASCII is left to the exact matcher. */
+            if !line.is_ascii() {
+                return true;
+            }
+            let bytes = line.as_bytes();
+            bytes.contains(&b':')
+                && bytes
+                    .windows(5)
+                    .any(|window| window.eq_ignore_ascii_case(b"users"))
+        }
+    }
+}
+
 /// The user segments of every match of a path rule, in order and without
 /// overlaps, the way `finditer` walks a line.
 pub fn user_segments(line: &str, rule: Rule) -> Vec<String> {
-    if !PATH_RULES.contains(&rule) {
+    if !PATH_RULES.contains(&rule) || !may_contain_path_rule(line, rule) {
         return Vec::new();
     }
     let chars: Vec<char> = line.chars().collect();
@@ -697,6 +745,20 @@ pub fn render(findings: &[Finding], quiet: bool) -> String {
     }
     report.push_str("The matched text is not shown: open each file at that line to review it.\n");
     report
+}
+
+/// The console text of the audit, with the platform line endings of Python's
+/// `print()`.
+pub fn render_text(findings: &[Finding], quiet: bool) -> String {
+    platform_newlines(&render(findings, quiet))
+}
+
+fn platform_newlines(text: &str) -> String {
+    if cfg!(windows) {
+        text.replace('\n', "\r\n")
+    } else {
+        text.to_string()
+    }
 }
 
 /// The exit code: 1 with findings, 0 without.

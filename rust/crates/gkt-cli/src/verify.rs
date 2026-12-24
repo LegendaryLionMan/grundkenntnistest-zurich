@@ -211,6 +211,17 @@ impl VerifyReport {
         }
         out
     }
+
+    /// The console text of the report, with the platform line endings of
+    /// Python's `print()`.
+    pub fn render_text(&self) -> String {
+        let text = self.render();
+        if cfg!(windows) {
+            text.replace('\n', "\r\n")
+        } else {
+            text
+        }
+    }
 }
 
 /// Runs the catalogue extraction and the strict card comparison.

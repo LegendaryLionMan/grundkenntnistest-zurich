@@ -206,14 +206,38 @@ fn real_repository_passes_verification() {
         "stderr: {}",
         stderr_of(&output)
     );
-    assert_eq!(
-        stdout_of(&output),
-        "Original : 350 records\n\
+    let expected = "Original : 350 records\n\
          Cards   : 350 rows\n\
          Mode    : strict, position by position\n\
          matched: 350/350\n\
-         Deviations: 0  Notes: 0\n"
-    );
+         Deviations: 0  Notes: 0\n";
+    /* The Python tool prints with the line endings of the platform. */
+    let expected = if cfg!(windows) {
+        expected.replace('\n', "\r\n")
+    } else {
+        expected.to_string()
+    };
+    assert_eq!(stdout_of(&output), expected);
+}
+
+#[test]
+fn the_report_text_uses_the_platform_line_endings() {
+    let report = gkt_cli::verify::VerifyReport {
+        original: 350,
+        deck: 350,
+        unparsable: 0,
+        matched: 350,
+        issues: Vec::new(),
+        notes: Vec::new(),
+    };
+    let plain = report.render();
+    assert!(plain.ends_with('\n'));
+    let text = report.render_text();
+    if cfg!(windows) {
+        assert_eq!(text, plain.replace('\n', "\r\n"));
+    } else {
+        assert_eq!(text, plain);
+    }
 }
 
 #[test]
