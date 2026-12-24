@@ -30,7 +30,7 @@ runs:
     - name: Check the syntax of the scripts
       shell: bash
       run: |
-        for f in src/deck.js src/explain.js src/banners.js src/data/*.js tools/*.mjs play/*.js rust/crates/gkt-cli/js/*.js; do
+        for f in src/host.js src/wasm.js src/explain.js src/banners.js src/data/*.js tools/*.mjs play/*.js rust/crates/gkt-cli/js/*.js; do
           if [ -f "$f" ]; then node --check "$f"; fi
         done
 
@@ -55,6 +55,13 @@ runs:
         cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm \
           --target wasm32-unknown-unknown --profile wasm
         node tools/check-wasm.mjs
+
+    - name: Check that src/wasm.js matches the compiled card module
+      shell: bash
+      run: |
+        cargo build --manifest-path rust/Cargo.toml --locked -p gkt-cards-wasm \
+          --target wasm32-unknown-unknown --profile wasm
+        node tools/check-cards-wasm.mjs
 
     - name: Check the print PDF
       # pdfchk.py compares the content of the PDF with src/data and src/explain.js,

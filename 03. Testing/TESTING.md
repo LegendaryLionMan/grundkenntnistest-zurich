@@ -46,7 +46,7 @@ cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- align
   the text area (height and width). `N=350` checks the whole set,
   `VL=58,0,31` checks several directions. The tool waits until the requested
   direction has loaded and been adjusted. For the text boxes it measures the
-  glyphs, like the autofit in `src/deck.js`: the inline content area of a font
+  glyphs, like the autofit of the card page (`rust/crates/gkt-cards`): the inline content area of a font
   is taller than a tight line box and is not an overflow. Boxes that only
   report this metric are counted in `metricOverflow` and are not findings.
   The exit code is 1 with findings (`REPORT_ONLY=1` keeps exit code 0).
@@ -183,7 +183,7 @@ choice can be changed until «Weiter» (by click and by key), that nothing is
 revealed, that the marking has no colour transition, and that only the last choice
 counts for the result.
 
-## Rust core of the quiz
+## Rust workspace
 
 ```powershell
 cargo fmt --manifest-path rust/Cargo.toml --all -- --check
@@ -191,22 +191,29 @@ cargo clippy --manifest-path rust/Cargo.toml --locked --workspace --all-targets 
 cargo test --manifest-path rust/Cargo.toml --locked --workspace
 cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm --target wasm32-unknown-unknown --profile wasm
 cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt-wasm
+cargo build --manifest-path rust/Cargo.toml --locked -p gkt-cards-wasm --target wasm32-unknown-unknown --profile wasm
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt-cards-wasm
 ```
 
 The toolchain needs the target `wasm32-unknown-unknown`. The tests cover the data set,
-the PDF reader, the quiz rules, the native tools and the generator of `play/wasm.js`.
-The quiz tests compare the rendered DOM with the eight snapshots in
-`rust/crates/gkt-quiz/tests/fixtures/`, taken from the JavaScript implementation before
-the port. The last command rewrites `play/wasm.js`.
+the PDF reader, the quiz rules, the card renderer, the native tools and the generators of
+`play/wasm.js` and `src/wasm.js`. The quiz tests compare the rendered DOM with the eight
+snapshots in `rust/crates/gkt-quiz/tests/fixtures/`, taken from the JavaScript
+implementation before the port. The card tests compare their markup with
+`rust/crates/gkt-cards/tests/fixtures/markup.json`, taken from the former `src/deck.js`
+before the port. The last two commands rewrite `play/wasm.js` and `src/wasm.js`.
 
-`play/wasm.js` is committed, so it can go stale. `tools/check-wasm.mjs` compares it with
-a fresh build: both modules run the same events against a recording host and must issue
-the same commands. It compares behaviour, not bytes, because another Rust version
-compiles the same sources to other bytes.
+`play/wasm.js` and `src/wasm.js` are committed, so they can go stale. `tools/check-wasm.mjs`
+and `tools/check-cards-wasm.mjs` compare them with a fresh build: both modules run the same
+events or commands against a recording host and must issue the same commands. They compare
+behaviour, not bytes, because another Rust version compiles the same sources to other
+bytes.
 
 ```powershell
 cargo build --manifest-path rust/Cargo.toml --locked -p gkt-wasm --target wasm32-unknown-unknown --profile wasm
 node tools/check-wasm.mjs
+cargo build --manifest-path rust/Cargo.toml --locked -p gkt-cards-wasm --target wasm32-unknown-unknown --profile wasm
+node tools/check-cards-wasm.mjs
 ```
 
 Two native tools repeat checks of the Python and Node tools with the same output:
@@ -243,13 +250,13 @@ in the release:
 - Card data against the original, position by position, with the 12 answer
   images (Python 3.14, PyMuPDF)
 - credentials and personal paths with `tools/security_audit.py`
-- Syntax of `src/deck.js`, `src/explain.js`, `src/banners.js`,
+- Syntax of `src/host.js`, `src/wasm.js`, `src/explain.js`, `src/banners.js`,
   `src/data/*.js`, `tools/*.mjs`, `play/*.js` and `rust/crates/gkt-cli/js/*.js` with
   `node --check`
 - Background texts and banners with `tools/check-content.mjs`
 - the Rust workspace with `cargo fmt --check`, `cargo clippy -D warnings` and
-  `cargo test`, and that `play/wasm.js` behaves like the compiled module
-  (`tools/check-wasm.mjs`)
+  `cargo test`, and that `play/wasm.js` and `src/wasm.js` behave like the compiled
+  modules (`tools/check-wasm.mjs`, `tools/check-cards-wasm.mjs`)
 - the print PDF with `tools/pdfchk.py`
 - the tracked tests with `python -m pytest -q "03. Testing"`; the browser test
   skips itself

@@ -5,6 +5,8 @@ members = [
     "crates/gkt-pdf",
     "crates/gkt-quiz",
     "crates/gkt-wasm",
+    "crates/gkt-cards",
+    "crates/gkt-cards-wasm",
     "crates/gkt-cli",
 ]
 

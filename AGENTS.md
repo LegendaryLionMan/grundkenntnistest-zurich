@@ -38,7 +38,7 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
    PDF in `print/`.
 5. **Header and footer must not scale with the autofit.** `.hd` and `.ft` set `--fit:1`.
    Otherwise the lines drift apart on the front and the back. `tools/check-align.mjs`
-   checks this. The autofit measures the **glyphs** of a text box (`INK` in `deck.js`),
+   checks this. The autofit measures the **glyphs** of a text box (`INK` in `src/host.js`),
    not the inline content area of the font: a tight line-height must not shrink text
    that has room. `tools/check-cards.mjs` uses the same measurement. `gkt align` and
    `gkt cards` (Rust) run both checks without Node and print the same report.
@@ -46,9 +46,9 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
    page and the quiz must stay pages that open with a double click. `tools/build-quiz.py`
    assembles the published web versions from the same files. The Rust workspace in
    `rust/` uses the standard library only: no crate from crates.io, so nothing is
-   downloaded and nothing has to be audited. Its one build step is the WebAssembly
-   module of the quiz, which `gkt-wasm` writes to `play/wasm.js` (generated, committed
-   on purpose).
+   downloaded and nothing has to be audited. Its build steps are the WebAssembly
+   modules of the quiz (`gkt-wasm` writes `play/wasm.js`) and of the card page
+   (`gkt-cards-wasm` writes `src/wasm.js`); both are generated and committed on purpose.
 7. **Nothing generated or temporary in the root.** Reports (`align.json`, `source.json`,
    `contrast-fix.css`, `pdfchk.txt`), drafts, test scripts and browser profiles go to
    `tools/.demo/`. The root holds only the files of the structure policy. Whoever creates
@@ -63,7 +63,8 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
 | File | Role |
 | :--- | :--- |
 | `src/data/*.js` | the 350 questions, one line per card, separated by `\|` |
-| `src/deck.js` | parser, renderer, filters, autofit, print logic |
+| `src/host.js` | browser bridge of the card page: node store, glyph measurement, events, print |
+| `src/wasm.js` | the compiled card renderer as base64, **generated** by `gkt-cards-wasm` |
 | `src/explain.js` | background texts, mapping per card number (checked by hand) |
 | `src/style.css` | base design and print geometry |
 | `src/variants.css` | 58 design directions, scoped with `body[data-v="N"]` |
@@ -92,8 +93,8 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
   `tools/generate-banners.mjs`. An entry may carry `use`: the file the card shows
   instead of its own `output_file`, which stays the file that prompt generates.
 - Directions 51-58 use their own art sets from `assets/explore/`. The mapping is
-  `VARIANT_ART` in `deck.js`; a new set needs six images (chapters 1-5 plus `x` for the
-  cross-section and the instruction card).
+  `art_set_name` in `rust/crates/gkt-cards/src/markup.rs`; a new set needs six images
+  (chapters 1-5 plus `x` for the cross-section and the instruction card).
 
 ## Background texts and picture questions
 
@@ -151,7 +152,7 @@ It measures the rendered pixels under the glyphs, so also across gradients, patt
 pseudo-elements; invisible characters are reported. Every element with its own text on
 all four card sides is covered. Text in pseudo-elements and text with an inline colour
 value is only reported, never corrected automatically: both need a change in the source
-(CSS or `src/deck.js`).
+(CSS or the card renderer in `rust/crates/gkt-cards`).
 
 `gkt contrast` (Rust) repeats both modes without Node, prints the same report and writes
 the same correction rules.
@@ -176,6 +177,16 @@ the icons (Chrome, CDP). The single file stays without them.
 The install dialog (`#installDialog`) and its script are part of the `PWA-BEGIN`/`PWA-END`
 blocks in `play/index.html`: it asks once per visit after the start card, stores nothing, and
 the confirmation of the browser always follows.
+
+## Card page
+
+The card renderer also lives in `rust/`: `src/index.html` loads `wasm.js` (the compiled module
+as base64, written by `gkt-cards-wasm`) and `host.js` (the browser bridge: node store, glyph
+measurement, events, font and image readiness, print). `src/` holds no card logic any more.
+The rendered DOM stays byte-identical to the previous `src/deck.js`. After a change in `rust/`
+or `src/host.js` regenerate `src/wasm.js` and run the checks of `03. Testing/TESTING.md`; the
+CI fails when the committed module behaves differently from a fresh build
+(`tools/check-cards-wasm.mjs`).
 
 ## Web versions of the quiz
 

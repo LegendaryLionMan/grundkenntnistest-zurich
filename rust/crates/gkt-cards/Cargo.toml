@@ -1,0 +1,11 @@
+[package]
+name = "gkt-cards"
+description = "Card renderer core of the Grundkenntnistest Zürich card page"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+gkt-core = { path = "../gkt-core" }

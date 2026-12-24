@@ -102,6 +102,10 @@ The quiz logic runs in Rust and is compiled to WebAssembly (`rust/`, `play/wasm.
 the bridge to the browser is `play/host.js`. The page still opens with a double click,
 because the module travels inside the page as base64.
 
+The card renderer runs in Rust as well (`rust/`, `src/wasm.js`, `src/host.js`). Its module
+travels inside the page in the same way, and the rendered DOM stays byte-identical to the
+former `src/deck.js`.
+
 ---
 
 ## Cards and printing
@@ -152,11 +156,11 @@ local. Older builds in `print/archive/` are design history — do not print them
 
 ```text
 .
-├── src/                    # the card page: index.html, deck.js, explain.js, banners.js, style.css, variants.css, fonts.css
+├── src/                    # the card page: index.html, wasm.js, host.js, explain.js, banners.js, style.css, variants.css, fonts.css
 │   ├── data/               # 350 questions, 8 files by area
 │   └── assets/             # fonts, AI artwork, banners/ and source/ images
 ├── play/                   # quiz app: same data, multiple choice, session in memory only; manifest, service worker and icons for the published site
-├── rust/                   # Rust workspace (standard library only): quiz core, WebAssembly module, PDF reader, native tools
+├── rust/                   # Rust workspace (standard library only): quiz and card core, WebAssembly modules, PDF reader, native tools
 ├── web/                    # web images of the quiz (generated, committed): banners/ at 800 px, splash.webp
 ├── download/               # the quiz as one self-contained file (generated, committed)
 ├── tools/                  # render, measure and check tools
