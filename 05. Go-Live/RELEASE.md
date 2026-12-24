@@ -15,11 +15,11 @@ changes the version fails CI.
 
 ## 1. Check
 
-- [ ] `verify_cards.py` reports `Deviations: 0` and `matched: 350/350` (with `--expect 350 --images src/assets/source --image-hashes "04. Documentation/source-images.sha256"`)
-- [ ] `check-cards.mjs` reports no overflow (ink of the glyphs, see `AGENTS.md`)
-- [ ] `check-align.mjs` reports `"bad": []`
-- [ ] `node tools/check-content.mjs` reports no problem (the quiz texts match the card data)
-- [ ] `python tools/security_audit.py` reports no finding (the tracked files of the current tree)
+- [ ] `verify_cards.py` (or `gkt verify`) reports `Deviations: 0` and `matched: 350/350` (with `--expect 350 --images src/assets/source --image-hashes "04. Documentation/source-images.sha256"`)
+- [ ] `check-cards.mjs` (or `gkt cards`) reports no overflow (ink of the glyphs, see `AGENTS.md`)
+- [ ] `check-align.mjs` (or `gkt align`) reports `"bad": []`
+- [ ] `node tools/check-content.mjs` (or `gkt content`) reports no problem (the quiz texts match the card data)
+- [ ] `python tools/security_audit.py` (or `gkt audit`) reports no finding (the tracked files of the current tree)
 - [ ] the CI is green
 
 ## 2. Produce the print PDF
@@ -31,7 +31,7 @@ python tools/pdf-small.py print/Grundkenntnistest-Zuerich-Karten-V58.pdf print/G
 python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
 ```
 
-The large PDF stays local, the small one goes into the repository. `pdfchk.py` compares the
+The large PDF stays local, the small one goes into the repository. `pdfchk.py` (or `gkt pdf`) compares the
 content of every page with `src/data` and `src/explain.js` (number, side, section, level,
 question, options, correct letter, background text) and the answer pictures with
 `src/assets/source`; a PDF from an older content revision therefore fails. The report is
@@ -41,7 +41,7 @@ written to `tools/.demo/` (second argument), not into the root.
 
 ```powershell
 python tools/make-web-banners.py   # only after a banner changed
-python tools/build-quiz.py         # writes download/ and site/
+python tools/build-quiz.py         # writes download/ and site/ (or: gkt build)
 ```
 
 `download/Grundkenntnistest-Zuerich-Quiz.html` is committed; `site/` is generated and
