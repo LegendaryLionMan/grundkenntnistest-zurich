@@ -27,6 +27,11 @@ runs:
         python tools/security_audit.py
         python tools/security_gate.py --profile webapp --offline --fail-on high
 
+    - name: Run the security gate with the Rust tool
+      # gkt gate is the native twin of security_gate.py: same flags, output and exit code.
+      shell: bash
+      run: cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- gate --profile webapp --offline --fail-on high
+
     - name: Check the syntax of the scripts
       shell: bash
       run: |

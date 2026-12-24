@@ -30,6 +30,7 @@ pub mod cli;
 pub mod content;
 pub mod contrast;
 pub mod deck;
+pub mod gate;
 pub mod page;
 pub mod pdf;
 pub mod sha1;

@@ -8,6 +8,7 @@ use crate::build::BuildOptions;
 use crate::cards::CardsOptions;
 use crate::cdp;
 use crate::contrast::{self, ContrastOptions};
+use crate::gate::{self, GateOptions, Profile};
 use crate::pdf::{self, PdfOptions};
 use crate::verify::VerifyOptions;
 
@@ -24,6 +25,10 @@ Usage:
   gkt contrast <url> [measure|fix] [dirs] [out.css] [--port <n>]
              [--variants <list>] [--out <file>] [--debug] [--report-only]
   gkt audit [--root <dir>] [-q|--quiet]
+  gkt gate [--root <dir>] [--profile webapp|stopwatch]
+             [--fail-on critical|high|medium|low] [--offline]
+             [--out <file>] [--json-out <file>] [--sbom-out <file>]
+             [--release-version <tag>] [--commit <sha>] [--validate-sbom]
   gkt pdf [pdf] [report.txt] [--root <dir>] [--no-images] [--no-render]
 
 Commands:
@@ -34,6 +39,7 @@ Commands:
   align    Check the height of header and footer on both card sides
   contrast Measure the text contrasts of the cards and write correction rules
   audit    Scan the files for secrets, private keys and personal user paths
+  gate     Run the release security, credentials, .gitignore and SBOM gate
   pdf      Check the print PDF against the card data
 
 Options:
@@ -57,6 +63,14 @@ Options:
   --no-render           Skip the rendered contrast spot check (pdf)
   --download            Build only the single-file HTML file (build)
   --site                Build only the site folder (build)
+  --profile <name>      Gate profile: webapp or stopwatch (default: webapp)
+  --fail-on <level>     Gate threshold: critical, high, medium or low (default: high)
+  --offline             Skip online dependency audits and optional tools (gate)
+  --json-out <file>     Write the JSON report (gate)
+  --sbom-out <file>     Write the CycloneDX 1.5 SBOM (gate)
+  --release-version <v> Release tag or version for the SBOM metadata (gate)
+  --commit <sha>        Commit SHA for the SBOM metadata (gate)
+  --validate-sbom       Validate the CycloneDX 1.5 SBOM (gate)
 
 Relative paths are resolved below --root. The three browser commands need a
 Chrome with remote debugging, like the tools in tools/*.mjs.";
@@ -78,6 +92,7 @@ pub enum Command {
     Align(AlignOptions),
     Contrast(ContrastOptions),
     Audit(AuditOptions),
+    Gate(GateOptions),
     Pdf(PdfOptions),
 }
 
@@ -113,6 +128,7 @@ where
         "align" => parse_align(rest, &env),
         "contrast" => parse_contrast(rest, &env),
         "audit" => parse_audit(rest),
+        "gate" => parse_gate(rest),
         "pdf" => parse_pdf(rest, &env),
         other => Err(format!("unknown command '{other}'")),
     }
@@ -259,6 +275,85 @@ fn parse_audit(args: &[String]) -> Result<Command, String> {
     Ok(Command::Audit(AuditOptions {
         root: root.unwrap_or_else(audit::default_root),
         quiet,
+    }))
+}
+
+/// `gkt gate` mirrors `tools/security_gate.py`: the profile, the fail
+/// threshold, the offline switch, the report paths and the SBOM options.
+fn parse_gate(args: &[String]) -> Result<Command, String> {
+    let mut root = PathBuf::from(".");
+    let mut profile = Profile::Webapp;
+    let mut fail_on = gate::Severity::High;
+    let mut offline = false;
+    let mut out: Option<PathBuf> = None;
+    let mut json_out: Option<PathBuf> = None;
+    let mut sbom_out: Option<PathBuf> = None;
+    let mut release_version: Option<String> = None;
+    let mut commit: Option<String> = None;
+    let mut validate_sbom = false;
+
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-h" || arg == "--help" {
+            return Ok(Command::Help);
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = PathBuf::from(take_value(args, &mut index, inline, flag)?),
+            "--profile" => {
+                let value = take_value(args, &mut index, inline, flag)?;
+                profile = Profile::parse(&value).ok_or_else(|| {
+                    format!("invalid value for --profile: '{value}' (expected webapp or stopwatch)")
+                })?;
+            }
+            "--fail-on" => {
+                let value = take_value(args, &mut index, inline, flag)?;
+                fail_on = gate::Severity::parse(&value).ok_or_else(|| {
+                    format!(
+                        "invalid value for --fail-on: '{value}' (expected critical, high, medium or low)"
+                    )
+                })?;
+            }
+            "--offline" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                offline = true;
+            }
+            "--validate-sbom" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                validate_sbom = true;
+            }
+            "--out" => out = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?)),
+            "--json-out" => {
+                json_out = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?));
+            }
+            "--sbom-out" => {
+                sbom_out = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?));
+            }
+            "--release-version" => {
+                release_version = Some(take_value(args, &mut index, inline, flag)?);
+            }
+            "--commit" => commit = Some(take_value(args, &mut index, inline, flag)?),
+            other => return Err(format!("unknown option '{other}' for gate")),
+        }
+        index += 1;
+    }
+
+    Ok(Command::Gate(GateOptions {
+        root,
+        profile,
+        fail_on,
+        offline,
+        out,
+        json_out,
+        sbom_out,
+        release_version,
+        commit,
+        validate_sbom,
     }))
 }
 

@@ -138,6 +138,13 @@ PDF, report, flags, report text and exit code; `tools/pdfchk.py` stays the refer
 `gkt audit` (Rust) reports the same findings and exits with the same code; the Python
 tool stays, because `tools/security_gate.py` imports it as a module.
 
+`tools/security_gate.py` is the release security gate: it combines the audit with the
+credential and `.gitignore` checks, the static WebApp/StopWatch and workflow checks, the
+`.security-ignore.json` waivers, the Markdown/JSON reports and the CycloneDX 1.5 SBOM.
+`gkt gate` (Rust) repeats it with the same flags, console output, exit codes and written
+files; `--root` defaults to the current directory like the other native tools, while the
+Python tool defaults to the repository. `tools/security_gate.py` stays the reference.
+
 `tools/check-content.mjs` checks without a browser that every card has a valid background
 text and an existing banner file.
 

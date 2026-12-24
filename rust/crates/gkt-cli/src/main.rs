@@ -1,13 +1,13 @@
 //! Native command line tools of the project: `gkt verify`, `gkt content`,
-//! `gkt build`, `gkt cards`, `gkt align`, `gkt contrast`, `gkt audit` and
-//! `gkt pdf`.
+//! `gkt build`, `gkt cards`, `gkt align`, `gkt contrast`, `gkt audit`,
+//! `gkt gate` and `gkt pdf`.
 
 #![forbid(unsafe_code)]
 
 use std::io::Write;
 
 use gkt_cli::cli::{self, Command};
-use gkt_cli::{align, audit, build, cards, content, contrast, pdf, verify};
+use gkt_cli::{align, audit, build, cards, content, contrast, gate, pdf, verify};
 
 fn main() {
     std::process::exit(run());
@@ -114,6 +114,16 @@ fn run() -> i32 {
             let findings = audit::scan(&options.root);
             print!("{}", audit::render(&findings, options.quiet));
             audit::exit_code(&findings)
+        }
+        Ok(Command::Gate(options)) => {
+            let outcome = gate::run(&options);
+            print!("{}", outcome.stdout_text());
+            let _ = std::io::stdout().flush();
+            let error = outcome.stderr_text();
+            if !error.is_empty() {
+                eprint!("{error}");
+            }
+            outcome.exit_code
         }
         Ok(Command::Pdf(options)) => match pdf::check(&options) {
             Ok(report) => {

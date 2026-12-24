@@ -147,6 +147,25 @@ cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- audit
 
 `tools/security_audit.py` stays: `tools/security_gate.py` imports it as a module.
 
+## Release security gate
+
+```powershell
+python tools/security_gate.py --profile webapp --offline --fail-on high
+```
+
+Runs the audit, the credential and `.gitignore` checks, the static WebApp/StopWatch checks,
+the workflow checks and the `.security-ignore.json` waivers. `--fail-on` sets the blocking
+severity, `--out` and `--json-out` write the Markdown and JSON reports, and `--sbom-out`
+with `--validate-sbom` writes and validates the CycloneDX 1.5 SBOM.
+
+`gkt gate` (Rust) repeats the gate with the same flags, console output, exit codes and
+written files; `--root` defaults to the current directory like the other native tools (the
+Python tool defaults to the repository). `tools/security_gate.py` stays the reference:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- gate --profile webapp --offline --fail-on high
+```
+
 ## Reduced PDF
 
 ```powershell
@@ -257,6 +276,9 @@ cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- conte
 and *Contrasts* above). They speak the DevTools protocol themselves — HTTP for the target
 list, a WebSocket for the commands — so they need no Node; the transport is covered by
 the tests in `rust/crates/gkt-cli/tests/browser.rs`, which run against a fake browser.
+`rust/crates/gkt-cli/tests/gate.rs` covers `gkt gate` with throwaway fixtures: the clean
+and failing runs, the reports, waivers, SBOM generation and validation, the workflow and
+StopWatch profiles and the Python AST edge cases.
 
 ## Quiz app
 
