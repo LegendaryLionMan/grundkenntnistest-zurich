@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use crate::align::{self, AlignOptions};
 use crate::audit::{self, AuditOptions};
+use crate::build::BuildOptions;
 use crate::cards::CardsOptions;
 use crate::cdp;
 use crate::contrast::{self, ContrastOptions};
@@ -16,6 +17,7 @@ Usage:
   gkt verify [--root <dir>] [--pdf <file>] [--deck <dir>] [--expect <n>]
              [--images <dir>] [--image-hashes <file>]
   gkt content [--root <dir>]
+  gkt build [--root <dir>] [--download] [--site]
   gkt cards <url> [--port <n>] [--variants <list>] [--cards <n>] [--report-only]
   gkt align <url> [out.json] [--port <n>] [--variants <list>] [--cards <n>]
              [--report-only]
@@ -27,6 +29,7 @@ Usage:
 Commands:
   verify   Extract the official catalogue and compare it with the deck
   content  Check background texts, banners, answer images and the service worker
+  build    Build the single-file quiz and the site folder
   cards    Check overflow and banners of the cards in a Chrome (DevTools)
   align    Check the height of header and footer on both card sides
   contrast Measure the text contrasts of the cards and write correction rules
@@ -52,6 +55,8 @@ Options:
   -q, --quiet           Print nothing when the audit passes
   --no-images           Skip the picture-question image comparison (pdf)
   --no-render           Skip the rendered contrast spot check (pdf)
+  --download            Build only the single-file HTML file (build)
+  --site                Build only the site folder (build)
 
 Relative paths are resolved below --root. The three browser commands need a
 Chrome with remote debugging, like the tools in tools/*.mjs.";
@@ -68,6 +73,7 @@ pub enum Command {
     Help,
     Verify(VerifyOptions),
     Content(ContentOptions),
+    Build(BuildOptions),
     Cards(CardsOptions),
     Align(AlignOptions),
     Contrast(ContrastOptions),
@@ -102,6 +108,7 @@ where
         "-h" | "--help" | "help" => Ok(Command::Help),
         "verify" => parse_verify(rest),
         "content" => parse_content(rest),
+        "build" => parse_build(rest),
         "cards" => parse_cards(rest, &env),
         "align" => parse_align(rest, &env),
         "contrast" => parse_contrast(rest, &env),
@@ -181,6 +188,46 @@ fn parse_content(args: &[String]) -> Result<Command, String> {
         index += 1;
     }
     Ok(Command::Content(ContentOptions { root }))
+}
+
+/// `gkt build` mirrors `tools/build-quiz.py`: without a target it writes both
+/// web versions, `--download` only the single file and `--site` only the site
+/// folder.
+fn parse_build(args: &[String]) -> Result<Command, String> {
+    let mut root = PathBuf::from(".");
+    let mut download = false;
+    let mut site = false;
+
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-h" || arg == "--help" {
+            return Ok(Command::Help);
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = PathBuf::from(take_value(args, &mut index, inline, flag)?),
+            "--download" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                download = true;
+            }
+            "--site" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                site = true;
+            }
+            other => return Err(format!("unknown option '{other}' for build")),
+        }
+        index += 1;
+    }
+    Ok(Command::Build(BuildOptions {
+        root,
+        download,
+        site,
+    }))
 }
 
 /// `gkt audit` takes the root to scan and the quiet flag of
@@ -670,6 +717,50 @@ mod tests {
             panic!("expected content");
         };
         assert_eq!(options.root, PathBuf::from("repo"));
+    }
+
+    #[test]
+    fn build_defaults_to_both_targets_and_accepts_the_flags() {
+        let command = parse_args(args(&["build"])).expect("command");
+        let Command::Build(options) = command else {
+            panic!("expected build");
+        };
+        assert_eq!(options.root, PathBuf::from("."));
+        assert!(!options.download);
+        assert!(!options.site);
+
+        let command =
+            parse_args(args(&["build", "--root", "repo", "--download"])).expect("command");
+        let Command::Build(options) = command else {
+            panic!("expected build");
+        };
+        assert_eq!(options.root, PathBuf::from("repo"));
+        assert!(options.download);
+        assert!(!options.site);
+
+        let command = parse_args(args(&["build", "--site", "--root=repo"])).expect("command");
+        let Command::Build(options) = command else {
+            panic!("expected build");
+        };
+        assert_eq!(options.root, PathBuf::from("repo"));
+        assert!(!options.download);
+        assert!(options.site);
+
+        let command = parse_args(args(&["build", "--download", "--site"])).expect("command");
+        let Command::Build(options) = command else {
+            panic!("expected build");
+        };
+        assert!(options.download);
+        assert!(options.site);
+    }
+
+    #[test]
+    fn build_arguments_are_checked() {
+        assert!(parse_args(args(&["build", "--unknown"])).is_err());
+        assert!(parse_args(args(&["build", "positional"])).is_err());
+        assert!(parse_args(args(&["build", "--root"])).is_err());
+        assert!(parse_args(args(&["build", "--download=1"])).is_err());
+        assert_eq!(parse_args(args(&["build", "--help"])), Ok(Command::Help));
     }
 
     #[test]

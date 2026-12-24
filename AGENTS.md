@@ -74,7 +74,7 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
 | `rust/` | Rust workspace (standard library only): quiz core, WebAssembly bindings, PDF reader, native tools |
 | `web/banners/` | web banner set (800 px WebP), **generated** by `tools/make-web-banners.py` |
 | `web/splash.webp` | mosaic band of the quiz start card (1200 px WebP), **generated** by `tools/make-web-banners.py --splash` |
-| `download/` | single-file quiz, **generated** by `tools/build-quiz.py` |
+| `download/` | single-file quiz, **generated** by `tools/build-quiz.py` (or `gkt build`) |
 | `00. Requirements/` to `05. Go-Live/` | project documents, see `04. Documentation/STRUCTURE-POLICY.md` |
 | `README.md` | overview; the closing `Related repos` block (`<!-- related-repos:start -->` to `<!-- related-repos:end -->`) is rendered by the boilerplate with `related --repo LegendaryLionMan/grundkenntnistest-zurich --dir . --write` and is not edited by hand |
 
@@ -207,9 +207,14 @@ CI fails when the committed module behaves differently from a fresh build
   `python tools/make-web-banners.py --splash` rewrites only this file.
 - `play/host.js` resolves every image through `window.QUIZ_ASSETS`. Without that table it
   uses the development paths, so `play/index.html` runs without a build.
+- `gkt build` (Rust) builds the same two outputs with the same flags
+  (`--download`, `--site`), console messages, exit codes and files, plus
+  `--root <dir>` like the other native tools. `tools/build-quiz.py` stays the
+  reference.
 - After every change to the quiz, the card data or the banners: run
   `python tools/make-web-banners.py` (only if banners changed) and
-  `python tools/build-quiz.py`, then commit `web/banners/` and `download/`.
+  `python tools/build-quiz.py` (or `gkt build`), then commit `web/banners/` and
+  `download/`.
 - `site/` additionally contains `manifest.webmanifest`, `sw.js` and the icons (PWA);
   `tools/build-quiz.py` removes the `PWA-BEGIN`/`PWA-END` blocks from the single file,
   because a local file cannot register a service worker.

@@ -74,6 +74,13 @@ runs:
       shell: bash
       run: cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- pdf print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf tools/.demo/pdfchk-rust.txt
 
+    - name: Build the web versions with the Rust tool
+      # gkt build is the native twin of build-quiz.py and must write the same files.
+      shell: bash
+      run: |
+        cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- build
+        git diff --exit-code -- download/
+
     - name: Run documentation quality & readability checks
       shell: bash
       run: |

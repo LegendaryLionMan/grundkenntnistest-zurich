@@ -165,6 +165,28 @@ node tools/check-content.mjs
 Expected: 350 cards, 350 with background text, 207 texts all used, 350 banners
 with an existing file. The exit code is 1 in case of problems.
 
+## Web versions
+
+```powershell
+python tools/build-quiz.py
+```
+
+Builds the single-file quiz in `download/` and the `site/` folder. `--download`
+builds only the single file, `--site` only the site folder. Expected: a
+`download: … (29.8 MB)` line, a `site: site (22.5 MB)` line and exit code 0. The
+tool checks the twelve answer images, the web banners, the start card, the play
+assets, the single file for external references and the service worker precache
+lists. The exit code is 1 with the message of the failing check on stderr.
+
+`gkt build` (Rust) writes the same two outputs with the same flags (`--download`,
+`--site`), console messages, exit codes and files; `--root <dir>` points it at
+another repository root, for example a temporary copy. `tools/build-quiz.py`
+stays the reference:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- build
+```
+
 ## Tracked tests
 
 ```powershell
@@ -266,6 +288,8 @@ in the release:
   `cargo test`, and that `play/wasm.js` and `src/wasm.js` behave like the compiled
   modules (`tools/check-wasm.mjs`, `tools/check-cards-wasm.mjs`)
 - the print PDF with `tools/pdfchk.py` and its Rust twin `gkt pdf`
+- the web versions with the Rust twin `gkt build`; the committed single file
+  must stay unchanged
 - the tracked tests with `python -m pytest -q "03. Testing"`; the browser test
   skips itself
 

@@ -8,6 +8,8 @@
 //! * [`content`] checks the background texts, banners, answer images and
 //!   service worker precache list (the native equivalent of
 //!   `tools/check-content.mjs`).
+//! * [`build`] builds the two web versions of the quiz, the single file and
+//!   the site folder (the native equivalent of `tools/build-quiz.py`).
 //! * [`ws`] and [`cdp`] speak the DevTools protocol of a Chrome with remote
 //!   debugging, so that the browser checks run without Node.
 //! * [`pdf`] checks the reduced print PDF against the card data (the native
@@ -21,6 +23,7 @@
 pub mod align;
 pub mod audit;
 pub mod base64;
+pub mod build;
 pub mod cards;
 pub mod cdp;
 pub mod cli;
