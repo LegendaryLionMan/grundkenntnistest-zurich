@@ -166,6 +166,27 @@ Python tool defaults to the repository). `tools/security_gate.py` stays the refe
 cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- gate --profile webapp --offline --fail-on high
 ```
 
+## Documentation
+
+```powershell
+python tools/check_documentation.py
+python tools/check_documentation.py --advisory
+```
+
+Expected exit code 0 and the pass message. The blocking checks cover local links and
+images, Markdown anchors, Mermaid text equivalents and the HTML surfaces of `site/`. The
+exit code is 1 with findings. `--advisory` prints readability suggestions and always
+exits with 0. `--json` prints the errors or suggestions as JSON.
+
+`gkt docs` (Rust) repeats the check with the same flags, console output and exit codes.
+It reads `--root` from the working directory; the Python tool defaults to the repository.
+The script `tools/check_documentation.py` stays the reference:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- docs
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- docs --advisory
+```
+
 ## Reduced PDF
 
 ```powershell
@@ -280,6 +301,10 @@ the tests in `rust/crates/gkt-cli/tests/browser.rs`, which run against a fake br
 and failing runs, the reports, waivers, SBOM generation and validation, the workflow and
 StopWatch profiles and the Python AST edge cases.
 
+`rust/crates/gkt-cli/tests/docs.rs` covers `gkt docs` with throwaway fixtures. These
+cover broken links, anchors, Mermaid equivalents, HTML surfaces and the advisory review.
+They also cover the truncated advisory list, the JSON outputs and the real repository.
+
 ## Quiz app
 
 `03. Testing/test_quiz_official.py` is the tracked browser test of the quiz (see
@@ -310,6 +335,7 @@ in the release:
   `cargo test`, and that `play/wasm.js` and `src/wasm.js` behave like the compiled
   modules (`tools/check-wasm.mjs`, `tools/check-cards-wasm.mjs`)
 - the print PDF with `tools/pdfchk.py` and its Rust twin `gkt pdf`
+- the documentation with `tools/check_documentation.py` and its Rust twin `gkt docs`
 - the web versions with the Rust twin `gkt build`; the committed single file
   must stay unchanged
 - the tracked tests with `python -m pytest -q "03. Testing"`; the browser test

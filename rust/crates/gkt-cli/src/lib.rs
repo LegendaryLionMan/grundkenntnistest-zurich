@@ -14,6 +14,9 @@
 //!   debugging, so that the browser checks run without Node.
 //! * [`pdf`] checks the reduced print PDF against the card data (the native
 //!   equivalent of `tools/pdfchk.py`).
+//! * [`docs`] checks documentation links, anchors, Mermaid text equivalents
+//!   and the offline HTML surfaces (the native equivalent of
+//!   `tools/check_documentation.py`).
 //!
 //! Everything is built with the Rust standard library only. The card data stays
 //! verbatim: no text is trimmed, sorted or normalised for comparison.
@@ -30,6 +33,7 @@ pub mod cli;
 pub mod content;
 pub mod contrast;
 pub mod deck;
+pub mod docs;
 pub mod gate;
 pub mod page;
 pub mod pdf;

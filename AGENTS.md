@@ -148,6 +148,14 @@ Python tool defaults to the repository. `tools/security_gate.py` stays the refer
 `tools/check-content.mjs` checks without a browser that every card has a valid background
 text and an existing banner file.
 
+`tools/check_documentation.py` checks Markdown links and anchors, text equivalents of
+Mermaid diagrams and the HTML surfaces of `site/` (blocking). Its `--advisory` mode
+reviews readability without blocking. `gkt docs` (Rust) reports the same findings with
+the same flags (`--root`, `--advisory`, `--json`), console output and exit codes. Like
+the other native tools, `--root` defaults to the repository of the working directory;
+the Python tool defaults to the repository. `tools/check_documentation.py` stays the
+reference.
+
 `03. Testing/test_*.py` are the tracked tests (`python -m pytest -q "03. Testing"`).
 They check the checkers: a negative test breaks one thing in a temporary copy and
 expects a non-zero exit code. `test_quiz_official.py` needs Playwright and skips

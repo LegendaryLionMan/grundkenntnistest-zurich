@@ -92,6 +92,13 @@ runs:
         python tools/check_documentation.py
         python tools/check_documentation.py --advisory >> "$GITHUB_STEP_SUMMARY" || true
 
+    - name: Run documentation quality & readability checks with the Rust tool
+      # gkt docs is the native twin of check_documentation.py: same flags, output and exit code.
+      shell: bash
+      run: |
+        cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- docs
+        cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- docs --advisory >> "$GITHUB_STEP_SUMMARY" || true
+
     - name: Run the tracked tests
       # The browser test of the official round skips itself: no Playwright here.
       shell: bash

@@ -8,6 +8,7 @@ use crate::build::BuildOptions;
 use crate::cards::CardsOptions;
 use crate::cdp;
 use crate::contrast::{self, ContrastOptions};
+use crate::docs::DocsOptions;
 use crate::gate::{self, GateOptions, Profile};
 use crate::pdf::{self, PdfOptions};
 use crate::verify::VerifyOptions;
@@ -30,6 +31,7 @@ Usage:
              [--out <file>] [--json-out <file>] [--sbom-out <file>]
              [--release-version <tag>] [--commit <sha>] [--validate-sbom]
   gkt pdf [pdf] [report.txt] [--root <dir>] [--no-images] [--no-render]
+  gkt docs [--root <dir>] [--advisory] [--json]
 
 Commands:
   verify   Extract the official catalogue and compare it with the deck
@@ -41,6 +43,7 @@ Commands:
   audit    Scan the files for secrets, private keys and personal user paths
   gate     Run the release security, credentials, .gitignore and SBOM gate
   pdf      Check the print PDF against the card data
+  docs     Check documentation links, anchors, Mermaid text and site assets
 
 Options:
   --root <dir>          Repository root for the default paths (default: .)
@@ -71,6 +74,8 @@ Options:
   --release-version <v> Release tag or version for the SBOM metadata (gate)
   --commit <sha>        Commit SHA for the SBOM metadata (gate)
   --validate-sbom       Validate the CycloneDX 1.5 SBOM (gate)
+  --advisory            Review readability instead of the blocking checks (docs)
+  --json                Emit JSON results to stdout (docs)
 
 Relative paths are resolved below --root. The three browser commands need a
 Chrome with remote debugging, like the tools in tools/*.mjs.";
@@ -94,6 +99,7 @@ pub enum Command {
     Audit(AuditOptions),
     Gate(GateOptions),
     Pdf(PdfOptions),
+    Docs(DocsOptions),
 }
 
 /// Parses the arguments after the program name, with the environment of the
@@ -130,6 +136,7 @@ where
         "audit" => parse_audit(rest),
         "gate" => parse_gate(rest),
         "pdf" => parse_pdf(rest, &env),
+        "docs" => parse_docs(rest),
         other => Err(format!("unknown command '{other}'")),
     }
 }
@@ -421,6 +428,46 @@ fn parse_pdf(args: &[String], env: &dyn Fn(&str) -> Option<String>) -> Result<Co
         report,
         images,
         render,
+    }))
+}
+
+/// `gkt docs` mirrors `tools/check_documentation.py`: the deterministic checks
+/// block, `--advisory` reviews readability and `--json` prints JSON results.
+fn parse_docs(args: &[String]) -> Result<Command, String> {
+    let mut root: Option<PathBuf> = None;
+    let mut advisory = false;
+    let mut json = false;
+
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-h" || arg == "--help" {
+            return Ok(Command::Help);
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?)),
+            "--advisory" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                advisory = true;
+            }
+            "--json" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                json = true;
+            }
+            other => return Err(format!("unknown option '{other}' for docs")),
+        }
+        index += 1;
+    }
+
+    Ok(Command::Docs(DocsOptions {
+        root: root.unwrap_or_else(audit::default_root),
+        advisory,
+        json,
     }))
 }
 
@@ -1133,5 +1180,44 @@ mod tests {
         assert!(parse_args(args(&["audit", "--root"])).is_err());
         assert!(parse_args(args(&["audit", "positional"])).is_err());
         assert_eq!(parse_args(args(&["audit", "--help"])), Ok(Command::Help));
+    }
+
+    #[test]
+    fn docs_takes_the_root_and_the_review_flags() {
+        let command = parse_args(args(&["docs"])).expect("command");
+        let Command::Docs(options) = command else {
+            panic!("expected docs");
+        };
+        assert_eq!(options.root, audit::default_root());
+        assert!(!options.advisory);
+        assert!(!options.json);
+
+        let command = parse_args(args(&["docs", "--root", "repo"])).expect("command");
+        let Command::Docs(options) = command else {
+            panic!("expected docs");
+        };
+        assert_eq!(options.root, PathBuf::from("repo"));
+        assert!(!options.advisory);
+        assert!(!options.json);
+
+        let command =
+            parse_args(args(&["docs", "--root=repo", "--advisory", "--json"])).expect("command");
+        let Command::Docs(options) = command else {
+            panic!("expected docs");
+        };
+        assert_eq!(options.root, PathBuf::from("repo"));
+        assert!(options.advisory);
+        assert!(options.json);
+    }
+
+    #[test]
+    fn docs_arguments_are_checked() {
+        assert!(parse_args(args(&["docs", "--unknown"])).is_err());
+        assert!(parse_args(args(&["docs", "--root"])).is_err());
+        assert!(parse_args(args(&["docs", "positional"])).is_err());
+        assert!(parse_args(args(&["docs", "--advisory=1"])).is_err());
+        assert!(parse_args(args(&["docs", "--json=1"])).is_err());
+        assert_eq!(parse_args(args(&["docs", "--help"])), Ok(Command::Help));
+        assert_eq!(parse_args(args(&["docs", "-h"])), Ok(Command::Help));
     }
 }
