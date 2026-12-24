@@ -130,6 +130,15 @@ Scans the tracked files for keys, tokens, secret-looking assignments and
 personal home directories (standard library only). Exit code 1 with findings.
 It covers the current tree, not the Git history.
 
+The same scan runs without Python; it takes the same arguments (`--root`, `-q`),
+reports the same findings and exits with the same code:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- audit
+```
+
+`tools/security_audit.py` stays: `tools/security_gate.py` imports it as a module.
+
 ## Reduced PDF
 
 ```powershell

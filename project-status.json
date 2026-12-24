@@ -11,6 +11,6 @@
     "name": "WebApp Boilerplate",
     "release": "2.0.0",
     "revision": "c8952012a6b888d02f28276f7af75995f1f89bc2",
-    "adoption": "selective: Rust workspace and WebAssembly quiz core in rust/, native tools (verify, content, cards, align, contrast) in gkt-cli; no upgrade --apply, no demo UI"
+    "adoption": "selective: Rust workspace and WebAssembly quiz core in rust/, native tools (verify, content, cards, align, contrast, audit) in gkt-cli; no upgrade --apply, no demo UI"
   }
 }

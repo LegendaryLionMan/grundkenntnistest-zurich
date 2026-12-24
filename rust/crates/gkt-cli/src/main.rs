@@ -1,12 +1,12 @@
 //! Native command line tools of the project: `gkt verify`, `gkt content`,
-//! `gkt cards`, `gkt align` and `gkt contrast`.
+//! `gkt cards`, `gkt align`, `gkt contrast` and `gkt audit`.
 
 #![forbid(unsafe_code)]
 
 use std::io::Write;
 
 use gkt_cli::cli::{self, Command};
-use gkt_cli::{align, cards, content, contrast, verify};
+use gkt_cli::{align, audit, cards, content, contrast, verify};
 
 fn main() {
     std::process::exit(run());
@@ -98,6 +98,12 @@ fn run() -> i32 {
                 1
             }
         },
+        Ok(Command::Audit(options)) => {
+            /* The audit writes nothing to stderr, like the Python tool. */
+            let findings = audit::scan(&options.root);
+            print!("{}", audit::render(&findings, options.quiet));
+            audit::exit_code(&findings)
+        }
         Err(message) => {
             eprintln!("gkt: {message}\n\n{}", cli::USAGE);
             2

@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::align::{self, AlignOptions};
+use crate::audit::{self, AuditOptions};
 use crate::cards::CardsOptions;
 use crate::cdp;
 use crate::contrast::{self, ContrastOptions};
@@ -19,6 +20,7 @@ Usage:
              [--report-only]
   gkt contrast <url> [measure|fix] [dirs] [out.css] [--port <n>]
              [--variants <list>] [--out <file>] [--debug] [--report-only]
+  gkt audit [--root <dir>] [-q|--quiet]
 
 Commands:
   verify   Extract the official catalogue and compare it with the deck
@@ -26,6 +28,7 @@ Commands:
   cards    Check overflow and banners of the cards in a Chrome (DevTools)
   align    Check the height of header and footer on both card sides
   contrast Measure the text contrasts of the cards and write correction rules
+  audit    Scan the files for secrets, private keys and personal user paths
 
 Options:
   --root <dir>          Repository root for the default paths (default: .)
@@ -43,6 +46,7 @@ Options:
   --debug               Print the measured background colours per finding (or $CC_DEBUG)
   --report-only         Print the report, but always exit with 0 (or $REPORT_ONLY;
                         an empty value, 0, false and no count as unset)
+  -q, --quiet           Print nothing when the audit passes
 
 Relative paths are resolved below --root. The three browser commands need a
 Chrome with remote debugging, like the tools in tools/*.mjs.";
@@ -62,6 +66,7 @@ pub enum Command {
     Cards(CardsOptions),
     Align(AlignOptions),
     Contrast(ContrastOptions),
+    Audit(AuditOptions),
 }
 
 /// Parses the arguments after the program name, with the environment of the
@@ -94,6 +99,7 @@ where
         "cards" => parse_cards(rest, &env),
         "align" => parse_align(rest, &env),
         "contrast" => parse_contrast(rest, &env),
+        "audit" => parse_audit(rest),
         other => Err(format!("unknown command '{other}'")),
     }
 }
@@ -168,6 +174,38 @@ fn parse_content(args: &[String]) -> Result<Command, String> {
         index += 1;
     }
     Ok(Command::Content(ContentOptions { root }))
+}
+
+/// `gkt audit` takes the root to scan and the quiet flag of
+/// `tools/security_audit.py`; without a root it scans the repository of the
+/// working directory.
+fn parse_audit(args: &[String]) -> Result<Command, String> {
+    let mut root: Option<PathBuf> = None;
+    let mut quiet = false;
+
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if arg == "-h" || arg == "--help" {
+            return Ok(Command::Help);
+        }
+        if arg == "-q" || arg == "--quiet" {
+            quiet = true;
+            index += 1;
+            continue;
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?)),
+            other => return Err(format!("unknown option '{other}' for audit")),
+        }
+        index += 1;
+    }
+
+    Ok(Command::Audit(AuditOptions {
+        root: root.unwrap_or_else(audit::default_root),
+        quiet,
+    }))
 }
 
 fn parse_cards(args: &[String], env: &dyn Fn(&str) -> Option<String>) -> Result<Command, String> {
@@ -792,5 +830,48 @@ mod tests {
             parse_args_with(args(&["contrast", "--help"]), no_env),
             Ok(Command::Help)
         );
+    }
+
+    #[test]
+    fn audit_takes_the_root_and_the_quiet_flag() {
+        let command = parse_args(args(&["audit", "--root", "repo"])).expect("command");
+        let Command::Audit(options) = command else {
+            panic!("expected audit");
+        };
+        assert_eq!(options.root, PathBuf::from("repo"));
+        assert!(!options.quiet);
+
+        for flag in ["-q", "--quiet"] {
+            let command = parse_args(args(&["audit", flag])).expect("command");
+            let Command::Audit(options) = command else {
+                panic!("expected audit");
+            };
+            assert!(options.quiet, "{flag}");
+        }
+
+        let command = parse_args(args(&["audit", "--root=repo", "-q"])).expect("command");
+        let Command::Audit(options) = command else {
+            panic!("expected audit");
+        };
+        assert_eq!(options.root, PathBuf::from("repo"));
+        assert!(options.quiet);
+    }
+
+    #[test]
+    fn audit_without_arguments_scans_the_repository_of_the_working_directory() {
+        let command = parse_args(args(&["audit"])).expect("command");
+        let Command::Audit(options) = command else {
+            panic!("expected audit");
+        };
+        assert_eq!(options.root, audit::default_root());
+        assert!(!options.quiet);
+    }
+
+    #[test]
+    fn audit_arguments_are_checked() {
+        assert!(parse_args(args(&["audit", "--unknown"])).is_err());
+        assert!(parse_args(args(&["audit", "--root"])).is_err());
+        assert!(parse_args(args(&["audit", "positional"])).is_err());
+        assert_eq!(parse_args(args(&["audit", "--help"])), Ok(Command::Help));
     }
 }

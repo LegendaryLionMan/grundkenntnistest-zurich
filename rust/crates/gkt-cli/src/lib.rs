@@ -17,6 +17,7 @@
 #![forbid(unsafe_code)]
 
 pub mod align;
+pub mod audit;
 pub mod base64;
 pub mod cards;
 pub mod cdp;

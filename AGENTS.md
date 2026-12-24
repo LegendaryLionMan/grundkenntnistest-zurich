@@ -133,6 +133,8 @@ code is 1 if something deviates.
 
 `tools/security_audit.py` scans the tracked files for credentials and personal paths
 (standard library only). It is a check of the current tree, not of the Git history.
+`gkt audit` (Rust) reports the same findings and exits with the same code; the Python
+tool stays, because `tools/security_gate.py` imports it as a module.
 
 `tools/check-content.mjs` checks without a browser that every card has a valid background
 text and an existing banner file.
