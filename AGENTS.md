@@ -267,7 +267,7 @@ The procedure is in `05. Go-Live/RELEASE.md`.
 - `site/` (generated folder for GitHub Pages)
 - `rust/target/` (Cargo build output)
 - `_OLD/` (local copies of old states)
-- runtime files under `.minimax/` (local agent runtime); the project skills live in `.github/skills/`
+- runtime files under `.minimax/` (local agent runtime); the project skills live in `.github/skills/` and `.agents/skills/`, which stay identical
 - `__pycache__/`, `node_modules/`, editor and operating system files
 
 ## Rights

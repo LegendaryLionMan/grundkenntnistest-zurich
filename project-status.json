@@ -11,6 +11,15 @@
     "name": "WebApp Boilerplate",
     "release": "2.0.0",
     "revision": "c8952012a6b888d02f28276f7af75995f1f89bc2",
-    "adoption": "selective: Rust workspace and WebAssembly quiz core in rust/, native tools (verify, content, cards, align, contrast, audit) in gkt-cli; no upgrade --apply, no demo UI"
+    "adoption": "selective: Rust workspace and WebAssembly quiz core in rust/, native tools (verify, content, cards, align, contrast, audit, build, gate, pdf, docs) in gkt-cli; no upgrade --apply, no demo UI",
+    "comparison": {
+      "compared_on": "2026-12-24",
+      "method": "tools/boilerplate-manifest.json of the revision: every path of the managed and merge tiers compared with the working tree",
+      "managed": "63 paths: 1 identical, 17 different, 45 missing, 8 only in the project",
+      "merge": "7 paths: 5 different, 2 missing (the boilerplate's src/main.rs and src/web.rs)",
+      "excluded": "the nine boilerplate skills in both trees, the boilerplate Rust sources (src/*.rs, src/bin/**, tests/*.rs, which need 16 crates), tools/boilerplate-manifest.json, .editorconfig, SECURITY.md, .github/workflows/codeql.yml, .github/workflows/fleet-check.yml, 04. Documentation/HARNESS-RULES.md, 04. Documentation/BOILERPLATE-UPGRADES.md and two issue template files of the revision",
+      "only_in_the_project": "the two project skills verify-quiz-cards and generate-card-banners in .github/skills/ and .agents/skills/, with their scripts",
+      "pending": "the boilerplate's Rust twins of the dependency check, the release and the security gate are not adopted: they need 16 crates and this workspace uses the standard library only"
+    }
   }
 }
