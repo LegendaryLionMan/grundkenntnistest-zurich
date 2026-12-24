@@ -27,6 +27,16 @@ Do not invent a source. If the source file is missing, ask for it.
 
 ## Procedure
 
+The Rust tool `gkt verify` is the native equivalent: it extracts the catalogue from
+the PDF itself and compares it with the deck, so steps 1 and 2 can be run as the
+single command:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- verify
+```
+
+The Python scripts in steps 1 and 2 stay the reference.
+
 1. **Extract the source to canonical JSON.** Run `extract_source.py`. It is
    not a plain text dump — it reverses the PDF's layout so records can be
    compared. If it reports records without an answer, fix the parser before
@@ -109,8 +119,14 @@ Report to the user:
 
 ```powershell
 $Skill = ".github\skills\verify-quiz-cards\scripts"
-python "$Skill\extract_source.py" "source\fragen.pdf" --out "$env:TEMP\source.json"
+python "$Skill\extract_source.py" "source\grundkenntnistest-fragen.pdf" --out "$env:TEMP\source.json"
 python "$Skill\verify_cards.py" --source "$env:TEMP\source.json" --deck "src\data" --expect 350 --images "src\assets\source" --image-hashes "04. Documentation\source-images.sha256"
+```
+
+The native example, in one command with the same defaults:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- verify
 ```
 
 - German umlauts render as `?`/`�` in the Windows console. This is a console

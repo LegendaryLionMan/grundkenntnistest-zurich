@@ -31,6 +31,8 @@ no build step, no dependencies, no framework. `play/` adds a quiz on the same da
    python .github/skills/verify-quiz-cards/scripts/extract_source.py source/grundkenntnistest-fragen.pdf --out tools/.demo/source.json
    python .github/skills/verify-quiz-cards/scripts/verify_cards.py --source tools/.demo/source.json --deck src/data
    ```
+   The native equivalent is `cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- verify`;
+   it reads the PDF itself and prints the same `matched` and `Deviations` lines.
    A green run alone is not enough: check that `matched` equals the number of records,
    and deliberately colour one card wrong to see that the checker reports it.
 4. **The print geometry stays.** Trim size 63.5 x 88.9 mm, bleed 3 mm, page size

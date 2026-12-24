@@ -325,12 +325,13 @@ part of the repository. The CI checks the syntax of `play/sw.js` with `node --ch
 in the release:
 
 - Card data against the original, position by position, with the 12 answer
-  images (Python 3.14, PyMuPDF)
+  images (Python 3.14, PyMuPDF) and its Rust twin `gkt verify`
 - credentials and personal paths with `tools/security_audit.py`
 - Syntax of `src/host.js`, `src/wasm.js`, `src/explain.js`, `src/banners.js`,
   `src/data/*.js`, `tools/*.mjs`, `play/*.js` and `rust/crates/gkt-cli/js/*.js` with
   `node --check`
-- Background texts and banners with `tools/check-content.mjs`
+- Background texts and banners with `tools/check-content.mjs` and its Rust twin
+  `gkt content`
 - the Rust workspace with `cargo fmt --check`, `cargo clippy -D warnings` and
   `cargo test`, and that `play/wasm.js` and `src/wasm.js` behave like the compiled
   modules (`tools/check-wasm.mjs`, `tools/check-cards-wasm.mjs`)
