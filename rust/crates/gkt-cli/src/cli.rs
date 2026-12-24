@@ -7,6 +7,7 @@ use crate::audit::{self, AuditOptions};
 use crate::cards::CardsOptions;
 use crate::cdp;
 use crate::contrast::{self, ContrastOptions};
+use crate::pdf::{self, PdfOptions};
 use crate::verify::VerifyOptions;
 
 /// Usage text printed for `--help` and argument errors.
@@ -21,6 +22,7 @@ Usage:
   gkt contrast <url> [measure|fix] [dirs] [out.css] [--port <n>]
              [--variants <list>] [--out <file>] [--debug] [--report-only]
   gkt audit [--root <dir>] [-q|--quiet]
+  gkt pdf [pdf] [report.txt] [--root <dir>] [--no-images] [--no-render]
 
 Commands:
   verify   Extract the official catalogue and compare it with the deck
@@ -29,6 +31,7 @@ Commands:
   align    Check the height of header and footer on both card sides
   contrast Measure the text contrasts of the cards and write correction rules
   audit    Scan the files for secrets, private keys and personal user paths
+  pdf      Check the print PDF against the card data
 
 Options:
   --root <dir>          Repository root for the default paths (default: .)
@@ -47,6 +50,8 @@ Options:
   --report-only         Print the report, but always exit with 0 (or $REPORT_ONLY;
                         an empty value, 0, false and no count as unset)
   -q, --quiet           Print nothing when the audit passes
+  --no-images           Skip the picture-question image comparison (pdf)
+  --no-render           Skip the rendered contrast spot check (pdf)
 
 Relative paths are resolved below --root. The three browser commands need a
 Chrome with remote debugging, like the tools in tools/*.mjs.";
@@ -67,6 +72,7 @@ pub enum Command {
     Align(AlignOptions),
     Contrast(ContrastOptions),
     Audit(AuditOptions),
+    Pdf(PdfOptions),
 }
 
 /// Parses the arguments after the program name, with the environment of the
@@ -100,6 +106,7 @@ where
         "align" => parse_align(rest, &env),
         "contrast" => parse_contrast(rest, &env),
         "audit" => parse_audit(rest),
+        "pdf" => parse_pdf(rest, &env),
         other => Err(format!("unknown command '{other}'")),
     }
 }
@@ -205,6 +212,73 @@ fn parse_audit(args: &[String]) -> Result<Command, String> {
     Ok(Command::Audit(AuditOptions {
         root: root.unwrap_or_else(audit::default_root),
         quiet,
+    }))
+}
+
+/// `gkt pdf` mirrors `tools/pdfchk.py`: the PDF and the report are used as
+/// given (relative to the working directory); the card data is read below the
+/// repository root.
+fn parse_pdf(args: &[String], env: &dyn Fn(&str) -> Option<String>) -> Result<Command, String> {
+    if args.iter().any(|arg| arg == "-h" || arg == "--help") {
+        return Ok(Command::Help);
+    }
+    let mut positionals: Vec<String> = Vec::new();
+    let mut root: Option<PathBuf> = None;
+    let mut images = true;
+    let mut render = true;
+
+    let mut index = 0usize;
+    while index < args.len() {
+        let arg = &args[index];
+        if !arg.starts_with("--") {
+            positionals.push(arg.clone());
+            index += 1;
+            continue;
+        }
+        let (flag, inline) = split_option(arg)?;
+        match flag {
+            "--root" => root = Some(PathBuf::from(take_value(args, &mut index, inline, flag)?)),
+            "--no-images" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                images = false;
+            }
+            "--no-render" => {
+                if inline.is_some() {
+                    return Err(format!("option '{flag}' takes no value"));
+                }
+                render = false;
+            }
+            other => return Err(format!("unknown option '{other}' for pdf")),
+        }
+        index += 1;
+    }
+
+    let mut positionals = positionals.into_iter();
+    let pdf = positionals
+        .next()
+        .unwrap_or_else(|| pdf::DEFAULT_PDF.to_string());
+    let report = match positionals.next() {
+        Some(report) => report,
+        None => {
+            let base = env("TEMP").unwrap_or_else(|| pdf::DEFAULT_REPORT_DIR.to_string());
+            Path::new(&base)
+                .join("pdfchk.txt")
+                .to_string_lossy()
+                .into_owned()
+        }
+    };
+    if positionals.next().is_some() {
+        return Err("too many arguments for pdf".to_string());
+    }
+
+    Ok(Command::Pdf(PdfOptions {
+        root: root.unwrap_or_else(audit::default_root),
+        pdf,
+        report,
+        images,
+        render,
     }))
 }
 

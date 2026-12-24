@@ -69,6 +69,11 @@ runs:
       shell: bash
       run: python tools/pdfchk.py print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf tools/.demo/pdfchk.txt
 
+    - name: Check the print PDF with the Rust tool
+      # gkt pdf is the native twin of pdfchk.py and must report the same result.
+      shell: bash
+      run: cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- pdf print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf tools/.demo/pdfchk-rust.txt
+
     - name: Run documentation quality & readability checks
       shell: bash
       run: |

@@ -10,6 +10,8 @@
 //!   `tools/check-content.mjs`).
 //! * [`ws`] and [`cdp`] speak the DevTools protocol of a Chrome with remote
 //!   debugging, so that the browser checks run without Node.
+//! * [`pdf`] checks the reduced print PDF against the card data (the native
+//!   equivalent of `tools/pdfchk.py`).
 //!
 //! Everything is built with the Rust standard library only. The card data stays
 //! verbatim: no text is trimmed, sorted or normalised for comparison.
@@ -26,6 +28,7 @@ pub mod content;
 pub mod contrast;
 pub mod deck;
 pub mod page;
+pub mod pdf;
 pub mod sha1;
 pub mod sha256;
 pub mod text;

@@ -656,6 +656,59 @@ impl Document {
         }
     }
 
+    /// Decodes an image XObject by object number to RGB samples.
+    ///
+    /// The print PDF stores its pictures as JPEG (`/DCTDecode`); Flate streams
+    /// with a PNG signature or raw RGB samples are decoded as well.
+    pub fn image_rgb(&self, xref: u32) -> Result<crate::image::RgbImage> {
+        let entry = self.xref.get(&xref).copied().ok_or_else(|| {
+            PdfError::Xref(format!(
+                "image object {xref} is not in the cross-reference table"
+            ))
+        })?;
+        let generation = match entry {
+            XrefEntry::InUse { generation, .. } => generation,
+            XrefEntry::Compressed { .. } => 0,
+            XrefEntry::Free => return Err(PdfError::Xref(format!("image object {xref} is free"))),
+        };
+        let object = self.get_object(ObjId {
+            num: xref,
+            generation,
+        })?;
+        let stream = object
+            .as_stream()
+            .ok_or_else(|| PdfError::Parse(format!("image object {xref} is not a stream")))?;
+        let filter = match stream.dict.get("Filter") {
+            Some(Object::Name(name)) => name.as_str(),
+            Some(Object::Array(items)) => items
+                .iter()
+                .rev()
+                .find_map(|item| item.as_name())
+                .unwrap_or(""),
+            _ => "",
+        };
+        if filter == "DCTDecode" || filter == "DCT" {
+            return crate::image::decode_jpeg(&stream.data);
+        }
+        let decoded = decode_stream(&stream.dict, &stream.data)?;
+        if decoded.starts_with(b"\x89PNG\r\n\x1a\n") {
+            return crate::image::decode_png(&decoded);
+        }
+        let width = stream
+            .dict
+            .get("Width")
+            .and_then(|value| value.as_i64())
+            .and_then(|value| usize::try_from(value).ok())
+            .unwrap_or(0);
+        let height = stream
+            .dict
+            .get("Height")
+            .and_then(|value| value.as_i64())
+            .and_then(|value| usize::try_from(value).ok())
+            .unwrap_or(0);
+        crate::image::RgbImage::new(width, height, decoded)
+    }
+
     fn walk_page_tree(
         &self,
         node: &Object,
@@ -1080,5 +1133,20 @@ impl Page<'_> {
     /// Lists image XObjects drawn on the page, including those in form XObjects.
     pub fn images(&self) -> Result<Vec<ImageRef>> {
         Ok(text::analyze_page(self.doc, self.info)?.images)
+    }
+
+    /// Renders the page at `scale` pixels per PDF point to 8-bit grayscale.
+    pub fn render_gray(&self, scale: f64) -> Result<crate::render::GrayImage> {
+        let lines = self.lines()?;
+        self.render_gray_with_lines(scale, &lines)
+    }
+
+    /// Renders the page using lines that were already extracted from it.
+    pub fn render_gray_with_lines(
+        &self,
+        scale: f64,
+        lines: &[Line],
+    ) -> Result<crate::render::GrayImage> {
+        crate::render::render_page(self.doc, self.info, scale, lines)
     }
 }

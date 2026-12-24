@@ -120,6 +120,14 @@ tool checks the reduced PDF in the repository. Because it compares the content
 with `src/data` and `src/explain.js`, a PDF from an older content revision
 fails.
 
+`gkt pdf` is the native twin of the same check. It takes the same PDF, report
+and flags (`--no-images`, `--no-render`), writes the same report and exits with
+the same code:
+
+```powershell
+cargo run --manifest-path rust/Cargo.toml --locked -p gkt-cli --bin gkt -- pdf print/Grundkenntnistest-Zuerich-Karten-V58-klein.pdf
+```
+
 ## Credentials and personal paths
 
 ```powershell
@@ -257,7 +265,7 @@ in the release:
 - the Rust workspace with `cargo fmt --check`, `cargo clippy -D warnings` and
   `cargo test`, and that `play/wasm.js` and `src/wasm.js` behave like the compiled
   modules (`tools/check-wasm.mjs`, `tools/check-cards-wasm.mjs`)
-- the print PDF with `tools/pdfchk.py`
+- the print PDF with `tools/pdfchk.py` and its Rust twin `gkt pdf`
 - the tracked tests with `python -m pytest -q "03. Testing"`; the browser test
   skips itself
 

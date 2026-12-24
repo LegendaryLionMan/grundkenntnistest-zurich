@@ -130,7 +130,8 @@ format of every page (69.5 x 94.9 mm), the order (instruction card, 350 fronts, 
 backs, back of the instruction card), card number and denominator, side marker, the
 question, the options, the correct answer, the background text, the answer images of
 the picture questions and whether the text is visible in the rendered page. The exit
-code is 1 if something deviates.
+code is 1 if something deviates. `gkt pdf` (Rust) runs the same check with the same
+PDF, report, flags, report text and exit code; `tools/pdfchk.py` stays the reference.
 
 `tools/security_audit.py` scans the tracked files for credentials and personal paths
 (standard library only). It is a check of the current tree, not of the Git history.

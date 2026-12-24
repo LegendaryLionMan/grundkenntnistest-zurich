@@ -13,12 +13,17 @@ mod extract;
 mod filters;
 mod font;
 mod geometry;
+mod image;
+mod jpeg;
 mod object;
 mod parser;
+mod render;
 mod text;
 
 pub use document::{Document, Page};
 pub use error::{PdfError, Result};
 pub use extract::{Record, extract_source, extract_source_pages, parse_source_lines};
 pub use geometry::{POINTS_PER_MM, Rect};
+pub use image::{RgbImage, decode_png};
+pub use render::GrayImage;
 pub use text::{ImageRef, Line, TextRun};

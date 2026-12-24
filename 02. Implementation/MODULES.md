@@ -51,8 +51,8 @@ card renderer are testable without a browser: the cores talk to the page through
 | `gkt-wasm` | browser bindings for `wasm32-unknown-unknown`: `alloc`, `dealloc`, `init`, `dispatch` |
 | `gkt-cards` | card renderer: parsing of deck, explanations, banners and picture descriptions, card markup, filters, autofit, print state and instruction card (the port of the former `src/deck.js`) |
 | `gkt-cards-wasm` | browser bindings of the card renderer for `wasm32-unknown-unknown`: `alloc`, `dealloc`, `init`, `dispatch` |
-| `gkt-pdf` | PDF reader (xref, object streams, Flate and the other filters, ToUnicode text) used by the checks |
-| `gkt-cli` | native tools: `gkt verify`, `gkt content`, `gkt cards`, `gkt align`, `gkt contrast` (the browser checks over the DevTools protocol; the measurement scripts are in `crates/gkt-cli/js/`), `gkt audit` (the scan for secrets, private keys and personal paths), `gkt-wasm`, `gkt-cards-wasm` (they write `play/wasm.js` and `src/wasm.js`) |
+| `gkt-pdf` | PDF reader (xref, object streams, Flate and the other filters, ToUnicode text, PNG and JPEG images, a small grayscale page rasterizer) used by the checks |
+| `gkt-cli` | native tools: `gkt verify`, `gkt content`, `gkt cards`, `gkt align`, `gkt contrast` (the browser checks over the DevTools protocol; the measurement scripts are in `crates/gkt-cli/js/`), `gkt audit` (the scan for secrets, private keys and personal paths), `gkt pdf` (the print PDF check, the port of `tools/pdfchk.py`), `gkt-wasm`, `gkt-cards-wasm` (they write `play/wasm.js` and `src/wasm.js`) |
 
 ## web/ - web images of the quiz
 

@@ -21,10 +21,19 @@ const SPACE_MAX_DIST: f64 = 0.8;
 /// Maximum nesting depth for form XObjects.
 const MAX_FORM_DEPTH: usize = 16;
 
-type Matrix = [f64; 6];
-const IDENTITY: Matrix = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+/// A 2D affine matrix in PDF order `[a, b, c, d, e, f]`.
+pub(crate) type Matrix = [f64; 6];
+/// The identity matrix.
+pub(crate) const IDENTITY: Matrix = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
 
-fn mat_mul(first: &Matrix, second: &Matrix) -> Matrix {
+/// Approximate ascent of a text line in multiples of its font size. MuPDF
+/// uses the font's own ascender/descender; the contrast check only needs a
+/// region that encloses the glyphs and their background.
+const LINE_ASCENT: f64 = 1.12;
+/// Approximate descent of a text line in multiples of its font size.
+const LINE_DESCENT: f64 = 0.32;
+
+pub(crate) fn mat_mul(first: &Matrix, second: &Matrix) -> Matrix {
     let [a1, b1, c1, d1, e1, f1] = *first;
     let [a2, b2, c2, d2, e2, f2] = *second;
     [
@@ -37,13 +46,30 @@ fn mat_mul(first: &Matrix, second: &Matrix) -> Matrix {
     ]
 }
 
-fn mat_apply(matrix: &Matrix, x: f64, y: f64) -> (f64, f64) {
+pub(crate) fn mat_apply(matrix: &Matrix, x: f64, y: f64) -> (f64, f64) {
     let [a, b, c, d, e, f] = *matrix;
     (a * x + c * y + e, b * x + d * y + f)
 }
 
-fn translate(tx: f64, ty: f64) -> Matrix {
+pub(crate) fn translate(tx: f64, ty: f64) -> Matrix {
     [1.0, 0.0, 0.0, 1.0, tx, ty]
+}
+
+/// Inverts an affine matrix, returning `None` when it is singular.
+pub(crate) fn mat_invert(matrix: &Matrix) -> Option<Matrix> {
+    let [a, b, c, d, e, f] = *matrix;
+    let det = a * d - b * c;
+    if det.abs() < 1e-12 {
+        return None;
+    }
+    Some([
+        d / det,
+        -b / det,
+        -c / det,
+        a / det,
+        (c * f - d * e) / det,
+        (b * e - a * f) / det,
+    ])
 }
 
 /// A run of text sharing a font, size and baseline.
@@ -72,6 +98,10 @@ pub struct Line {
     pub y: f64,
     /// Effective font size of the line's first fragment (points).
     pub font_size: f64,
+    /// Approximate bounding box of the line in PDF user space (points,
+    /// origin bottom left). It covers the glyph advances and a typical
+    /// ascender/descender band and is used by the rendered contrast check.
+    pub bbox: Rect,
 }
 
 impl Line {
@@ -105,10 +135,19 @@ pub(crate) struct PageContent {
     pub(crate) images: Vec<ImageRef>,
 }
 
+/// The graphics-state values the renderer needs from `/ExtGState`.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct ExtGState {
+    pub(crate) fill_alpha: f64,
+    pub(crate) stroke_alpha: f64,
+    pub(crate) line_width: Option<f64>,
+}
+
 #[derive(Clone)]
-struct Resources {
-    fonts: BTreeMap<String, Rc<Font>>,
-    xobjects: BTreeMap<String, Object>,
+pub(crate) struct Resources {
+    pub(crate) fonts: BTreeMap<String, Rc<Font>>,
+    pub(crate) xobjects: BTreeMap<String, Object>,
+    pub(crate) extgstates: BTreeMap<String, ExtGState>,
 }
 
 struct LineBuilder {
@@ -148,7 +187,19 @@ impl LineBuilder {
             x,
             y,
             font_size,
+            bbox: Rect::new(x, y, x, y),
         });
+    }
+
+    fn extend_bbox(&mut self, rect: Rect) {
+        if let Some(line) = self.current.as_mut() {
+            line.bbox = Rect::new(
+                line.bbox.x0.min(rect.x0),
+                line.bbox.y0.min(rect.y0),
+                line.bbox.x1.max(rect.x1),
+                line.bbox.y1.max(rect.y1),
+            );
+        }
     }
 
     fn push_space(&mut self) {
@@ -314,7 +365,7 @@ pub(crate) fn analyze_page(doc: &Document, info: &PageInfo) -> Result<PageConten
     })
 }
 
-fn page_content(doc: &Document, contents: Option<&Object>) -> Result<Vec<u8>> {
+pub(crate) fn page_content(doc: &Document, contents: Option<&Object>) -> Result<Vec<u8>> {
     let Some(contents) = contents else {
         return Ok(Vec::new());
     };
@@ -347,10 +398,11 @@ fn page_content(doc: &Document, contents: Option<&Object>) -> Result<Vec<u8>> {
     }
 }
 
-fn load_resources(doc: &Document, resources: Option<&Object>) -> Result<Resources> {
+pub(crate) fn load_resources(doc: &Document, resources: Option<&Object>) -> Result<Resources> {
     let mut loaded = Resources {
         fonts: BTreeMap::new(),
         xobjects: BTreeMap::new(),
+        extgstates: BTreeMap::new(),
     };
     let Some(resources) = resources else {
         return Ok(loaded);
@@ -374,6 +426,35 @@ fn load_resources(doc: &Document, resources: Option<&Object>) -> Result<Resource
         if let Some(xobjects_dict) = xobjects_resolved.as_dict() {
             for (name, value) in xobjects_dict {
                 loaded.xobjects.insert(name.clone(), value.clone());
+            }
+        }
+    }
+    if let Some(gs_obj) = dict.get("ExtGState") {
+        let gs_resolved = doc.resolve(gs_obj)?;
+        if let Some(gs_dict) = gs_resolved.as_dict() {
+            for (name, value) in gs_dict {
+                let resolved = doc.resolve(value)?;
+                if let Some(state_dict) = resolved.as_dict() {
+                    loaded.extgstates.insert(
+                        name.clone(),
+                        ExtGState {
+                            fill_alpha: state_dict
+                                .get("ca")
+                                .and_then(|object| object.as_f64())
+                                .unwrap_or(1.0)
+                                .clamp(0.0, 1.0),
+                            stroke_alpha: state_dict
+                                .get("CA")
+                                .and_then(|object| object.as_f64())
+                                .unwrap_or(1.0)
+                                .clamp(0.0, 1.0),
+                            line_width: state_dict
+                                .get("LW")
+                                .and_then(|object| object.as_f64())
+                                .filter(|value| *value >= 0.0),
+                        },
+                    );
+                }
             }
         }
     }
@@ -401,7 +482,7 @@ fn trailing_translation(operands: &[Object]) -> Option<(f64, f64)> {
     Some((tx, ty))
 }
 
-fn matrix_from_objects(items: &[Object]) -> Option<Matrix> {
+pub(crate) fn matrix_from_objects(items: &[Object]) -> Option<Matrix> {
     if items.len() < 6 {
         return None;
     }
@@ -412,18 +493,18 @@ fn matrix_from_objects(items: &[Object]) -> Option<Matrix> {
     Some(matrix)
 }
 
-fn trailing_matrix(operands: &[Object]) -> Option<Matrix> {
+pub(crate) fn trailing_matrix(operands: &[Object]) -> Option<Matrix> {
     if operands.len() < 6 {
         return None;
     }
     matrix_from_objects(&operands[operands.len() - 6..])
 }
 
-fn matrix_from_object(object: &Object) -> Option<Matrix> {
+pub(crate) fn matrix_from_object(object: &Object) -> Option<Matrix> {
     matrix_from_objects(object.as_array()?)
 }
 
-fn image_bbox(ctm: &Matrix) -> Rect {
+pub(crate) fn image_bbox(ctm: &Matrix) -> Rect {
     let corners = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)];
     let mut min_x = f64::INFINITY;
     let mut min_y = f64::INFINITY;
@@ -711,6 +792,10 @@ impl Interpreter<'_> {
                             Some(glyph.text.as_str())
                         };
 
+                        let word_term = if glyph.text == " " { word_spacing } else { 0.0 };
+                        let advance =
+                            (glyph.width / 1000.0 * font_size + char_spacing + word_term) * h_scale;
+
                         if let Some(text) = text_to_emit {
                             if self.builder.current.is_none() {
                                 self.builder.start_line(px, py, eff_size);
@@ -736,13 +821,35 @@ impl Interpreter<'_> {
                             self.builder.prev_size = eff_size;
                         }
 
+                        if self.builder.current.is_some() {
+                            let xv = (combined[0] * advance, combined[1] * advance);
+                            let yv = (combined[2] * font_size, combined[3] * font_size);
+                            let bottom = (-LINE_DESCENT * yv.0, -LINE_DESCENT * yv.1);
+                            let top = (LINE_ASCENT * yv.0, LINE_ASCENT * yv.1);
+                            let corners = [
+                                (px + bottom.0, py + bottom.1),
+                                (px + top.0, py + top.1),
+                                (px + xv.0 + bottom.0, py + xv.1 + bottom.1),
+                                (px + xv.0 + top.0, py + xv.1 + top.1),
+                            ];
+                            let mut min_x = f64::INFINITY;
+                            let mut min_y = f64::INFINITY;
+                            let mut max_x = f64::NEG_INFINITY;
+                            let mut max_y = f64::NEG_INFINITY;
+                            for (cx, cy) in corners {
+                                min_x = min_x.min(cx);
+                                min_y = min_y.min(cy);
+                                max_x = max_x.max(cx);
+                                max_y = max_y.max(cy);
+                            }
+                            self.builder
+                                .extend_bbox(Rect::new(min_x, min_y, max_x, max_y));
+                        }
+
                         if actual.is_some() {
                             last_eff_size = Some(eff_size);
                         }
 
-                        let word_term = if glyph.text == " " { word_spacing } else { 0.0 };
-                        let advance =
-                            (glyph.width / 1000.0 * font_size + char_spacing + word_term) * h_scale;
                         stream.state.tm = mat_mul(&translate(advance, rise), &stream.state.tm);
                         let combined_after = mat_mul(&stream.ctm, &stream.state.tm);
                         self.builder.pen_x = combined_after[4];
